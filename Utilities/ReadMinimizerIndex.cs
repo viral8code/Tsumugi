@@ -501,6 +501,14 @@ namespace Tsumugi.Utilities
         /// <param name="p_数">塩基ごとの数の書き込み先</param>
         private void V_数える_束から(ReadOnlySpan<char> p_前, ReadOnlySpan<ulong> p_ハッシュ, ulong p_最小, uint p_種, long p_下, int p_窓の開始, int p_塩基のビット, int p_上限, Span<int> p_数)
         {
+            var l_語数 = (p_前.Length + C_語あたりの文字数 - 1) / C_語あたりの文字数;
+            var l_順の語 = new ulong[l_語数];
+            var l_逆の語 = new ulong[l_語数];
+            if (!Is成功_詰める(p_前, false, l_順の語) || !Is成功_詰める(p_前, true, l_逆の語))
+            {
+                return;
+            }
+
             HashSet<(long, bool)> l_数えた印 = [];
             var l_残り = System.Numerics.BitOperations.PopCount((uint)p_塩基のビット);
             for (var l_項 = p_下; l_残り > 0 && l_項 < this._種.LongLength && this._種[l_項] == p_種; l_項++)
@@ -517,7 +525,7 @@ namespace Tsumugi.Utilities
                     var l_逆鎖の開始 = l_場所 - (p_前.Length - l_種の位置 - C_種長);
                     foreach (var (l_開始, l_Is逆鎖) in (ReadOnlySpan<(long, bool)>)[(l_場所 - l_種の位置, false), (l_逆鎖の開始, true)])
                     {
-                        if (!this.Is一致(l_開始, p_前, l_Is逆鎖))
+                        if (!this.Is一致(l_開始, l_Is逆鎖 ? l_逆の語 : l_順の語, p_前.Length))
                         {
                             continue;
                         }
@@ -729,6 +737,14 @@ namespace Tsumugi.Utilities
         private List<(long A_開始, bool A_Is逆鎖)> Get_出現場所群_束から(ReadOnlySpan<char> p_配列, ReadOnlySpan<ulong> p_ハッシュ, ulong p_最小, uint p_種, long p_下, int p_窓の開始, int p_上限)
         {
             List<(long A_開始, bool A_Is逆鎖)> l_見つけた場所 = [];
+            var l_語数 = (p_配列.Length + C_語あたりの文字数 - 1) / C_語あたりの文字数;
+            var l_順の語 = new ulong[l_語数];
+            var l_逆の語 = new ulong[l_語数];
+            if (!Is成功_詰める(p_配列, false, l_順の語) || !Is成功_詰める(p_配列, true, l_逆の語))
+            {
+                return l_見つけた場所;
+            }
+
             HashSet<(long, bool)> l_見つけた印 = [];
             for (var l_項 = p_下; l_項 < this._種.LongLength && this._種[l_項] == p_種; l_項++)
             {
@@ -744,7 +760,7 @@ namespace Tsumugi.Utilities
                     var l_逆鎖の開始 = l_場所 - (p_配列.Length - l_種の位置 - C_種長);
                     foreach (var (l_開始, l_Is逆鎖) in (ReadOnlySpan<(long, bool)>)[(l_場所 - l_種の位置, false), (l_逆鎖の開始, true)])
                     {
-                        if (!this.Is一致(l_開始, p_配列, l_Is逆鎖) || !l_見つけた印.Add((l_開始, l_Is逆鎖)))
+                        if (!this.Is一致(l_開始, l_Is逆鎖 ? l_逆の語 : l_順の語, p_配列.Length) || !l_見つけた印.Add((l_開始, l_Is逆鎖)))
                         {
                             continue;
                         }
@@ -1093,35 +1109,100 @@ namespace Tsumugi.Utilities
         }
 
         /// <summary>
-        /// 位置から配列 (またはその逆相補) がそのまま並んでいるか (区間をまたがない)
+        /// 配列を、先頭を上位に 1 語 32 塩基ずつ 2 bit で詰める (余りの下位ビットは 0)
+        /// </summary>
+        /// <param name="p_配列">配列</param>
+        /// <param name="p_Is逆相補">逆相補を詰めるか</param>
+        /// <param name="p_詰めた配列">書き込み先 (配列の長さを 32 で割って切り上げた語数)</param>
+        /// <returns>全て A・C・G・T なら true</returns>
+        private static bool Is成功_詰める(ReadOnlySpan<char> p_配列, bool p_Is逆相補, Span<ulong> p_詰めた配列)
+        {
+            p_詰めた配列.Clear();
+            for (var l_配列の位置 = 0; l_配列の位置 < p_配列.Length; l_配列の位置++)
+            {
+                var l_値 = Get_2bit値(p_Is逆相補 ? p_配列[p_配列.Length - 1 - l_配列の位置] : p_配列[l_配列の位置]);
+                if (l_値 < 0)
+                {
+                    return false;
+                }
+
+                p_詰めた配列[l_配列の位置 / C_語あたりの文字数] |= (ulong)(p_Is逆相補 ? 3 - l_値 : l_値) << (62 - (2 * (l_配列の位置 % C_語あたりの文字数)));
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// 位置から、詰めた配列がそのまま並んでいるか (区間をまたがない)
         /// </summary>
         /// <param name="p_開始">照合を始める位置</param>
-        /// <param name="p_配列">配列</param>
-        /// <param name="p_Is逆相補">逆相補と照合するか</param>
-        /// <returns></returns>
-        private bool Is一致(long p_開始, ReadOnlySpan<char> p_配列, bool p_Is逆相補)
+        /// <param name="p_詰めた配列">Is成功_詰める で詰めた配列</param>
+        /// <param name="p_長さ">配列の長さ</param>
+        /// <returns>並んでいれば true</returns>
+        private bool Is一致(long p_開始, ReadOnlySpan<ulong> p_詰めた配列, int p_長さ)
         {
-            if (p_開始 < 0L || p_開始 + p_配列.Length > this.A_塩基数)
+            if (p_開始 < 0L || p_開始 + p_長さ > this.A_塩基数)
             {
                 return false;
             }
 
-            for (var l_配列の位置 = 0; l_配列の位置 < p_配列.Length; l_配列の位置++)
+            var l_語番号 = p_開始 / C_語あたりの文字数;
+            var l_ずれ = (int)(2L * (p_開始 % C_語あたりの文字数));
+            var l_残り = p_長さ;
+            for (var l_番号 = 0; l_番号 < p_詰めた配列.Length; l_番号++, l_語番号++, l_残り -= C_語あたりの文字数)
             {
-                var l_位置 = p_開始 + l_配列の位置;
-                var l_期待 = p_Is逆相補 ? 3 - Get_2bit値(p_配列[p_配列.Length - 1 - l_配列の位置]) : Get_2bit値(p_配列[l_配列の位置]);
-                if (Get_文字(this._語, l_位置) != l_期待)
+                var l_語 = l_ずれ == 0 ? this._語[l_語番号] : (this._語[l_語番号] << l_ずれ) | (this._語[l_語番号 + 1L] >> (64 - l_ずれ));
+                var l_差 = l_語 ^ p_詰めた配列[l_番号];
+                if (l_残り < C_語あたりの文字数)
                 {
-                    return false;
+                    l_差 &= ulong.MaxValue << (64 - (2 * l_残り));
                 }
 
-                if (l_配列の位置 < p_配列.Length - 1 && (this._末尾印[l_位置 / 64L] & (1UL << (int)(l_位置 % 64L))) != 0UL)
+                if (l_差 != 0UL)
                 {
                     return false;
                 }
             }
 
-            return true;
+            return !this.Has区間の末尾(p_開始, p_長さ - 1);
+        }
+
+        /// <summary>
+        /// 位置から数えた範囲に、区間の最後の文字があるか
+        /// </summary>
+        /// <param name="p_開始">範囲の始まり</param>
+        /// <param name="p_長さ">範囲の長さ</param>
+        /// <returns>あれば true</returns>
+        private bool Has区間の末尾(long p_開始, int p_長さ)
+        {
+            if (p_長さ <= 0)
+            {
+                return false;
+            }
+
+            var l_最後 = p_開始 + p_長さ - 1L;
+            var l_最初の語 = p_開始 / 64L;
+            var l_最後の語 = l_最後 / 64L;
+            for (var l_語番号 = l_最初の語; l_語番号 <= l_最後の語; l_語番号++)
+            {
+                var l_印 = this._末尾印[l_語番号];
+                if (l_語番号 == l_最初の語)
+                {
+                    l_印 &= ulong.MaxValue << (int)(p_開始 % 64L);
+                }
+
+                if (l_語番号 == l_最後の語)
+                {
+                    l_印 &= ulong.MaxValue >> (63 - (int)(l_最後 % 64L));
+                }
+
+                if (l_印 != 0UL)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
