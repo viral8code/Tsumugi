@@ -65,7 +65,7 @@ namespace Tsumugi.Cores.Scaffolding
             List<(string A_ID, string A_配列)> l_結果 = [];
             foreach (var (l_ID, l_配列) in p_配列群)
             {
-                var l_列群 = OverlapGapFolder.Get_Nの列群(l_配列);
+                var l_列群 = Util.Get_Nの列群(l_配列);
                 var l_出力 = new StringBuilder(l_配列.Length);
                 var l_次の始め = 0;
                 for (var l_番号 = 0; l_番号 < l_列群.Count; l_番号++)
@@ -128,7 +128,7 @@ namespace Tsumugi.Cores.Scaffolding
         /// <returns>錨を探す窓</returns>
         private static IEnumerable<string> Get_錨を探す窓群(string p_配列)
         {
-            foreach (var (l_始め, l_終わり) in OverlapGapFolder.Get_Nの列群(p_配列))
+            foreach (var (l_始め, l_終わり) in Util.Get_Nの列群(p_配列))
             {
                 yield return p_配列[Math.Max(0, l_始め - OtherKEdgeBridger.C_錨を探す長さ)..l_始め];
                 yield return p_配列[l_終わり..Math.Min(p_配列.Length, l_終わり + OtherKEdgeBridger.C_錨を探す長さ)];

@@ -137,7 +137,7 @@ namespace Tsumugi.Cores.Scaffolding
             int l_対象数 = 0, l_埋めた数 = 0, l_畳んだ数 = 0, l_小さいkで埋めた数 = 0, l_窓で選んだ数 = 0;
             List<(メッセージID A_ID, object?[] A_引数)> l_ログ = [];
             HashSet<int> l_埋めた番号 = [];
-            var l_列群 = OverlapGapFolder.Get_Nの列群(p_配列);
+            var l_列群 = Util.Get_Nの列群(p_配列);
             var l_出力 = new StringBuilder(p_配列.Length);
             var l_次の始め = 0;
             for (var l_番号 = 0; l_番号 < l_列群.Count; l_番号++)

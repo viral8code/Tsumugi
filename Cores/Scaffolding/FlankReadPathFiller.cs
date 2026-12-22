@@ -593,7 +593,7 @@ namespace Tsumugi.Cores.Scaffolding
             for (var l_配列番号 = 0; l_配列番号 < p_配列群.Count; l_配列番号++)
             {
                 var l_配列 = p_配列群[l_配列番号].A_配列;
-                var l_列群 = OverlapGapFolder.Get_Nの列群(l_配列);
+                var l_列群 = Util.Get_Nの列群(l_配列);
                 for (var l_列番号 = 0; l_列番号 < l_列群.Count; l_列番号++)
                 {
                     var (l_始め, l_終わり) = l_列群[l_列番号];

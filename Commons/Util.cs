@@ -365,6 +365,28 @@ namespace Tsumugi.Commons
             return p_ID.Length > 2 && p_ID[^2] == '/' && (p_ID[^1] == '1' || p_ID[^1] == '2') ? p_ID[..^2] : p_ID.Length > 2 && p_ID[^2] == '/' && (p_ID[^1] == 'A' || p_ID[^1] == 'B') ? p_ID[..^2] : p_ID;
         }
 
+        /// <summary>
+        /// 配列の N の列の始めと終わり (含まない) を前から並べる
+        /// </summary>
+        /// <param name="p_配列">配列</param>
+        /// <returns>N の列の始めと終わり</returns>
+        public static List<(int A_始め, int A_終わり)> Get_Nの列群(string p_配列)
+        {
+            List<(int A_始め, int A_終わり)> l_列群 = [];
+            for (var l_始め = p_配列.IndexOf(Consts.塩基コード.N); l_始め >= 0; l_始め = p_配列.IndexOf(Consts.塩基コード.N, l_列群[^1].A_終わり))
+            {
+                var l_終わり = l_始め;
+                while (l_終わり < p_配列.Length && p_配列[l_終わり] == Consts.塩基コード.N)
+                {
+                    l_終わり++;
+                }
+
+                l_列群.Add((l_始め, l_終わり));
+            }
+
+            return l_列群;
+        }
+
         #endregion
 
         #region テストメソッド
