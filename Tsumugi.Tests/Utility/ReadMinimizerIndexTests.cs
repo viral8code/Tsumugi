@@ -254,6 +254,62 @@ namespace Tsumugi.Tests.Utility
         }
 
         /// <summary>
+        /// 末尾の塩基を替えた 4 本をまとめて数えた結果は、1 本ずつ Get_出現数 で数えた結果と一致する (窓 17 と 27、最短の問い合わせ長ちょうどとそれより長い配列、上限 1・2・1,000)
+        /// </summary>
+        /// <param name="p_種">乱数の種</param>
+        /// <param name="p_誤り率">リードに入れる誤りの率</param>
+        /// <param name="p_窓の種数">索引の窓の種数</param>
+        [Theory]
+        [InlineData(1, 0.02D, 17)]
+        [InlineData(2, 0.0D, 17)]
+        [InlineData(3, 0.05D, 27)]
+        [InlineData(4, 0.0D, 27)]
+        public void V_数える_末尾の塩基ごと_1本ずつ数えた結果と一致する(int p_種, double p_誤り率, int p_窓の種数)
+        {
+            var l_最短 = ReadMinimizerIndex.C_種長 + p_窓の種数 - 1;
+            var (l_リード群, l_調べる, _) = Get_照合データ(p_種, p_誤り率, l_最短);
+            var l_索引 = ReadMinimizerIndex.V_構築(() => l_リード群, p_窓の種数);
+            var l_短い配列群 = l_調べる.Select(x => x[..l_最短]);
+
+            var l_見つかった数 = 0;
+            foreach (var l_配列 in l_調べる.Concat(l_短い配列群))
+            {
+                foreach (var l_上限 in new[] { 1, 2, 1_000 })
+                {
+                    l_見つかった数 += Assert_末尾の塩基ごと(l_索引, l_配列, l_上限);
+                }
+            }
+
+            Assert.True(l_見つかった数 > 0);
+        }
+
+        /// <summary>
+        /// 最初の窓の種の束が大きい配列でも、末尾の塩基を替えた 4 本をまとめて数えた結果は 1 本ずつ数えた結果と一致する
+        /// </summary>
+        /// <param name="p_窓の種数">索引の窓の種数</param>
+        [Theory]
+        [InlineData(17)]
+        [InlineData(27)]
+        public void V_数える_末尾の塩基ごと_束が大きくても1本ずつ数えた結果と一致する(int p_窓の種数)
+        {
+            var (l_リード群, l_問い合わせ群) = Get_G_の連なりのデータ(23);
+            var l_索引 = ReadMinimizerIndex.V_構築(() => l_リード群, p_窓の種数);
+            var l_最短 = l_索引.A_最短の問い合わせ長;
+
+            var l_見つかった数 = 0;
+            foreach (var l_配列 in l_問い合わせ群)
+            {
+                foreach (var l_長さ in new[] { l_最短, l_最短 + 1, 52, l_配列.Length })
+                {
+                    l_見つかった数 += Assert_末尾の塩基ごと(l_索引, l_配列[..l_長さ], 1_000);
+                    l_見つかった数 += Assert_末尾の塩基ごと(l_索引, l_配列[^l_長さ..], 2);
+                }
+            }
+
+            Assert.True(l_見つかった数 > 0);
+        }
+
+        /// <summary>
         /// 全窓の判定は、窓長が索引の最短の問い合わせ長に満たない場合と、結果の長さが合わない場合に ArgumentException を投げる
         /// </summary>
         [Fact]
@@ -269,6 +325,27 @@ namespace Tsumugi.Tests.Utility
         #endregion
 
         #region 内部メソッド
+
+        /// <summary>
+        /// まとめて数えた 4 本の数が、1 本ずつ数えた数と一致することを確かめる
+        /// </summary>
+        /// <param name="p_索引">索引</param>
+        /// <param name="p_配列">配列 (末尾の塩基は替えて調べる)</param>
+        /// <param name="p_上限">数える上限</param>
+        /// <returns>4 本の数の和</returns>
+        private static int Assert_末尾の塩基ごと(ReadMinimizerIndex p_索引, string p_配列, int p_上限)
+        {
+            var l_数 = new int[Consts.塩基文字.Length];
+            p_索引.V_数える_末尾の塩基ごと(p_配列, p_上限, l_数);
+            for (var l_塩基の番号 = 0; l_塩基の番号 < Consts.塩基文字.Length; l_塩基の番号++)
+            {
+                var l_替えた配列 = p_配列[..^1] + Consts.塩基文字[l_塩基の番号];
+                var l_期待 = p_索引.Get_出現数(l_替えた配列, p_上限);
+                Assert.True(l_期待 == l_数[l_塩基の番号], $"{l_替えた配列} 上限 {p_上限}: {l_期待} != {l_数[l_塩基の番号]}");
+            }
+
+            return l_数.Sum();
+        }
 
         /// <summary>
         /// 逆相補

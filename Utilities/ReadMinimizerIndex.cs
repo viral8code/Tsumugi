@@ -312,6 +312,64 @@ namespace Tsumugi.Utilities
         }
 
         /// <summary>
+        /// 配列の末尾の 1 塩基を A・C・G・T に替えた 4 本それぞれについて、Get_出現数 と同じ数を一度に求める<br/>
+        /// 窓の minimizer が末尾の塩基によらなければ、末尾を除いた配列を束の中で 1 回だけ照らし、続く塩基ごとに数える
+        /// </summary>
+        /// <param name="p_配列">調べる配列 (最短の問い合わせ長以上、末尾の塩基は読まない)</param>
+        /// <param name="p_上限">塩基ごとに、ここまで数えたら打ち切る</param>
+        /// <param name="p_数">塩基 (ACGT の順) ごとの、出てくる箇所の数の書き込み先 (長さ 4)</param>
+        public void V_数える_末尾の塩基ごと(ReadOnlySpan<char> p_配列, int p_上限, Span<int> p_数)
+        {
+            if (p_配列.Length < this.A_最短の問い合わせ長)
+            {
+                throw new ArgumentException($"配列は {this.A_最短の問い合わせ長} 塩基以上が要る");
+            }
+
+            p_数.Clear();
+            var l_前 = p_配列[..^1];
+            var l_種数 = l_前.Length - C_種長 + 1;
+            var l_共通の種数 = Math.Min(l_種数, this.A_窓の種数);
+            Span<ulong> l_ハッシュ = stackalloc ulong[l_共通の種数];
+            Span<uint> l_正準値 = stackalloc uint[l_共通の種数];
+            if (!Is成功_種を求める(l_前, l_ハッシュ, l_正準値))
+            {
+                return;
+            }
+
+            var (l_最小, l_種) = Get_最小の種(l_ハッシュ, l_正準値);
+            var l_まとめる塩基 = (1 << C_塩基の並び.Length) - 1;
+            if (l_共通の種数 < this.A_窓の種数)
+            {
+                l_まとめる塩基 = this.Get_まとめられる塩基(p_配列, l_最小, p_上限, p_数);
+                if (l_まとめる塩基 != 0)
+                {
+                    this.V_数える_束から(l_前, l_ハッシュ, l_最小, l_種, Get_下限(this._種, l_種), 0, l_まとめる塩基, p_上限, p_数);
+                }
+
+                return;
+            }
+
+            var l_下 = Get_下限(this._種, l_種);
+            var l_開始 = 0;
+            if (l_種数 > this.A_窓の種数 && this.Is大きい束(l_種, l_下))
+            {
+                var l_全ハッシュ = new ulong[l_種数];
+                var l_全正準値 = new uint[l_種数];
+                if (!Is成功_種を求める(l_前, l_全ハッシュ, l_全正準値))
+                {
+                    return;
+                }
+
+                l_開始 = this.Get_束が最小の窓(l_全ハッシュ, l_全正準値);
+                l_全ハッシュ.AsSpan(l_開始, this.A_窓の種数).CopyTo(l_ハッシュ);
+                (l_最小, l_種) = Get_最小の種(l_ハッシュ, l_全正準値.AsSpan(l_開始, this.A_窓の種数));
+                l_下 = Get_下限(this._種, l_種);
+            }
+
+            this.V_数える_束から(l_前, l_ハッシュ, l_最小, l_種, l_下, l_開始, l_まとめる塩基, p_上限, p_数);
+        }
+
+        /// <summary>
         /// 配列が出てくるリードごとに、配列の直前と直後の塩基を配列の向きで取り出す (リードの端で止まる)
         /// </summary>
         /// <param name="p_配列">錨にする配列 (最短の問い合わせ長以上、A・C・G・T だけ)</param>
@@ -346,6 +404,156 @@ namespace Tsumugi.Utilities
         #endregion
 
         #region 内部メソッド
+
+        /// <summary>
+        /// 配列の先頭から順に、渡した入れ物の数だけ種のハッシュと正準値を求める
+        /// </summary>
+        /// <param name="p_配列">配列</param>
+        /// <param name="p_ハッシュ">種のハッシュの書き込み先</param>
+        /// <param name="p_正準値">種の正準値の書き込み先</param>
+        /// <returns>どの種も A・C・G・T だけなら true</returns>
+        private static bool Is成功_種を求める(ReadOnlySpan<char> p_配列, Span<ulong> p_ハッシュ, Span<uint> p_正準値)
+        {
+            for (var l_種の番号 = 0; l_種の番号 < p_ハッシュ.Length; l_種の番号++)
+            {
+                var l_値 = Get_種の値(p_配列.Slice(l_種の番号, C_種長));
+                if (l_値 < 0L)
+                {
+                    return false;
+                }
+
+                p_正準値[l_種の番号] = (uint)l_値;
+                p_ハッシュ[l_種の番号] = Get_ハッシュ((uint)l_値);
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// 窓の最後の種が末尾の塩基を含むときに、まとめて数えられる塩基を求める<br/>
+        /// 最後の種のハッシュが手前の最小以下の塩基は、minimizer が変わりうるので、ここで 1 本ずつ数える
+        /// </summary>
+        /// <param name="p_配列">調べる配列 (最短の問い合わせ長ちょうど)</param>
+        /// <param name="p_手前の最小">末尾の塩基を含まない種の、ハッシュの最小</param>
+        /// <param name="p_上限">ここまで数えたら打ち切る</param>
+        /// <param name="p_数">塩基ごとの数の書き込み先</param>
+        /// <returns>まとめて数える塩基のビット (ACGT の順)</returns>
+        private int Get_まとめられる塩基(ReadOnlySpan<char> p_配列, ulong p_手前の最小, int p_上限, Span<int> p_数)
+        {
+            Span<char> l_配列 = stackalloc char[p_配列.Length];
+            p_配列.CopyTo(l_配列);
+            var l_塩基のビット = 0;
+            for (var l_塩基の番号 = 0; l_塩基の番号 < C_塩基の並び.Length; l_塩基の番号++)
+            {
+                l_配列[^1] = C_塩基の並び[l_塩基の番号];
+                var l_値 = Get_種の値(l_配列[^C_種長..]);
+                if (l_値 < 0L)
+                {
+                    continue;
+                }
+
+                if (Get_ハッシュ((uint)l_値) > p_手前の最小)
+                {
+                    l_塩基のビット |= 1 << l_塩基の番号;
+                }
+                else
+                {
+                    p_数[l_塩基の番号] = this.Get_出現数(l_配列, p_上限);
+                }
+            }
+
+            return l_塩基のビット;
+        }
+
+        /// <summary>
+        /// 配列の中の窓のうち、minimizer の束がいちばん小さい窓の開始 (種の番号)
+        /// </summary>
+        /// <param name="p_ハッシュ">配列の全ての種のハッシュ</param>
+        /// <param name="p_正準値">p_ハッシュ と同じ並びの種の正準値</param>
+        /// <returns>窓の開始</returns>
+        private int Get_束が最小の窓(ReadOnlySpan<ulong> p_ハッシュ, ReadOnlySpan<uint> p_正準値)
+        {
+            var (l_開始, l_最小の束) = (0, long.MaxValue);
+            for (var l_インデックス = 0; l_インデックス + this.A_窓の種数 <= p_ハッシュ.Length && l_最小の束 > 0L; l_インデックス++)
+            {
+                var (_, l_窓の種) = Get_最小の種(p_ハッシュ.Slice(l_インデックス, this.A_窓の種数), p_正準値.Slice(l_インデックス, this.A_窓の種数));
+                var l_束 = Get_下限(this._種, l_窓の種 + 1U) - Get_下限(this._種, l_窓の種);
+                if (l_束 < l_最小の束)
+                {
+                    (l_開始, l_最小の束) = (l_インデックス, l_束);
+                }
+            }
+
+            return l_開始;
+        }
+
+        /// <summary>
+        /// 選んだ窓の minimizer の束を照らし、配列 (末尾の塩基を除いたもの) がリードかその逆相補に出てくる場所を、続く塩基ごとに上限まで数える
+        /// </summary>
+        /// <param name="p_前">末尾の塩基を除いた配列</param>
+        /// <param name="p_ハッシュ">選んだ窓の種のハッシュ</param>
+        /// <param name="p_最小">選んだ窓の最小のハッシュ</param>
+        /// <param name="p_種">最小のハッシュの種の正準値</param>
+        /// <param name="p_下">その種の束の先頭の位置</param>
+        /// <param name="p_窓の開始">選んだ窓の、配列の中での開始 (種の番号)</param>
+        /// <param name="p_塩基のビット">数える塩基のビット (ACGT の順)</param>
+        /// <param name="p_上限">塩基ごとに、ここまで数えたら打ち切る</param>
+        /// <param name="p_数">塩基ごとの数の書き込み先</param>
+        private void V_数える_束から(ReadOnlySpan<char> p_前, ReadOnlySpan<ulong> p_ハッシュ, ulong p_最小, uint p_種, long p_下, int p_窓の開始, int p_塩基のビット, int p_上限, Span<int> p_数)
+        {
+            HashSet<(long, bool)> l_数えた印 = [];
+            var l_残り = System.Numerics.BitOperations.PopCount((uint)p_塩基のビット);
+            for (var l_項 = p_下; l_残り > 0 && l_項 < this._種.LongLength && this._種[l_項] == p_種; l_項++)
+            {
+                var l_場所 = this._位置32?[l_項] ?? this._位置64![l_項];
+                for (var l_窓の種 = 0; l_窓の種 < p_ハッシュ.Length; l_窓の種++)
+                {
+                    if (p_ハッシュ[l_窓の種] != p_最小)
+                    {
+                        continue;
+                    }
+
+                    var l_種の位置 = p_窓の開始 + l_窓の種;
+                    var l_逆鎖の開始 = l_場所 - (p_前.Length - l_種の位置 - C_種長);
+                    foreach (var (l_開始, l_Is逆鎖) in (ReadOnlySpan<(long, bool)>)[(l_場所 - l_種の位置, false), (l_逆鎖の開始, true)])
+                    {
+                        if (!this.Is一致(l_開始, p_前, l_Is逆鎖))
+                        {
+                            continue;
+                        }
+
+                        var l_塩基の番号 = this.Get_続く塩基(l_開始, p_前.Length, l_Is逆鎖);
+                        if (l_塩基の番号 < 0 || (p_塩基のビット & (1 << l_塩基の番号)) == 0 || p_数[l_塩基の番号] >= p_上限 || !l_数えた印.Add((l_開始, l_Is逆鎖)))
+                        {
+                            continue;
+                        }
+
+                        if (++p_数[l_塩基の番号] >= p_上限)
+                        {
+                            l_残り--;
+                        }
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// 一致した場所で、配列の向きの次に来る塩基 (区間の端なら無し)
+        /// </summary>
+        /// <param name="p_開始">一致した場所の始まり</param>
+        /// <param name="p_長さ">一致した長さ</param>
+        /// <param name="p_Is逆鎖">逆相補で一致したか</param>
+        /// <returns>塩基の 2 bit の値、無ければ -1</returns>
+        private int Get_続く塩基(long p_開始, int p_長さ, bool p_Is逆鎖)
+        {
+            if (p_Is逆鎖)
+            {
+                return p_開始 > 0L && !this.Is区間の末尾(p_開始 - 1L) ? 3 - Get_文字(this._語, p_開始 - 1L) : -1;
+            }
+
+            var l_次 = p_開始 + p_長さ;
+            return l_次 < this.A_塩基数 && !this.Is区間の末尾(l_次 - 1L) ? Get_文字(this._語, l_次) : -1;
+        }
 
         /// <summary>
         /// 詰めたリードと区間群から、指定の窓の種数で minimizer を集めて並べ、索引を組み立てる
@@ -463,17 +671,7 @@ namespace Tsumugi.Utilities
                 l_全正準値 = l_正準値;
             }
 
-            var (l_開始, l_最小の束) = (0, long.MaxValue);
-            for (var l_インデックス = 0; l_インデックス + l_窓の種数 <= l_種数 && l_最小の束 > 0L; l_インデックス++)
-            {
-                var (_, l_窓の種) = Get_最小の種(l_全ハッシュ.Slice(l_インデックス, l_窓の種数), l_全正準値.Slice(l_インデックス, l_窓の種数));
-                var l_束 = Get_下限(this._種, l_窓の種 + 1U) - Get_下限(this._種, l_窓の種);
-                if (l_束 < l_最小の束)
-                {
-                    (l_開始, l_最小の束) = (l_インデックス, l_束);
-                }
-            }
-
+            var l_開始 = this.Get_束が最小の窓(l_全ハッシュ[..l_種数], l_全正準値[..l_種数]);
             var l_選んだハッシュ = l_全ハッシュ.Slice(l_開始, l_窓の種数);
             var (l_選んだ最小, l_選んだ種) = Get_最小の種(l_選んだハッシュ, l_全正準値.Slice(l_開始, l_窓の種数));
             return this.Get_出現場所群_束から(p_配列, l_選んだハッシュ, l_選んだ最小, l_選んだ種, Get_下限(this._種, l_選んだ種), l_開始, p_上限);

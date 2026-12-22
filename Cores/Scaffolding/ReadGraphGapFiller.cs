@@ -428,6 +428,8 @@ namespace Tsumugi.Cores.Scaffolding
             l_待ち.Enqueue(0);
             List<string> l_道群 = [];
             var l_ある表 = p_ある表 ?? [];
+            var l_窓 = new char[p_始まり.Length];
+            var l_ある = new bool[Consts.塩基文字.Length];
             var l_回数 = 0;
             p_Is打ち切り = false;
             while (l_待ち.Count > 0 && l_道群.Count < C_並べる道の上限)
@@ -445,20 +447,17 @@ namespace Tsumugi.Cores.Scaffolding
                     continue;
                 }
 
-                foreach (var l_塩基 in Consts.塩基文字)
+                l_kmer.AsSpan(1).CopyTo(l_窓);
+                V_調べる_次の塩基(l_窓, p_索引, l_ある表, l_ある);
+                for (var l_塩基の番号 = 0; l_塩基の番号 < Consts.塩基文字.Length; l_塩基の番号++)
                 {
-                    var l_次 = l_kmer[1..] + l_塩基;
-                    if (!l_ある表.TryGetValue(l_次, out var l_Isある))
-                    {
-                        l_Isある = p_索引.Get_出現数(l_次, C_支持数の下限) >= C_支持数の下限;
-                        l_ある表[l_次] = l_Isある;
-                    }
-
-                    if (!l_Isある)
+                    if (!l_ある[l_塩基の番号])
                     {
                         continue;
                     }
 
+                    var l_塩基 = Consts.塩基文字[l_塩基の番号];
+                    var l_次 = l_kmer[1..] + l_塩基;
                     l_節群.Add((l_番号, l_塩基, l_長さ + 1, l_次));
                     if (l_次 != p_終わり)
                     {
@@ -541,20 +540,46 @@ namespace Tsumugi.Cores.Scaffolding
         {
             var l_k長 = p_窓.Length;
             p_道.CopyTo(p_道.Length - l_k長 + 1, p_窓.AsSpan(0, l_k長 - 1), l_k長 - 1);
-            foreach (var l_塩基 in Consts.塩基文字)
+            Span<bool> l_ある = stackalloc bool[Consts.塩基文字.Length];
+            V_調べる_次の塩基(p_窓, p_索引, p_ある表, l_ある);
+            for (var l_塩基の番号 = 0; l_塩基の番号 < Consts.塩基文字.Length; l_塩基の番号++)
             {
-                p_窓[^1] = l_塩基;
-                var l_kmer = new string(p_窓);
-                if (!p_ある表.TryGetValue(l_kmer, out var l_Isある))
+                if (l_ある[l_塩基の番号])
                 {
-                    l_Isある = p_索引.Get_出現数(p_窓, C_支持数の下限) >= C_支持数の下限;
-                    p_ある表[l_kmer] = l_Isある;
+                    p_枝.Push((p_道.Length, Consts.塩基文字[l_塩基の番号]));
+                }
+            }
+        }
+
+        /// <summary>
+        /// 末尾に各塩基を付けた k-mer が、リードに C_支持数の下限 本以上あるかを調べる (表に無い塩基があれば索引へ 4 塩基まとめて問い合わせる)
+        /// </summary>
+        /// <param name="p_窓">末尾の 1 文字を書き換えて使う k-mer (手前の k - 1 塩基を入れて渡す)</param>
+        /// <param name="p_索引">リードの索引</param>
+        /// <param name="p_ある表">k-mer がリードに C_支持数の下限 本以上あるかを覚える表</param>
+        /// <param name="p_ある">塩基ごとの答えの書き込み先</param>
+        private static void V_調べる_次の塩基(char[] p_窓, ReadMinimizerIndex p_索引, Dictionary<string, bool> p_ある表, Span<bool> p_ある)
+        {
+            Span<int> l_数 = stackalloc int[Consts.塩基文字.Length];
+            var l_Is数えた = false;
+            for (var l_塩基の番号 = 0; l_塩基の番号 < Consts.塩基文字.Length; l_塩基の番号++)
+            {
+                p_窓[^1] = Consts.塩基文字[l_塩基の番号];
+                var l_kmer = new string(p_窓);
+                if (p_ある表.TryGetValue(l_kmer, out var l_Isある))
+                {
+                    p_ある[l_塩基の番号] = l_Isある;
+                    continue;
                 }
 
-                if (l_Isある)
+                if (!l_Is数えた)
                 {
-                    p_枝.Push((p_道.Length, l_塩基));
+                    p_索引.V_数える_末尾の塩基ごと(p_窓, C_支持数の下限, l_数);
+                    l_Is数えた = true;
                 }
+
+                p_ある[l_塩基の番号] = l_数[l_塩基の番号] >= C_支持数の下限;
+                p_ある表[l_kmer] = p_ある[l_塩基の番号];
             }
         }
 

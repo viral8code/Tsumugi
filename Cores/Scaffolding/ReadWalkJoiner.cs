@@ -394,12 +394,11 @@ namespace Tsumugi.Cores.Scaffolding
         {
             p_道.CopyTo(p_道.Length - C_k長 + 1, p_窓.AsSpan(0, C_k長 - 1), C_k長 - 1);
             Span<int> l_数 = stackalloc int[Consts.塩基文字.Length];
+            V_数える_次の塩基(p_窓, p_索引, p_数の表, l_数);
             var l_最多 = 0;
-            for (var l_塩基文字の位置 = 0; l_塩基文字の位置 < Consts.塩基文字.Length; l_塩基文字の位置++)
+            foreach (var l_本数 in l_数)
             {
-                p_窓[^1] = Consts.塩基文字[l_塩基文字の位置];
-                l_数[l_塩基文字の位置] = Get_本数(p_窓, p_索引, p_数の表);
-                l_最多 = Math.Max(l_最多, l_数[l_塩基文字の位置]);
+                l_最多 = Math.Max(l_最多, l_本数);
             }
 
             var l_下限 = l_最多 >= C_支持数の下限 ? C_支持数の下限 : 1;
@@ -413,22 +412,35 @@ namespace Tsumugi.Cores.Scaffolding
         }
 
         /// <summary>
-        /// k-mer がリードかその逆相補に出てくる本数を、C_支持数の下限 で頭打ちにして返す (表に覚える)
+        /// 末尾に各塩基を付けた k-mer がリードかその逆相補に出てくる本数を、C_支持数の下限 で頭打ちにして求める (表に無い塩基があれば索引へ 4 塩基まとめて問い合わせ、表に覚える)
         /// </summary>
-        /// <param name="p_kmer">k-mer (A・C・G・T だけ)</param>
+        /// <param name="p_窓">末尾の 1 文字を書き換えて使う k-mer (手前の k - 1 塩基を入れて渡す)</param>
         /// <param name="p_索引">リードの索引</param>
         /// <param name="p_数の表">k-mer (向き付きの詰めた値) ごとの本数</param>
-        /// <returns>本数 (0 から C_支持数の下限)</returns>
-        private static int Get_本数(ReadOnlySpan<char> p_kmer, ReadMinimizerIndex p_索引, Dictionary<ulong, int> p_数の表)
+        /// <param name="p_数">塩基ごとの本数の書き込み先</param>
+        private static void V_数える_次の塩基(char[] p_窓, ReadMinimizerIndex p_索引, Dictionary<ulong, int> p_数の表, Span<int> p_数)
         {
-            var l_値 = Get_詰めた値(p_kmer);
-            if (!p_数の表.TryGetValue(l_値, out var l_数))
+            Span<int> l_索引の数 = stackalloc int[Consts.塩基文字.Length];
+            var l_Is数えた = false;
+            for (var l_塩基の番号 = 0; l_塩基の番号 < Consts.塩基文字.Length; l_塩基の番号++)
             {
-                l_数 = p_索引.Get_出現数(p_kmer, C_支持数の下限);
-                p_数の表[l_値] = l_数;
-            }
+                p_窓[^1] = Consts.塩基文字[l_塩基の番号];
+                var l_値 = Get_詰めた値(p_窓);
+                if (p_数の表.TryGetValue(l_値, out var l_覚えた数))
+                {
+                    p_数[l_塩基の番号] = l_覚えた数;
+                    continue;
+                }
 
-            return l_数;
+                if (!l_Is数えた)
+                {
+                    p_索引.V_数える_末尾の塩基ごと(p_窓, C_支持数の下限, l_索引の数);
+                    l_Is数えた = true;
+                }
+
+                p_数[l_塩基の番号] = l_索引の数[l_塩基の番号];
+                p_数の表[l_値] = l_索引の数[l_塩基の番号];
+            }
         }
 
         /// <summary>
