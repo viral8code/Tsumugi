@@ -1,4 +1,5 @@
 ﻿using Tsumugi.Cores.Scaffolding;
+using Tsumugi.Models.Scaffolding;
 using Tsumugi.Utilities;
 
 namespace Tsumugi.Tests.Core
@@ -11,7 +12,8 @@ namespace Tsumugi.Tests.Core
         #region 公開メソッド
 
         /// <summary>
-        /// 右端が 600 塩基の反復の出口なら、反復の手前の塩基 (601) を入口とし、配列の全体が反復なら入口なし、反復の写しが 1 つか、右端が反復の中なら null
+        /// 右端が 600 塩基の反復の出口なら、反復の手前の塩基 (601) を入口とし、配列の全体が反復なら入口なし、反復の写しが 1 つなら null<br/>
+        /// 右端が反復の中でも、出口が先 500 塩基の範囲にあれば、反復の手前の塩基を入口とする
         /// </summary>
         /// <param name="p_写しの数">反復の写しの数</param>
         /// <param name="p_左端">反復の左端から数えた、配列の左端の位置</param>
@@ -21,7 +23,9 @@ namespace Tsumugi.Tests.Core
         [InlineData(2, -1000, 600, 601)]
         [InlineData(2, 0, 600, int.MaxValue)]
         [InlineData(1, -1000, 600, 0)]
-        [InlineData(2, -1000, 400, 0)]
+        [InlineData(2, -1000, 400, 401)]
+        [InlineData(2, 0, 400, int.MaxValue)]
+        [InlineData(2, -1000, 50, 0)]
         public void Get_反復の出口_入口の塩基を返す(int p_写しの数, int p_左端, int p_右端, int p_入口)
         {
             var l_乱数 = new Random(20261205);
@@ -30,6 +34,28 @@ namespace Tsumugi.Tests.Core
             var l_結果 = RepeatEntranceFinder.Get_反復の出口(Get_索引(l_領域群), l_領域群[0][(1000 + p_左端)..(1000 + p_右端)], 150);
             Assert.Equal(p_入口, l_結果?.A_入口 ?? 0);
             Assert.Empty(l_結果?.A_違う塩基 ?? []);
+            Assert.Equal(p_右端 < 600 && p_入口 != 0, l_結果?.A_Is先 ?? false);
+        }
+
+        /// <summary>
+        /// 出口が端より先にあり、両端に 5 票以上の競う相手がいれば、写しで違う塩基を使わない
+        /// </summary>
+        /// <param name="p_Is先">出口が端より先にあるか</param>
+        /// <param name="p_u端の次点">u の端の次点の票数</param>
+        /// <param name="p_x端の次点">x の端の次点の票数</param>
+        /// <param name="p_Is使う">違う塩基を使うか</param>
+        [Theory]
+        [InlineData(true, 13, 10, false)]
+        [InlineData(true, 5, 5, false)]
+        [InlineData(true, 13, 4, true)]
+        [InlineData(true, 0, 10, true)]
+        [InlineData(false, 13, 10, true)]
+        public void Get_写しの識別に使う出口_両端に競う相手がいる先の出口は違う塩基を使わない(bool p_Is先, int p_u端の次点, int p_x端の次点, bool p_Is使う)
+        {
+            var l_出口 = new 反復の出口([90], 300, p_Is先);
+            var l_結果 = PairBridgeFiller.Get_写しの識別に使う出口(l_出口, p_u端の次点, p_x端の次点);
+            Assert.Equal(p_Is使う, l_結果!.Is見分ける(99, 99));
+            Assert.Equal(300, l_結果.A_入口);
         }
 
         /// <summary>

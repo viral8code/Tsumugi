@@ -67,12 +67,18 @@ namespace Tsumugi.Cores.Scaffolding
         /// </summary>
         private const double C_別の形に要る比 = 0.25D;
 
+        /// <summary>
+        /// 右端の先を、多数派のリードの続きでたどる長さの上限
+        /// </summary>
+        private const int C_先をたどる長さ = 500;
+
         #endregion
 
         #region 公開メソッド
 
         /// <summary>
-        /// リードの続きが分かれる所 (反復の出口) が右端か、右端からリード長の範囲にあるとき、そこから戻りながら、写しによって違う塩基と、反復の入口を探す
+        /// リードの続きが分かれる所 (反復の出口) が右端か、右端からリード長の範囲にあるとき、そこから戻りながら、写しによって違う塩基と、反復の入口を探す<br/>
+        /// 手前に無ければ、右端が反復の途中のことがあるので、右端の先の出口を探す (Get_先の反復の出口)
         /// </summary>
         /// <param name="p_索引">リードの索引</param>
         /// <param name="p_配列">向き付きの配列</param>
@@ -90,7 +96,7 @@ namespace Tsumugi.Cores.Scaffolding
             }
 
             var l_右端の形群 = p_索引.Get_前後群(p_配列.AsSpan(p_配列.Length - l_出口の錨長), C_続きを比べる長さ, C_調べるリード数の上限).Select(x => x.A_続き).ToList();
-            var l_右端の形 = l_右端の形群.Where(x => x.Length == C_続きを比べる長さ).GroupBy(x => x).OrderByDescending(x => x.Count()).ThenBy(x => x.Key, StringComparer.Ordinal).FirstOrDefault()?.Key;
+            var l_右端の形 = Get_最も多い形(l_右端の形群, 1);
             var l_Is右端で分かれる = l_右端の形 is not null && Get_別の形(l_右端の形群, l_右端の形) is { } l_別の続き && Is別の場所(l_右端の形, l_別の続き);
             var l_距離 = 0;
             if (!l_Is右端で分かれる)
@@ -103,7 +109,7 @@ namespace Tsumugi.Cores.Scaffolding
 
                 if (l_距離 > p_リード長)
                 {
-                    return null;
+                    return Get_先の反復の出口(p_索引, p_配列, p_リード長, l_出口の錨長);
                 }
             }
 
@@ -134,6 +140,52 @@ namespace Tsumugi.Cores.Scaffolding
         #endregion
 
         #region 内部メソッド
+
+        /// <summary>
+        /// 右端の先を、多数派のリードの続きでたどり、続きが別の場所へ分かれる所があれば、そこまで延ばした配列で反復の出口を探す<br/>
+        /// 配列が反復の途中で切れていると、写しが分かれる所は右端より先にある
+        /// </summary>
+        /// <param name="p_索引">リードの索引</param>
+        /// <param name="p_配列">向き付きの配列</param>
+        /// <param name="p_リード長">代表リード長</param>
+        /// <param name="p_錨長">たどる錨の長さ</param>
+        /// <returns>距離を p_配列 の右端からに直した反復の出口、先に分かれる所が無ければ null</returns>
+        private static 反復の出口? Get_先の反復の出口(ReadMinimizerIndex p_索引, string p_配列, int p_リード長, int p_錨長)
+        {
+            var l_延ばした配列 = p_配列;
+            while (l_延ばした配列.Length - p_配列.Length < C_先をたどる長さ)
+            {
+                var l_形群 = p_索引.Get_前後群(l_延ばした配列.AsSpan(l_延ばした配列.Length - p_錨長), C_続きを比べる長さ, C_調べるリード数の上限).Select(static x => x.A_続き).ToList();
+                if (Get_最も多い形(l_形群, C_別の形に要るリード数) is not { } l_多い形)
+                {
+                    return null;
+                }
+
+                if (Get_別の形(l_形群, l_多い形) is { } l_別の形 && Is別の場所(l_多い形, l_別の形))
+                {
+                    var l_ずれ = l_延ばした配列.Length - p_配列.Length;
+                    return Get_反復の出口(p_索引, l_延ばした配列, p_リード長) is { } l_出口
+                        ? new 反復の出口([.. l_出口.A_違う塩基.Select(x => x - l_ずれ).Where(static x => x > 0)], l_出口.A_入口 == int.MaxValue ? int.MaxValue : l_出口.A_入口 - l_ずれ, true)
+                        : null;
+                }
+
+                l_延ばした配列 = string.Concat(l_延ばした配列, l_多い形.AsSpan(0, C_ずらす幅));
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// 比べる長さまで続くリードの形のうち、最も多いものを返す
+        /// </summary>
+        /// <param name="p_形群">リードの続き</param>
+        /// <param name="p_要る数">形を返すのに要るリードの数</param>
+        /// <returns>要る数に届く形が無ければ null</returns>
+        private static string? Get_最も多い形(IEnumerable<string> p_形群, int p_要る数)
+        {
+            var l_最多 = p_形群.Where(static x => x.Length == C_続きを比べる長さ).GroupBy(static x => x).OrderByDescending(static x => x.Count()).ThenBy(static x => x.Key, StringComparer.Ordinal).FirstOrDefault();
+            return l_最多 is not null && l_最多.Count() >= p_要る数 ? l_最多.Key : null;
+        }
 
         /// <summary>
         /// 右端から距離だけ離れた所に、塩基だけの錨を置けるか

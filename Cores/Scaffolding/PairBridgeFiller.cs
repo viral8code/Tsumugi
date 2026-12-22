@@ -1380,9 +1380,22 @@ namespace Tsumugi.Cores.Scaffolding
         private static int Get_写しを見分ける票の数(候補の辺 p_辺, Dictionary<(int A_始, int A_終), List<((int A_距離, int A_長さ) A_始側, (int A_距離, int A_長さ) A_終側)>> p_読んだ範囲, ReadMinimizerIndex p_索引, string[] p_頂点, int p_リード長)
         {
             var l_鍵 = Get_正準辺(p_辺.A_u, p_辺.A_x);
-            var l_始側 = RepeatEntranceFinder.Get_反復の出口(p_索引, p_頂点[l_鍵.A_始], p_リード長);
-            var l_終側 = RepeatEntranceFinder.Get_反復の出口(p_索引, p_頂点[l_鍵.A_終 ^ 1], p_リード長);
+            var l_始側 = Get_写しの識別に使う出口(RepeatEntranceFinder.Get_反復の出口(p_索引, p_頂点[l_鍵.A_始], p_リード長), p_辺.A_u端の次点, p_辺.A_x端の次点);
+            var l_終側 = Get_写しの識別に使う出口(RepeatEntranceFinder.Get_反復の出口(p_索引, p_頂点[l_鍵.A_終 ^ 1], p_リード長), p_辺.A_u端の次点, p_辺.A_x端の次点);
             return p_読んだ範囲[l_鍵].Count(x => l_始側?.Is見分ける(x.A_始側.A_距離, x.A_始側.A_長さ) != false && l_終側?.Is見分ける(x.A_終側.A_距離, x.A_終側.A_長さ) != false);
+        }
+
+        /// <summary>
+        /// 写しの識別に使う反復の出口を返す<br/>
+        /// 出口が端より先にあり、両端に C_要るペア数 以上の競う相手がいるときは、1 塩基の違いでは写しを見分けられないとみて使わない (反復の手前まで届くペアだけが見分ける)
+        /// </summary>
+        /// <param name="p_出口">端の反復の出口</param>
+        /// <param name="p_u端の次点">辺の u の端の、次点の相手の票数</param>
+        /// <param name="p_x端の次点">辺の x の端の、次点の相手の票数</param>
+        /// <returns></returns>
+        internal static 反復の出口? Get_写しの識別に使う出口(反復の出口? p_出口, int p_u端の次点, int p_x端の次点)
+        {
+            return p_出口 is { A_Is先: true } && Math.Min(p_u端の次点, p_x端の次点) >= C_要るペア数 ? p_出口 with { A_違う塩基 = [] } : p_出口;
         }
 
         /// <summary>
