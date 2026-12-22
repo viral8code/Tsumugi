@@ -22,7 +22,7 @@ namespace Tsumugi.IO
             {
                 while (l_長さ標本.Count < p_標本上限 && l_読み込み.Has続き())
                 {
-                    l_長さ標本.Add(l_読み込み.Get_次のリード_軽量().A_生リード!.Length);
+                    l_長さ標本.Add(l_読み込み.Get_次のレコード().A_配列.Length);
                 }
             }
 
@@ -51,7 +51,7 @@ namespace Tsumugi.IO
             using var l_読み込み = new FastqReader(p_ファイルパス);
             while (l_読み込み.Has続き())
             {
-                var l_長さ = l_読み込み.Get_次のリード_軽量().A_生リード!.Length;
+                var l_長さ = l_読み込み.Get_次のレコード().A_配列.Length;
                 l_分布[l_長さ] = l_分布.GetValueOrDefault(l_長さ) + 1L;
             }
 
