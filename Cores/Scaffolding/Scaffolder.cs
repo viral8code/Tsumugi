@@ -118,6 +118,16 @@ namespace Tsumugi.Cores.Scaffolding
         private const int C_首位の優勢比 = 3;
 
         /// <summary>
+        /// 反復の contig を通り抜ける辺で、両隣を直に結ぶペアがこの本数以上見込まれるのに無ければ、通り抜けない
+        /// </summary>
+        private const double C_直のペアが欠けると見る期待本数 = 10.0D;
+
+        /// <summary>
+        /// 反復の contig とみなす、含まれる unitig の推定コピー数の下限
+        /// </summary>
+        private const int C_反復のcontigのコピー数の下限 = 2;
+
+        /// <summary>
         /// 錨の続きを見るリードの数の上限
         /// </summary>
         private const int C_続きを見るリード数の上限 = 64;
@@ -394,6 +404,13 @@ namespace Tsumugi.Cores.Scaffolding
             if (l_直のペアで繋いだ数 > 0)
             {
                 Logger.V_出力(メッセージID.多コピーのcontigの片側を直のペアで繋いだ, l_直のペアで繋いだ数);
+            }
+
+            var l_反復のcontig = Get_反復のcontig(l_配置, p_contig構築.A_コピー数);
+            var l_直のペアが欠けて外した数 = V_外す_直のペアが欠ける通り抜け(l_確定辺, l_反復のcontig.Contains, (x, y) => l_隣接[x].Exists(z => z.A_行き先 == y && z.A_支持数 >= l_最小証拠数), (l_中, l_手前, l_先) => l_較正器群.Max(x => x.Get_期待本数(this.Get_Contig長(l_手前.A_行き先 ^ 1), this.Get_Contig長(l_先.A_行き先), (int)Math.Max(0L, this.Get_Contig長(l_中) + l_手前.A_ギャップ長 + l_先.A_ギャップ長))));
+            if (l_直のペアが欠けて外した数 > 0)
+            {
+                Logger.V_出力(メッセージID.直のペアが欠ける通り抜けを外した, l_直のペアが欠けて外した数);
             }
 
             if (l_ライブラリ別本数 is not null)
@@ -1316,6 +1333,52 @@ namespace Tsumugi.Cores.Scaffolding
 
             l_先頭が未解決.IntersectWith(l_末尾が未解決);
             return l_先頭が未解決;
+        }
+
+        /// <summary>
+        /// 含まれる unitig がすべて 2 コピー以上と推定された contig の ID を集める
+        /// </summary>
+        /// <param name="p_配置">unitig の contig 上の配置</param>
+        /// <param name="p_コピー数">unitig ごとの推定コピー数</param>
+        /// <returns>反復の contig の ID</returns>
+        internal static HashSet<int> Get_反復のcontig(IReadOnlyDictionary<int, Unitig配置> p_配置, IReadOnlyDictionary<int, int> p_コピー数)
+        {
+            return [.. p_配置.GroupBy(static x => x.Value.A_ContigID).Where(x => x.All(y => p_コピー数.GetValueOrDefault(y.Key, 1) >= C_反復のcontigのコピー数の下限)).Select(static x => x.Key)];
+        }
+
+        /// <summary>
+        /// 反復の contig を通り抜ける辺のうち、両隣を直に結ぶペアが見込まれるのに無いものの、2 つの継ぎ目を外す<br/>
+        /// 反復の先が別のコピーの続きなら、反復の手前と先の両方を読むペアは出ない
+        /// </summary>
+        /// <param name="p_確定辺">頂点ごとの確定辺 (外した所は null にする)</param>
+        /// <param name="p_Is反復">contig ID が反復の contig か</param>
+        /// <param name="p_Has直接の支持">始点の頂点から終点の頂点へ、間の contig を飛び越えて結ぶペアの支持があるか</param>
+        /// <param name="p_直の期待本数">反復の contig の順鎖の頂点、手前側の確定辺、先側の確定辺から、両隣を直に結ぶペアの期待本数を返す</param>
+        /// <returns>外した継ぎ目の数</returns>
+        internal static int V_外す_直のペアが欠ける通り抜け((int A_行き先, int A_ギャップ長)?[] p_確定辺, Func<int, bool> p_Is反復, Func<int, int, bool> p_Has直接の支持, Func<int, (int A_行き先, int A_ギャップ長), (int A_行き先, int A_ギャップ長), double> p_直の期待本数)
+        {
+            List<int> l_外す頂点 = [];
+            for (var l_頂点 = 2; l_頂点 + 1 < p_確定辺.Length; l_頂点 += 2)
+            {
+                if (p_確定辺[l_頂点] is { } l_先 && p_確定辺[l_頂点 + 1] is { } l_手前 && p_Is反復(l_頂点 >> 1) && !p_Has直接の支持(l_手前.A_行き先 ^ 1, l_先.A_行き先) && p_直の期待本数(l_頂点, l_手前, l_先) >= C_直のペアが欠けると見る期待本数)
+                {
+                    l_外す頂点.Add(l_頂点);
+                    l_外す頂点.Add(l_頂点 + 1);
+                }
+            }
+
+            var l_外した数 = 0;
+            foreach (var l_頂点 in l_外す頂点)
+            {
+                if (p_確定辺[l_頂点] is { } l_辺)
+                {
+                    p_確定辺[l_頂点] = null;
+                    p_確定辺[l_辺.A_行き先 ^ 1] = null;
+                    l_外した数++;
+                }
+            }
+
+            return l_外した数;
         }
 
         /// <summary>

@@ -61,6 +61,7 @@ namespace Tsumugi.Core
             var l_k長 = ConfigurationManager.A_実行時引数.A_k長;
             var l_重なり長 = l_k長 - 1;
             var l_unitig配列 = this._unitig配列;
+            this.A_コピー数 = p_コピー数 ?? this.A_コピー数;
             if (p_引き継ぎ経路群 is { Count: > 0 })
             {
                 this.V_マッピング_引き継ぎ経路(p_引き継ぎ経路群);

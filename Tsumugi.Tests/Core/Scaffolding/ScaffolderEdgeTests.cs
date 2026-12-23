@@ -201,6 +201,29 @@ namespace Tsumugi.Tests.Core
         }
 
         /// <summary>
+        /// contig 1 → 2 → 3 の鎖で contig 2 が反復のとき、両隣を直に結ぶペアが 10 本以上見込まれるのに無ければ、両側の継ぎ目を両向きとも外す<br/>
+        /// 直に結ぶペアがある、見込みが 10 本未満、反復でない、のどれかなら残す
+        /// </summary>
+        /// <param name="p_Is反復">contig 2 が反復か</param>
+        /// <param name="p_Has直">両隣を直に結ぶ支持があるか</param>
+        /// <param name="p_期待本数">両隣を直に結ぶペアの期待本数</param>
+        /// <param name="p_外す数">外す継ぎ目の数</param>
+        [Theory]
+        [InlineData(true, false, 11.3, 2)]
+        [InlineData(true, true, 11.3, 0)]
+        [InlineData(true, false, 9.9, 0)]
+        [InlineData(false, false, 20.0, 0)]
+        public void V_外す_直のペアが欠ける通り抜け_見込まれる直のペアが無い反復だけ外す(bool p_Is反復, bool p_Has直, double p_期待本数, int p_外す数)
+        {
+            var l_確定辺 = V_構築_鎖の確定辺();
+
+            var l_外した数 = Scaffolder.V_外す_直のペアが欠ける通り抜け(l_確定辺, x => p_Is反復 && x == 2, (_, _) => p_Has直, (_, _, _) => p_期待本数);
+
+            Assert.Equal(p_外す数, l_外した数);
+            Assert.Equal(p_外す数 == 0 ? 4 : 0, l_確定辺.Count(static x => x is not null));
+        }
+
+        /// <summary>
         /// contig 1 → 2 → 3 の鎖で contig 2 が多コピーなら、両側の継ぎ目を両向きとも外す
         /// </summary>
         [Fact]

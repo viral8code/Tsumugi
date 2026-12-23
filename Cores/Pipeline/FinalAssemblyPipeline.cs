@@ -609,6 +609,7 @@ namespace Tsumugi.Cores.Pipeline
             l_長さ不明の番号 = Get_ほかのkで直した後の番号(l_最終パス, p_結果.A_ほかのkのcontigパス群, p_結果.A_ほかのkのscaffoldパス群, l_長さ不明の番号, p_原入力, p_リード長 ?? 0);
             l_長さ不明の番号 = Get_両脇のリードの道で埋めた後の番号(l_最終パス, l_長さ不明の番号, p_原入力);
             var l_ポリッシュ統計 = V_磨く(p_原入力, p_一時ディレクトリ, l_最終パス);
+            l_長さ不明の番号 = V_切る_枝分かれ(l_最終パス, p_原入力, l_長さ不明の番号);
             V_削る_リードに無い端(l_最終パス, p_原入力, p_リード長 ?? 0, l_長さ不明の番号);
             V_書き出し_AGP(l_最終パス, l_長さ不明の番号, Path.ChangeExtension(l_最終パス, C_AGP拡張子));
             V_評価_継ぎ目(p_原入力, p_一時ディレクトリ, l_最終パス);
@@ -1366,6 +1367,39 @@ namespace Tsumugi.Cores.Pipeline
             }
 
             Logger.V_出力(メッセージID.ペアで橋渡しした, l_統計.A_挿入長, l_統計.A_候補の辺の数, l_統計.A_埋めて繋いだ辺の数, l_統計.A_一意でなかった数, l_統計.A_届かなかった数, l_配列群.Count, l_繋いだ配列群.Count, l_統計.A_印で繋いだ辺の数, l_統計.A_反復の端で除いた数, l_統計.A_重なりで畳んだ辺の数, l_統計.A_多コピーの端で除いた数, l_統計.A_短い反復を印で繋いだ数, l_統計.A_リードに無い重なりを印で繋いだ数, l_統計.A_重なりと食い違う埋め方の数, l_統計.A_端の重なりを削って埋めた数, l_統計.A_写しをリードで選んで繋いだ数, l_統計.A_ほかのkで繋いだ数, l_統計.A_縦の反復の片で繋いだ数, l_統計.A_反復を越えて繋いだ数, l_統計.A_入り組んだ反復の端で繋いだ数, l_統計.A_片端だけ濃い端を多コピーとしなかった数);
+        }
+
+        /// <summary>
+        /// 途中から別の配列が分かれていて、手前のリードの相手がそちらへ行く所で配列を切る<br/>
+        /// ライブラリは間引く前の群があればそれ、無ければ間引かないライブラリ群を使う<br/>
+        /// 切る所があるときだけ、同じパスに書き戻す
+        /// </summary>
+        /// <param name="p_最終パス">最終アセンブリの FASTA パス</param>
+        /// <param name="p_原入力">ライブラリ群を保持した設定</param>
+        /// <param name="p_長さ不明の番号">配列名ごとの長さ不明のギャップの N の連続の番号</param>
+        /// <returns>切った片の名前と番号に写し替えた、長さ不明のギャップの番号</returns>
+        private static Dictionary<string, HashSet<int>> V_切る_枝分かれ(string p_最終パス, Parameters p_原入力, Dictionary<string, HashSet<int>> p_長さ不明の番号)
+        {
+            var l_ライブラリ群 = p_原入力.A_間引き前ライブラリ群.Count > 0 ? p_原入力.A_間引き前ライブラリ群 : p_原入力.A_ライブラリ群;
+            if (l_ライブラリ群.Count == 0 || !File.Exists(p_最終パス))
+            {
+                return p_長さ不明の番号;
+            }
+
+            using var l_計測 = new StageTimer("fork-pair-cut");
+            var l_配列群 = ForkPairCutter.Get_切った配列群(FastaReader.Get_全エントリ(p_最終パス), l_ライブラリ群, p_長さ不明の番号, out var l_切り所);
+            if (l_切り所.Count > 0)
+            {
+                using var l_書き込み = new FastaWriter(p_最終パス);
+                foreach (var (l_ID, l_配列) in l_配列群)
+                {
+                    l_書き込み.V_書き込み(l_ID, l_配列);
+                }
+
+                Logger.V_出力(メッセージID.枝分かれで切った, l_切り所.Count, string.Join(C_環の区切り, l_切り所));
+            }
+
+            return p_長さ不明の番号;
         }
 
         /// <summary>

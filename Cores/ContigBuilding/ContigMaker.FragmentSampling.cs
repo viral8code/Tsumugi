@@ -57,6 +57,11 @@ namespace Tsumugi.Core
         /// </summary>
         public HashSet<int> A_多コピー未解決の頂点 { get; } = [];
 
+        /// <summary>
+        /// contig の結合に使った unitig ごとの推定コピー数、渡されなければ空
+        /// </summary>
+        public IReadOnlyDictionary<int, int> A_コピー数 { get; private set; } = new Dictionary<int, int>();
+
         #endregion
 
         #region 内部メソッド
