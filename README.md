@@ -23,7 +23,7 @@
 
 - Windows (x64)
 - Linux (x64)：Ubuntu 24.04 で動作を確認しています。まだ Release は配っていないので、ソースからビルドします
-- ビルドには [.NET 10 SDK](https://dotnet.microsoft.com/download) が必要です
+- ビルドには [.NET 11 SDK](https://dotnet.microsoft.com/download) が必要です
 - Linux (arm64) / macOS は現時点で未検証です
 
 ## インストール
@@ -44,7 +44,7 @@ cd Tsumugi
 dotnet publish Tsumugi.csproj -c Release -o publish
 ```
 
-C++ ツールチェーンがない場合は、Native AOT を無効にしてビルドします。この場合は `Tsumugi.exe` の実行に .NET 10 ランタイムが必要です。
+C++ ツールチェーンがない場合は、Native AOT を無効にしてビルドします。この場合は `Tsumugi.exe` の実行に .NET 11 ランタイムが必要です。
 
 ```bash
 dotnet publish Tsumugi.csproj -c Release -p:PublishAot=false -o publish
