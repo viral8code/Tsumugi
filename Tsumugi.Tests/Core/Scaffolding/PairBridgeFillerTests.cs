@@ -528,6 +528,30 @@ namespace Tsumugi.Tests.Core
         }
 
         /// <summary>
+        /// 重なりの無い所を N の列で繋ぐのは、間の見込みが両側で削る 60 bp と挿入長の分位で決まる下限以上のときだけ: 間 50 bp で挿入長 300 の場面では、<br/>
+        /// 跨ぐ断片 400 bp (見込み −50) は繋ぎ、430 bp (見込み −80) は隣り合う 2 本では作れないので繋がない
+        /// </summary>
+        /// <param name="p_跨ぐ断片長">A と B を跨ぐ断片の長さ</param>
+        /// <param name="p_Is繋ぐ">繋ぐか</param>
+        [Theory]
+        [InlineData(400, true)]
+        [InlineData(430, false)]
+        public void 印で繋ぐ_間の見込みが断片の長さに合わないほど負なら繋がない(int p_跨ぐ断片長, bool p_Is繋ぐ)
+        {
+            var l_G = V_生成_ゲノム(C_ゲノム長, C_ゲノムの種);
+            var l_A = l_G[..C_A長];
+            var l_B = l_G[C_B開始..];
+            var l_断片群 = V_場面の断片群(C_B開始, V_断片の開始群(2560, 2608, 3), p_跨ぐ断片長);
+            var l_ライブラリ = V_書き出し_断片($"mark_negative_{p_跨ぐ断片長}", l_G, l_断片群);
+
+            var l_結果 = PairBridgeFiller.Get_繋いだ配列群([("a", l_A), ("b", l_B)], l_ライブラリ, out var l_統計);
+
+            Assert.Equal(1, l_統計.A_候補の辺の数);
+            Assert.Equal(p_Is繋ぐ ? 1 : 0, l_統計.A_印で繋いだ辺の数);
+            Assert.Equal(p_Is繋ぐ ? 1 : 2, l_結果.Count);
+        }
+
+        /// <summary>
         /// 票の少ない辺だけの橋渡しは、票が 10 組以上の辺を扱わない: 上と同じ場面でも候補の辺にならず、元の 2 本のまま
         /// </summary>
         [Fact]

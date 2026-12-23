@@ -52,6 +52,13 @@ namespace Tsumugi.Cores.Scaffolding
         private const int C_挿入長の上限 = 2000;
 
         /// <summary>
+        /// 配列の重なりが無い所を N の列で繋ぐとき、ペアの断片長の中央値に許す、挿入長の標本の分位<br/>
+        /// 間の見込みは 挿入長の中央値 − ペアの端からの距離の和の中央値 なので、これより負に大きい見込みは、隣り合う 2 本では作れない<br/>
+        /// 両側で削る長さの分の重なりは削れば吸収できるので、下限はその分より厳しくしない
+        /// </summary>
+        private const double C_印で繋ぐ断片長の分位 = 0.99D;
+
+        /// <summary>
         /// 相手を決める票数の下限
         /// </summary>
         private const int C_要るペア数 = 5;
@@ -317,7 +324,9 @@ namespace Tsumugi.Cores.Scaffolding
             }
 
             var l_挿入長 = StatsUtil.Get_中央値(l_標本);
-            var l_見込みの下限 = l_挿入長 - StatsUtil.Get_分位点([.. l_標本.Order()], PairedDistanceModel.C_最長のフラグメント長の分位) - (2 * C_N列の両側で削る長さ);
+            var l_昇順の標本 = l_標本.Order().ToList();
+            var l_見込みの下限 = l_挿入長 - StatsUtil.Get_分位点(l_昇順の標本, PairedDistanceModel.C_最長のフラグメント長の分位) - (2 * C_N列の両側で削る長さ);
+            var l_印の見込みの下限 = Math.Min(l_挿入長 - StatsUtil.Get_分位点(l_昇順の標本, C_印で繋ぐ断片長の分位), -(2 * C_N列の両側で削る長さ));
             var l_候補全体 = p_Is票の少ない辺だけ ? [.. Get_候補の辺(l_票, l_挿入長, C_票の少ない辺に要るペア数).Where(x => Is票の少ない辺だけの橋渡しで扱う辺(x, l_頂点[x.A_u], l_頂点[x.A_x]))] : Get_候補の辺(l_票, l_挿入長, C_要るペア数);
             var l_多コピーの基準 = Get_多コピーの基準密度(l_当たり数, l_頂点);
             var l_Is反復を越える辺がある = !p_Is票の少ない辺だけ && Get_反復を越える辺群(l_頂点, l_当たり数, l_多コピーの基準, l_票, new (int A_先, int A_左から削る長さ, string A_埋める配列, int A_右から削る長さ)?[l_頂点.Length], Enumerable.Repeat(-1, l_頂点.Length).ToArray()).Count > 0;
@@ -536,7 +545,7 @@ namespace Tsumugi.Cores.Scaffolding
                 }
 
                 var l_Is票の少ない辺 = p_Is票の少ない辺だけ && Is票の少ない辺を印で繋ぐ(l_候補[l_候補の番号].A_票数, l_候補[l_候補の番号].A_次点の票);
-                if (l_候補[l_候補の番号].A_間の長さ >= l_見込みの下限 && (l_候補[l_候補の番号].A_票数 >= C_印で繋ぐのに要るペア数 || l_Is票の少ない辺))
+                if (l_候補[l_候補の番号].A_間の長さ >= l_印の見込みの下限 && (l_候補[l_候補の番号].A_票数 >= C_印で繋ぐのに要るペア数 || l_Is票の少ない辺))
                 {
                     var l_削る長さ = Math.Min(l_頂点[l_u].Length, l_頂点[l_x].Length) >= C_削るのに要る片の長さ ? C_N列の両側で削る長さ : 0;
                     var l_N列 = new string('N', Math.Max(C_N列の最小数, l_候補[l_候補の番号].A_間の長さ) + (2 * l_削る長さ));
