@@ -768,6 +768,21 @@ namespace Tsumugi.Tests.Core
         }
 
         /// <summary>
+        /// 断片長の分位から作った厳しい下限は、票が 10 組以上の辺にだけ使う (数組の中央値はぶれる)
+        /// </summary>
+        /// <param name="p_票数">辺の票数</param>
+        /// <param name="p_期待">使う下限</param>
+        [Theory]
+        [InlineData(3, -657)]
+        [InlineData(9, -657)]
+        [InlineData(10, -405)]
+        [InlineData(13, -405)]
+        public void Get_印で繋ぐ間の下限_票が10組以上なら厳しい下限(int p_票数, int p_期待)
+        {
+            Assert.Equal(p_期待, PairBridgeFiller.Get_印で繋ぐ間の下限(p_票数, -657, -405));
+        }
+
+        /// <summary>
         /// 票の少ない辺として印で繋ぐかの判定: 票が 10 未満で次点が 1 以下のときだけ真。票が 10 以上なら今の道で繋ぐので偽
         /// </summary>
         /// <param name="p_票数">首位の辺の票数</param>
