@@ -165,7 +165,7 @@ namespace Tsumugi.Cores.Scaffolding
                 {
                     var l_ずれ = l_延ばした配列.Length - p_配列.Length;
                     return Get_反復の出口(p_索引, l_延ばした配列, p_リード長) is { } l_出口
-                        ? new 反復の出口([.. l_出口.A_違う塩基.Select(x => x - l_ずれ).Where(static x => x > 0)], l_出口.A_入口 == int.MaxValue ? int.MaxValue : l_出口.A_入口 - l_ずれ, true)
+                        ? new 反復の出口([.. l_出口.A_違う塩基.Select(x => x - l_ずれ).Where(static x => x > 0)], l_出口.A_入口 == int.MaxValue ? int.MaxValue : l_出口.A_入口 - l_ずれ)
                         : null;
                 }
 

@@ -6,8 +6,7 @@
     /// </summary>
     /// <param name="A_違う塩基">出口より手前の反復の中で、写しによって違う塩基の距離</param>
     /// <param name="A_入口">反復の手前の、最も近い塩基の距離。見つからなければ int.MaxValue</param>
-    /// <param name="A_Is先">出口が端より先にある (配列が反復の途中で切れている)</param>
-    internal sealed record 反復の出口(IReadOnlyList<int> A_違う塩基, int A_入口, bool A_Is先 = false)
+    internal sealed record 反復の出口(IReadOnlyList<int> A_違う塩基, int A_入口)
     {
         #region 公開メソッド
 

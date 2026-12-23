@@ -1380,22 +1380,26 @@ namespace Tsumugi.Cores.Scaffolding
         private static int Get_写しを見分ける票の数(候補の辺 p_辺, Dictionary<(int A_始, int A_終), List<((int A_距離, int A_長さ) A_始側, (int A_距離, int A_長さ) A_終側)>> p_読んだ範囲, ReadMinimizerIndex p_索引, string[] p_頂点, int p_リード長)
         {
             var l_鍵 = Get_正準辺(p_辺.A_u, p_辺.A_x);
-            var l_始側 = Get_写しの識別に使う出口(RepeatEntranceFinder.Get_反復の出口(p_索引, p_頂点[l_鍵.A_始], p_リード長), p_辺.A_u端の次点, p_辺.A_x端の次点);
-            var l_終側 = Get_写しの識別に使う出口(RepeatEntranceFinder.Get_反復の出口(p_索引, p_頂点[l_鍵.A_終 ^ 1], p_リード長), p_辺.A_u端の次点, p_辺.A_x端の次点);
-            return p_読んだ範囲[l_鍵].Count(x => l_始側?.Is見分ける(x.A_始側.A_距離, x.A_始側.A_長さ) != false && l_終側?.Is見分ける(x.A_終側.A_距離, x.A_終側.A_長さ) != false);
+            var l_始側 = RepeatEntranceFinder.Get_反復の出口(p_索引, p_頂点[l_鍵.A_始], p_リード長);
+            var l_終側 = RepeatEntranceFinder.Get_反復の出口(p_索引, p_頂点[l_鍵.A_終 ^ 1], p_リード長);
+            var l_見分ける数 = p_読んだ範囲[l_鍵].Count(x => l_始側?.Is見分ける(x.A_始側.A_距離, x.A_始側.A_長さ) != false && l_終側?.Is見分ける(x.A_終側.A_距離, x.A_終側.A_長さ) != false);
+            var l_入口を越える数 = p_読んだ範囲[l_鍵].Count(x => (l_始側 is null || x.A_始側.A_距離 >= l_始側.A_入口) && (l_終側 is null || x.A_終側.A_距離 >= l_終側.A_入口));
+            return Get_写しを見分けると数える票(l_見分ける数, l_入口を越える数, p_辺.A_票数, Math.Max(p_辺.A_u端の次点, p_辺.A_x端の次点));
         }
 
         /// <summary>
-        /// 写しの識別に使う反復の出口を返す<br/>
-        /// 出口が端より先にあり、両端に C_要るペア数 以上の競う相手がいるときは、1 塩基の違いでは写しを見分けられないとみて使わない (反復の手前まで届くペアだけが見分ける)
+        /// 写しを見分けると数える票の数を返す<br/>
+        /// 反復の手前まで届く票が min(票数, C_写しを見分けるのに要るペア数) に満たず、見分けが 1 塩基の違いだけに頼る辺は、票が競う相手の C_反復の端に要る優勢比 倍以上のときだけ、1 塩基の違いを認める<br/>
+        /// 写しが 3 つ以上ある反復では、競う写しが同じ塩基を持つと、1 塩基の違いでは写しを 1 つに絞れない
         /// </summary>
-        /// <param name="p_出口">端の反復の出口</param>
-        /// <param name="p_u端の次点">辺の u の端の、次点の相手の票数</param>
-        /// <param name="p_x端の次点">辺の x の端の、次点の相手の票数</param>
+        /// <param name="p_見分ける数">1 塩基の違いも認めて、写しを見分ける票の数</param>
+        /// <param name="p_入口を越える数">反復の手前まで届く票の数 (反復の無い端はどの票も数える)</param>
+        /// <param name="p_票数">辺の票数</param>
+        /// <param name="p_次点">辺の両端の、次点の相手の票数の大きいほう</param>
         /// <returns></returns>
-        internal static 反復の出口? Get_写しの識別に使う出口(反復の出口? p_出口, int p_u端の次点, int p_x端の次点)
+        internal static int Get_写しを見分けると数える票(int p_見分ける数, int p_入口を越える数, int p_票数, int p_次点)
         {
-            return p_出口 is { A_Is先: true } && Math.Min(p_u端の次点, p_x端の次点) >= C_要るペア数 ? p_出口 with { A_違う塩基 = [] } : p_出口;
+            return p_入口を越える数 >= Math.Min(p_票数, C_写しを見分けるのに要るペア数) || p_票数 >= C_反復の端に要る優勢比 * p_次点 ? p_見分ける数 : p_入口を越える数;
         }
 
         /// <summary>

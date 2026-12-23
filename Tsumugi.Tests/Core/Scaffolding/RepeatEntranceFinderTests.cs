@@ -1,5 +1,4 @@
 ﻿using Tsumugi.Cores.Scaffolding;
-using Tsumugi.Models.Scaffolding;
 using Tsumugi.Utilities;
 
 namespace Tsumugi.Tests.Core
@@ -34,28 +33,26 @@ namespace Tsumugi.Tests.Core
             var l_結果 = RepeatEntranceFinder.Get_反復の出口(Get_索引(l_領域群), l_領域群[0][(1000 + p_左端)..(1000 + p_右端)], 150);
             Assert.Equal(p_入口, l_結果?.A_入口 ?? 0);
             Assert.Empty(l_結果?.A_違う塩基 ?? []);
-            Assert.Equal(p_右端 < 600 && p_入口 != 0, l_結果?.A_Is先 ?? false);
         }
 
         /// <summary>
-        /// 出口が端より先にあり、両端に 5 票以上の競う相手がいれば、写しで違う塩基を使わない
+        /// 反復の手前まで届く票が足りない辺は、票が競う相手の 10 倍以上のときだけ、1 塩基の違いで見分けた票を数える
         /// </summary>
-        /// <param name="p_Is先">出口が端より先にあるか</param>
-        /// <param name="p_u端の次点">u の端の次点の票数</param>
-        /// <param name="p_x端の次点">x の端の次点の票数</param>
-        /// <param name="p_Is使う">違う塩基を使うか</param>
+        /// <param name="p_見分ける数">1 塩基の違いも認めて、写しを見分ける票の数</param>
+        /// <param name="p_入口を越える数">反復の手前まで届く票の数</param>
+        /// <param name="p_票数">辺の票数</param>
+        /// <param name="p_次点">次点の票数</param>
+        /// <param name="p_期待">数える票の数</param>
         [Theory]
-        [InlineData(true, 13, 10, false)]
-        [InlineData(true, 5, 5, false)]
-        [InlineData(true, 13, 4, true)]
-        [InlineData(true, 0, 10, true)]
-        [InlineData(false, 13, 10, true)]
-        public void Get_写しの識別に使う出口_両端に競う相手がいる先の出口は違う塩基を使わない(bool p_Is先, int p_u端の次点, int p_x端の次点, bool p_Is使う)
+        [InlineData(55, 0, 55, 13, 0)]
+        [InlineData(40, 2, 40, 7, 2)]
+        [InlineData(40, 3, 40, 7, 40)]
+        [InlineData(50, 0, 50, 0, 50)]
+        [InlineData(20, 0, 20, 2, 20)]
+        [InlineData(2, 2, 2, 1, 2)]
+        public void Get_写しを見分けると数える票_1塩基の違いだけなら競う相手の10倍の票を要る(int p_見分ける数, int p_入口を越える数, int p_票数, int p_次点, int p_期待)
         {
-            var l_出口 = new 反復の出口([90], 300, p_Is先);
-            var l_結果 = PairBridgeFiller.Get_写しの識別に使う出口(l_出口, p_u端の次点, p_x端の次点);
-            Assert.Equal(p_Is使う, l_結果!.Is見分ける(99, 99));
-            Assert.Equal(300, l_結果.A_入口);
+            Assert.Equal(p_期待, PairBridgeFiller.Get_写しを見分けると数える票(p_見分ける数, p_入口を越える数, p_票数, p_次点));
         }
 
         /// <summary>
