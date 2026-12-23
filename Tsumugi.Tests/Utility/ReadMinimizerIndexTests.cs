@@ -20,6 +20,25 @@ namespace Tsumugi.Tests.Utility
         #region 公開メソッド
 
         /// <summary>
+        /// 書き始める位置は振り分け先の順、同じ振り分け先の中は束の順 (束を連ねて順を保って振り分けたのと同じ並び)
+        /// </summary>
+        [Fact]
+        public void Get_書き始め_振り分け先の中は束の順()
+        {
+            var l_束0 = new long[ReadMinimizerIndex.C_振り分け先の数];
+            var l_束1 = new long[ReadMinimizerIndex.C_振り分け先の数];
+            (l_束0[0], l_束0[2]) = (2L, 1L);
+            (l_束1[0], l_束1[1]) = (3L, 4L);
+
+            var l_先頭 = ReadMinimizerIndex.Get_書き始め([l_束0, l_束1]);
+
+            Assert.Equal([0L, 5L, 9L, 10L], l_先頭[..4]);
+            Assert.Equal(10L, l_先頭[^1]);
+            Assert.Equal([0L, 5L, 9L], l_束0[..3]);
+            Assert.Equal([2L, 5L, 10L], l_束1[..3]);
+        }
+
+        /// <summary>
         /// 愚直な照合と一致する
         /// </summary>
         /// <param name="p_種"></param>

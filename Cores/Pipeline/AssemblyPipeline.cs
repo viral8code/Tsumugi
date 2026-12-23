@@ -244,6 +244,8 @@ namespace Tsumugi.Cores.Pipeline
                 l_contig構築.V_解放_kmer辞書();
             }
 
+            RepeatRMerVerifier.V_解放_小窓索引();
+
             Logger.V_出力(メッセージID.Contig構築完了);
             AssemblyStatsReporter.V_出力_統計(C_項目_contigs, l_contigパス);
             Logger.V_出力_タイムスタンプ();

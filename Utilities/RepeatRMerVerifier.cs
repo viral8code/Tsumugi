@@ -398,6 +398,18 @@ namespace Tsumugi.Utilities
         }
 
         /// <summary>
+        /// 共有している窓 17 の索引だけを捨てる (次に短い問い合わせをするときに、共有索引から作り直す)<br/>
+        /// この索引を引くのは contig の結合だけなので、結合のあとの局所組み立てまで持ち続けない
+        /// </summary>
+        public static void V_解放_小窓索引()
+        {
+            lock (_共有索引の錠)
+            {
+                _共有小窓索引 = null;
+            }
+        }
+
+        /// <summary>
         /// 共有しているリードの索引を捨てる
         /// </summary>
         public static void V_解放_共有索引()
