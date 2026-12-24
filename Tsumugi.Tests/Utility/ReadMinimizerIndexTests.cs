@@ -118,6 +118,50 @@ namespace Tsumugi.Tests.Utility
         }
 
         /// <summary>
+        /// 位置を 40 bit で持つ索引 (32 bit の上限を 0 にして作る) と、そこから窓違いで作った索引は、32 bit の索引と同じ順の前後と同じ出現数を返す
+        /// </summary>
+        [Fact]
+        public void V_構築_位置を40bitで持っても同じ答えを返す()
+        {
+            var (l_リード群, l_調べる, _) = Get_照合データ(2, 0.02D, ReadMinimizerIndex.C_最短の問い合わせ長);
+            var l_索引32 = ReadMinimizerIndex.V_構築(() => l_リード群);
+            var l_索引40 = ReadMinimizerIndex.V_構築(() => l_リード群, p_32bitの上限: 0L);
+            var l_窓違い40 = l_索引40.Get_窓違い(17);
+            var l_窓違い32 = l_索引32.Get_窓違い(17);
+            foreach (var l_配列 in l_調べる)
+            {
+                Assert.Equal(l_索引32.Get_前後群(l_配列, 40, 100), l_索引40.Get_前後群(l_配列, 40, 100));
+                Assert.Equal(l_窓違い32.Get_出現数(l_配列, 100), l_窓違い40.Get_出現数(l_配列, 100));
+            }
+
+            Assert.True(l_索引40.A_使用量 > l_索引32.A_使用量);
+        }
+
+        /// <summary>
+        /// 区間が束の大きさを超える本数あり N で区切られていても、出現数はリードを総当たりで数えた数と一致する
+        /// </summary>
+        [Fact]
+        public void V_構築_区間が複数の束にわたっても総当たりと一致する()
+        {
+            var l_乱数 = new Random(7);
+            var l_ゲノム = new string([.. Enumerable.Range(0, 20_000).Select(_ => Consts.塩基文字[l_乱数.Next(4)])]);
+            List<string> l_リード群 = [];
+            for (var l_インデックス = 0; l_インデックス < 6_000; l_インデックス++)
+            {
+                var l_文字 = l_ゲノム.Substring(l_乱数.Next(0, l_ゲノム.Length - 100), 100).ToCharArray();
+                l_文字[l_乱数.Next(0, l_文字.Length)] = 'N';
+                l_リード群.Add(new string(l_文字));
+            }
+
+            var l_索引 = ReadMinimizerIndex.V_構築(() => l_リード群);
+            for (var l_インデックス = 0; l_インデックス < 100; l_インデックス++)
+            {
+                var l_配列 = l_ゲノム.Substring(l_乱数.Next(0, l_ゲノム.Length - 45), 45);
+                Assert.Equal(Get_総当たりの数(l_リード群, l_配列), l_索引.Get_出現数(l_配列, 1_000));
+            }
+        }
+
+        /// <summary>
         /// 窓違いで作った窓 17 の索引と、窓 17 で直接作った索引は、同じ問い合わせに同じ出現数を返す
         /// </summary>
         [Fact]

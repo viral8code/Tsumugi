@@ -1,4 +1,5 @@
 ﻿using System.Buffers;
+using System.Numerics;
 using Tsumugi.Commons;
 
 namespace Tsumugi.Utilities
@@ -105,24 +106,29 @@ namespace Tsumugi.Utilities
         private readonly ulong[] _末尾印;
 
         /// <summary>
-        /// minimizer の正準値 (昇順)
+        /// minimizer の正準値の種類 (昇順)
         /// </summary>
-        private readonly uint[] _種;
+        private readonly uint[] _種類;
 
         /// <summary>
-        /// minimizer の位置 (_種 と同じ並び、塩基数が 32 bit に収まるとき)
+        /// 種類ごとの束の先頭の項目の番号 (末尾に項目の総数)
+        /// </summary>
+        private readonly int[] _束の先頭;
+
+        /// <summary>
+        /// minimizer の位置 (種の値の順の項目ごと、塩基数が 32 bit に収まるとき)
         /// </summary>
         private readonly uint[]? _位置32;
 
         /// <summary>
-        /// minimizer の位置 (_種 と同じ並び、塩基数が 32 bit に収まらないとき)
+        /// minimizer の位置 (種の値の順の項目ごと、塩基数が 32 bit に収まらないとき)
         /// </summary>
-        private readonly long[]? _位置64;
+        private readonly 詰めた位置[]? _位置40;
 
         /// <summary>
-        /// 問い合わせに使える長さの区間 (開始位置と長さ、位置の順、窓の種数によらず共通)
+        /// 問い合わせに使える長さの区間を C_区間の束の大きさ 本ずつに分けた、束ごとの最初の区間の始まり
         /// </summary>
-        private readonly (long A_開始, int A_長さ)[] _区間群;
+        private readonly long[] _束の始まり;
 
         #endregion
 
@@ -146,7 +152,7 @@ namespace Tsumugi.Utilities
         /// <summary>
         /// 索引が使うおおよそのバイト数
         /// </summary>
-        public long A_使用量 => (8L * (this._語.LongLength + this._末尾印.LongLength + (this._位置64?.LongLength ?? 0L))) + (4L * (this._種.LongLength + (this._位置32?.LongLength ?? 0L)));
+        public long A_使用量 => (8L * (this._語.LongLength + this._末尾印.LongLength + this._束の始まり.LongLength)) + (4L * (this._種類.LongLength + this._束の先頭.LongLength + (this._位置32?.LongLength ?? 0L))) + (詰めた位置.C_バイト数 * (this._位置40?.LongLength ?? 0L));
 
         #endregion
 
@@ -157,22 +163,24 @@ namespace Tsumugi.Utilities
         /// </summary>
         /// <param name="p_語">詰めたリード</param>
         /// <param name="p_末尾印">区間の末尾の印</param>
-        /// <param name="p_種">minimizer の正準値 (昇順)</param>
+        /// <param name="p_種類">minimizer の正準値の種類 (昇順)</param>
+        /// <param name="p_束の先頭">種類ごとの束の先頭の項目の番号 (末尾に総数)</param>
         /// <param name="p_位置32">minimizer の位置 (32 bit)</param>
-        /// <param name="p_位置64">minimizer の位置 (64 bit)</param>
+        /// <param name="p_位置40">minimizer の位置 (40 bit)</param>
         /// <param name="p_塩基数">塩基数</param>
         /// <param name="p_窓の種数">minimizer を選ぶ窓に並ぶ k-mer の数</param>
-        /// <param name="p_区間群">問い合わせに使える長さの区間</param>
-        private ReadMinimizerIndex(ulong[] p_語, ulong[] p_末尾印, uint[] p_種, uint[]? p_位置32, long[]? p_位置64, long p_塩基数, int p_窓の種数, (long A_開始, int A_長さ)[] p_区間群)
+        /// <param name="p_束の始まり">区間の束ごとの最初の区間の始まり</param>
+        private ReadMinimizerIndex(ulong[] p_語, ulong[] p_末尾印, uint[] p_種類, int[] p_束の先頭, uint[]? p_位置32, 詰めた位置[]? p_位置40, long p_塩基数, int p_窓の種数, long[] p_束の始まり)
         {
             this._語 = p_語;
             this._末尾印 = p_末尾印;
-            this._種 = p_種;
+            this._種類 = p_種類;
+            this._束の先頭 = p_束の先頭;
             this._位置32 = p_位置32;
-            this._位置64 = p_位置64;
+            this._位置40 = p_位置40;
             this.A_塩基数 = p_塩基数;
             this.A_窓の種数 = p_窓の種数;
-            this._区間群 = p_区間群;
+            this._束の始まり = p_束の始まり;
         }
 
         #endregion
@@ -184,13 +192,13 @@ namespace Tsumugi.Utilities
         /// </summary>
         /// <param name="p_配列列">配列を先頭から返すもの (2 回呼ぶ)</param>
         /// <param name="p_窓の種数">minimizer を選ぶ窓に並ぶ k-mer の数 (17 以上、既定は 27)</param>
+        /// <param name="p_32bitの上限">位置を 32 bit で持つ塩基数の上限 (超えれば 40 bit)</param>
         /// <returns>作った索引</returns>
-        public static ReadMinimizerIndex V_構築(Func<IEnumerable<string>> p_配列列, int p_窓の種数 = C_窓の種数)
+        public static ReadMinimizerIndex V_構築(Func<IEnumerable<string>> p_配列列, int p_窓の種数 = C_窓の種数, long p_32bitの上限 = uint.MaxValue)
         {
             ArgumentOutOfRangeException.ThrowIfLessThan(p_窓の種数, C_短い問い合わせ用の窓の種数);
             var l_語 = new ulong[C_語の初期数];
             var l_末尾印 = new ulong[C_語の初期数];
-            List<(long A_開始, int A_長さ)> l_区間群 = [];
             List<string> l_束 = new(C_詰める束の大きさ);
             var l_位置 = 0L;
             foreach (var l_配列 in p_配列列())
@@ -198,15 +206,15 @@ namespace Tsumugi.Utilities
                 l_束.Add(l_配列);
                 if (l_束.Count >= C_詰める束の大きさ)
                 {
-                    l_位置 = V_詰める_束(ref l_語, ref l_末尾印, l_区間群, l_束, l_位置);
+                    l_位置 = V_詰める_束(ref l_語, ref l_末尾印, l_束, l_位置);
                     l_束.Clear();
                 }
             }
 
-            var l_長さ = V_詰める_束(ref l_語, ref l_末尾印, l_区間群, l_束, l_位置);
+            var l_長さ = V_詰める_束(ref l_語, ref l_末尾印, l_束, l_位置);
             Array.Resize(ref l_語, (int)((l_長さ / C_語あたりの文字数) + 2L));
             Array.Resize(ref l_末尾印, (int)((l_長さ / 64L) + 2L));
-            return V_組み立てる(l_語, l_末尾印, l_区間群.ToArray(), l_長さ, p_窓の種数);
+            return V_組み立てる(l_語, l_末尾印, Get_束の始まり(l_末尾印, l_長さ), l_長さ, p_窓の種数, p_32bitの上限);
         }
 
         /// <summary>
@@ -353,15 +361,15 @@ namespace Tsumugi.Utilities
                 l_まとめる塩基 = this.Get_まとめられる塩基(p_配列, l_最小, p_上限, p_数);
                 if (l_まとめる塩基 != 0)
                 {
-                    this.V_数える_束から(l_前, l_ハッシュ, l_最小, l_種, Get_下限(this._種, l_種), 0, l_まとめる塩基, p_上限, p_数);
+                    this.V_数える_束から(l_前, l_ハッシュ, l_最小, this.Get_束(l_種), 0, l_まとめる塩基, p_上限, p_数);
                 }
 
                 return;
             }
 
-            var l_下 = Get_下限(this._種, l_種);
+            var l_束 = this.Get_束(l_種);
             var l_開始 = 0;
-            if (l_種数 > this.A_窓の種数 && this.Is大きい束(l_種, l_下))
+            if (l_種数 > this.A_窓の種数 && Is大きい束(l_束))
             {
                 var l_全ハッシュ = new ulong[l_種数];
                 var l_全正準値 = new uint[l_種数];
@@ -373,10 +381,10 @@ namespace Tsumugi.Utilities
                 l_開始 = this.Get_束が最小の窓(l_全ハッシュ, l_全正準値);
                 l_全ハッシュ.AsSpan(l_開始, this.A_窓の種数).CopyTo(l_ハッシュ);
                 (l_最小, l_種) = Get_最小の種(l_ハッシュ, l_全正準値.AsSpan(l_開始, this.A_窓の種数));
-                l_下 = Get_下限(this._種, l_種);
+                l_束 = this.Get_束(l_種);
             }
 
-            this.V_数える_束から(l_前, l_ハッシュ, l_最小, l_種, l_下, l_開始, l_まとめる塩基, p_上限, p_数);
+            this.V_数える_束から(l_前, l_ハッシュ, l_最小, l_束, l_開始, l_まとめる塩基, p_上限, p_数);
         }
 
         /// <summary>
@@ -408,7 +416,7 @@ namespace Tsumugi.Utilities
         public ReadMinimizerIndex Get_窓違い(int p_窓の種数)
         {
             ArgumentOutOfRangeException.ThrowIfLessThan(p_窓の種数, C_短い問い合わせ用の窓の種数);
-            return V_組み立てる(this._語, this._末尾印, this._区間群, this.A_塩基数, p_窓の種数);
+            return V_組み立てる(this._語, this._末尾印, this._束の始まり, this.A_塩基数, p_窓の種数, this._位置32 is null ? 0L : uint.MaxValue);
         }
 
         #endregion
@@ -483,14 +491,14 @@ namespace Tsumugi.Utilities
         /// <returns>窓の開始</returns>
         private int Get_束が最小の窓(ReadOnlySpan<ulong> p_ハッシュ, ReadOnlySpan<uint> p_正準値)
         {
-            var (l_開始, l_最小の束) = (0, long.MaxValue);
+            var (l_開始, l_最小の束) = (0, int.MaxValue);
             for (var l_インデックス = 0; l_インデックス + this.A_窓の種数 <= p_ハッシュ.Length && l_最小の束 > 0L; l_インデックス++)
             {
                 var (_, l_窓の種) = Get_最小の種(p_ハッシュ.Slice(l_インデックス, this.A_窓の種数), p_正準値.Slice(l_インデックス, this.A_窓の種数));
-                var l_束 = Get_下限(this._種, l_窓の種 + 1U) - Get_下限(this._種, l_窓の種);
-                if (l_束 < l_最小の束)
+                var (l_下, l_上) = this.Get_束(l_窓の種);
+                if (l_上 - l_下 < l_最小の束)
                 {
-                    (l_開始, l_最小の束) = (l_インデックス, l_束);
+                    (l_開始, l_最小の束) = (l_インデックス, l_上 - l_下);
                 }
             }
 
@@ -503,13 +511,12 @@ namespace Tsumugi.Utilities
         /// <param name="p_前">末尾の塩基を除いた配列</param>
         /// <param name="p_ハッシュ">選んだ窓の種のハッシュ</param>
         /// <param name="p_最小">選んだ窓の最小のハッシュ</param>
-        /// <param name="p_種">最小のハッシュの種の正準値</param>
-        /// <param name="p_下">その種の束の先頭の位置</param>
+        /// <param name="p_束">最小のハッシュの種の束 (項目の番号の範囲)</param>
         /// <param name="p_窓の開始">選んだ窓の、配列の中での開始 (種の番号)</param>
         /// <param name="p_塩基のビット">数える塩基のビット (ACGT の順)</param>
         /// <param name="p_上限">塩基ごとに、ここまで数えたら打ち切る</param>
         /// <param name="p_数">塩基ごとの数の書き込み先</param>
-        private void V_数える_束から(ReadOnlySpan<char> p_前, ReadOnlySpan<ulong> p_ハッシュ, ulong p_最小, uint p_種, long p_下, int p_窓の開始, int p_塩基のビット, int p_上限, Span<int> p_数)
+        private void V_数える_束から(ReadOnlySpan<char> p_前, ReadOnlySpan<ulong> p_ハッシュ, ulong p_最小, (int A_下, int A_上) p_束, int p_窓の開始, int p_塩基のビット, int p_上限, Span<int> p_数)
         {
             var l_語数 = (p_前.Length + C_語あたりの文字数 - 1) / C_語あたりの文字数;
             var l_順の語 = new ulong[l_語数];
@@ -520,10 +527,10 @@ namespace Tsumugi.Utilities
             }
 
             HashSet<(long, bool)> l_数えた印 = [];
-            var l_残り = System.Numerics.BitOperations.PopCount((uint)p_塩基のビット);
-            for (var l_項 = p_下; l_残り > 0 && l_項 < this._種.LongLength && this._種[l_項] == p_種; l_項++)
+            var l_残り = BitOperations.PopCount((uint)p_塩基のビット);
+            for (var l_項 = p_束.A_下; l_残り > 0 && l_項 < p_束.A_上; l_項++)
             {
-                var l_場所 = this._位置32?[l_項] ?? this._位置64![l_項];
+                var l_場所 = this._位置32?[l_項] ?? this._位置40![l_項].A_値;
                 for (var l_窓の種 = 0; l_窓の種 < p_ハッシュ.Length; l_窓の種++)
                 {
                     if (p_ハッシュ[l_窓の種] != p_最小)
@@ -578,29 +585,30 @@ namespace Tsumugi.Utilities
         /// </summary>
         /// <param name="p_語">詰めたリード</param>
         /// <param name="p_末尾印">区間の末尾の印</param>
-        /// <param name="p_区間群">問い合わせに使える長さの区間 (位置の順)</param>
+        /// <param name="p_束の始まり">区間の束ごとの最初の区間の始まり</param>
         /// <param name="p_塩基数">塩基数</param>
         /// <param name="p_窓の種数">minimizer を選ぶ窓に並ぶ k-mer の数</param>
+        /// <param name="p_32bitの上限">位置を 32 bit で持つ塩基数の上限</param>
         /// <returns>作った索引</returns>
-        private static ReadMinimizerIndex V_組み立てる(ulong[] p_語, ulong[] p_末尾印, (long A_開始, int A_長さ)[] p_区間群, long p_塩基数, int p_窓の種数)
+        private static ReadMinimizerIndex V_組み立てる(ulong[] p_語, ulong[] p_末尾印, long[] p_束の始まり, long p_塩基数, int p_窓の種数, long p_32bitの上限)
         {
-            var l_束数 = (p_区間群.Length + C_区間の束の大きさ - 1) / C_区間の束の大きさ;
+            var l_束数 = p_束の始まり.Length;
             var l_束ごとの数 = new long[l_束数][];
             _ = Parallel.For(0, l_束数, l_束 =>
             {
                 var l_数 = new long[C_振り分け先の数];
-                V_集める_束(p_語, p_区間群, l_束, p_窓の種数, (l_値, _) => l_数[l_値 >> C_振り分けのシフト]++);
+                V_集める_束(p_語, p_末尾印, p_束の始まり[l_束], p_塩基数, p_窓の種数, (l_値, _) => l_数[l_値 >> C_振り分けのシフト]++);
                 l_束ごとの数[l_束] = l_数;
             });
             var l_先頭 = Get_書き始め(l_束ごとの数);
             var l_種 = new uint[l_先頭[^1]];
-            var l_Is32bit = p_塩基数 <= uint.MaxValue;
+            var l_Is32bit = p_塩基数 <= p_32bitの上限;
             var l_位置32 = l_Is32bit ? new uint[l_種.LongLength] : null;
-            var l_位置64 = l_Is32bit ? null : new long[l_種.LongLength];
+            var l_位置40 = l_Is32bit ? null : new 詰めた位置[l_種.LongLength];
             _ = Parallel.For(0, l_束数, l_束 =>
             {
                 var l_書く = l_束ごとの数[l_束];
-                V_集める_束(p_語, p_区間群, l_束, p_窓の種数, (l_値, l_場所) =>
+                V_集める_束(p_語, p_末尾印, p_束の始まり[l_束], p_塩基数, p_窓の種数, (l_値, l_場所) =>
                 {
                     var l_先 = l_書く[l_値 >> C_振り分けのシフト]++;
                     l_種[l_先] = l_値;
@@ -610,7 +618,7 @@ namespace Tsumugi.Utilities
                     }
                     else
                     {
-                        l_位置64![l_先] = l_場所;
+                        l_位置40![l_先] = new 詰めた位置(l_場所);
                     }
                 });
             });
@@ -620,10 +628,92 @@ namespace Tsumugi.Utilities
             }
             else
             {
-                V_並べる_振り分け先ごと(l_種, l_位置64!, l_先頭);
+                V_並べる_振り分け先ごと(l_種, l_位置40!, l_先頭);
             }
 
-            return new ReadMinimizerIndex(p_語, p_末尾印, l_種, l_位置32, l_位置64, p_塩基数, p_窓の種数, p_区間群);
+            var (l_種類, l_束の先頭) = Get_束の表(l_種, l_先頭);
+            return new ReadMinimizerIndex(p_語, p_末尾印, l_種類, l_束の先頭, l_位置32, l_位置40, p_塩基数, p_窓の種数, p_束の始まり);
+        }
+
+        /// <summary>
+        /// 値の順に並んだ項目ごとの種を、種類と束の先頭の表にまとめる (同じ種は 1 つの振り分け先の中に続けて並ぶ)
+        /// </summary>
+        /// <param name="p_種">項目ごとの種の値 (昇順)</param>
+        /// <param name="p_先頭">振り分け先ごとの先頭の位置 (末尾に総数)</param>
+        /// <returns>種の種類と、種類ごとの束の先頭 (末尾に総数)</returns>
+        private static (uint[] A_種類, int[] A_束の先頭) Get_束の表(uint[] p_種, long[] p_先頭)
+        {
+            var l_数 = new int[p_先頭.Length];
+            _ = Parallel.For(0, p_先頭.Length - 1, b =>
+            {
+                for (var l_項 = (int)p_先頭[b]; l_項 < (int)p_先頭[b + 1]; l_項++)
+                {
+                    l_数[b + 1] += l_項 == (int)p_先頭[b] || p_種[l_項] != p_種[l_項 - 1] ? 1 : 0;
+                }
+            });
+            for (var l_先 = 1; l_先 < l_数.Length; l_先++)
+            {
+                l_数[l_先] += l_数[l_先 - 1];
+            }
+
+            var l_種類 = new uint[l_数[^1]];
+            var l_束の先頭 = new int[l_数[^1] + 1];
+            _ = Parallel.For(0, p_先頭.Length - 1, b =>
+            {
+                var l_番号 = l_数[b];
+                for (var l_項 = (int)p_先頭[b]; l_項 < (int)p_先頭[b + 1]; l_項++)
+                {
+                    if (l_項 == (int)p_先頭[b] || p_種[l_項] != p_種[l_項 - 1])
+                    {
+                        l_種類[l_番号] = p_種[l_項];
+                        l_束の先頭[l_番号++] = l_項;
+                    }
+                }
+            });
+            l_束の先頭[^1] = p_種.Length;
+            return (l_種類, l_束の先頭);
+        }
+
+        /// <summary>
+        /// 問い合わせに使える長さの区間を位置の順に C_区間の束の大きさ 本ずつに分け、束ごとの最初の区間の始まりを返す
+        /// </summary>
+        /// <param name="p_末尾印">区間の末尾の印</param>
+        /// <param name="p_塩基数">塩基数</param>
+        /// <returns>束ごとの最初の区間の始まり</returns>
+        private static long[] Get_束の始まり(ulong[] p_末尾印, long p_塩基数)
+        {
+            List<long> l_始まり群 = [];
+            var l_区間数 = 0L;
+            for (var l_開始 = 0L; l_開始 < p_塩基数;)
+            {
+                var l_末尾 = Get_次の末尾(p_末尾印, l_開始);
+                if (l_末尾 - l_開始 + 1L >= C_短い問い合わせの最短長 && l_区間数++ % C_区間の束の大きさ == 0L)
+                {
+                    l_始まり群.Add(l_開始);
+                }
+
+                l_開始 = l_末尾 + 1L;
+            }
+
+            return [.. l_始まり群];
+        }
+
+        /// <summary>
+        /// 位置以降で最初の区間の末尾の位置
+        /// </summary>
+        /// <param name="p_末尾印">区間の末尾の印</param>
+        /// <param name="p_位置">調べ始める位置 (以降に末尾がある)</param>
+        /// <returns>末尾の位置</returns>
+        private static long Get_次の末尾(ulong[] p_末尾印, long p_位置)
+        {
+            var l_番号 = p_位置 / 64L;
+            var l_印 = p_末尾印[l_番号] & (ulong.MaxValue << (int)(p_位置 % 64L));
+            while (l_印 == 0UL)
+            {
+                l_印 = p_末尾印[++l_番号];
+            }
+
+            return (l_番号 * 64L) + BitOperations.TrailingZeroCount(l_印);
         }
 
         /// <summary>
@@ -677,7 +767,7 @@ namespace Tsumugi.Utilities
             }
 
             var (l_最小, l_種) = Get_最小の種(l_ハッシュ, l_正準値);
-            return this.Get_出現場所群_束から(p_配列, l_ハッシュ, l_最小, l_種, Get_下限(this._種, l_種), 0, p_上限);
+            return this.Get_出現場所群_束から(p_配列, l_ハッシュ, l_最小, this.Get_束(l_種), 0, p_上限);
         }
 
         /// <summary>
@@ -694,11 +784,11 @@ namespace Tsumugi.Utilities
         {
             var l_窓の種数 = this.A_窓の種数;
             var (l_最小, l_種) = Get_最小の種(p_ハッシュ[..l_窓の種数], p_正準値[..l_窓の種数]);
-            var l_下 = Get_下限(this._種, l_種);
+            var l_束 = this.Get_束(l_種);
             var l_種数 = p_配列.Length - C_種長 + 1;
-            if (l_種数 == l_窓の種数 || !this.Is大きい束(l_種, l_下))
+            if (l_種数 == l_窓の種数 || !Is大きい束(l_束))
             {
-                return this.Get_出現場所群_束から(p_配列, p_ハッシュ[..l_窓の種数], l_最小, l_種, l_下, 0, p_上限);
+                return this.Get_出現場所群_束から(p_配列, p_ハッシュ[..l_窓の種数], l_最小, l_束, 0, p_上限);
             }
 
             var l_全ハッシュ = p_ハッシュ;
@@ -726,7 +816,7 @@ namespace Tsumugi.Utilities
             var l_開始 = this.Get_束が最小の窓(l_全ハッシュ[..l_種数], l_全正準値[..l_種数]);
             var l_選んだハッシュ = l_全ハッシュ.Slice(l_開始, l_窓の種数);
             var (l_選んだ最小, l_選んだ種) = Get_最小の種(l_選んだハッシュ, l_全正準値.Slice(l_開始, l_窓の種数));
-            return this.Get_出現場所群_束から(p_配列, l_選んだハッシュ, l_選んだ最小, l_選んだ種, Get_下限(this._種, l_選んだ種), l_開始, p_上限);
+            return this.Get_出現場所群_束から(p_配列, l_選んだハッシュ, l_選んだ最小, this.Get_束(l_選んだ種), l_開始, p_上限);
         }
 
         /// <summary>
@@ -757,14 +847,24 @@ namespace Tsumugi.Utilities
         }
 
         /// <summary>
-        /// 種の束が C_窓を替える束の大きさ を超えるか (束の先頭からその項目数だけ先が同じ種か)
+        /// 種の束が C_窓を替える束の大きさ を超えるか
+        /// </summary>
+        /// <param name="p_束">項目の番号の範囲</param>
+        /// <returns>超えれば真</returns>
+        private static bool Is大きい束((int A_下, int A_上) p_束)
+        {
+            return p_束.A_上 - p_束.A_下 > C_窓を替える束の大きさ;
+        }
+
+        /// <summary>
+        /// 種の束 (その種の項目の番号の範囲) を引く
         /// </summary>
         /// <param name="p_種">種の正準値</param>
-        /// <param name="p_下">束の先頭の位置</param>
-        /// <returns>超えれば真</returns>
-        private bool Is大きい束(uint p_種, long p_下)
+        /// <returns>束の先頭と末尾の次 (無ければ空の範囲)</returns>
+        private (int A_下, int A_上) Get_束(uint p_種)
         {
-            return p_下 + C_窓を替える束の大きさ < this._種.LongLength && this._種[p_下 + C_窓を替える束の大きさ] == p_種;
+            var l_番号 = Array.BinarySearch(this._種類, p_種);
+            return l_番号 < 0 ? (0, 0) : (this._束の先頭[l_番号], this._束の先頭[l_番号 + 1]);
         }
 
         /// <summary>
@@ -773,12 +873,11 @@ namespace Tsumugi.Utilities
         /// <param name="p_配列">調べる配列 (最短の問い合わせ長以上、A・C・G・T だけ)</param>
         /// <param name="p_ハッシュ">選んだ窓の A_窓の種数 個の種のハッシュ</param>
         /// <param name="p_最小">選んだ窓の最小のハッシュ</param>
-        /// <param name="p_種">最小のハッシュの種の正準値</param>
-        /// <param name="p_下">その種の束の先頭の位置</param>
+        /// <param name="p_束">最小のハッシュの種の束 (項目の番号の範囲)</param>
         /// <param name="p_窓の開始">選んだ窓の、配列の中での開始 (種の番号)</param>
         /// <param name="p_上限">ここまで集めたら打ち切る</param>
         /// <returns>(詰めた配列上の始まり, 逆相補で出てきたか)</returns>
-        private List<(long A_開始, bool A_Is逆鎖)> Get_出現場所群_束から(ReadOnlySpan<char> p_配列, ReadOnlySpan<ulong> p_ハッシュ, ulong p_最小, uint p_種, long p_下, int p_窓の開始, int p_上限)
+        private List<(long A_開始, bool A_Is逆鎖)> Get_出現場所群_束から(ReadOnlySpan<char> p_配列, ReadOnlySpan<ulong> p_ハッシュ, ulong p_最小, (int A_下, int A_上) p_束, int p_窓の開始, int p_上限)
         {
             List<(long A_開始, bool A_Is逆鎖)> l_見つけた場所 = [];
             var l_語数 = (p_配列.Length + C_語あたりの文字数 - 1) / C_語あたりの文字数;
@@ -790,9 +889,9 @@ namespace Tsumugi.Utilities
             }
 
             HashSet<(long, bool)> l_見つけた印 = [];
-            for (var l_項 = p_下; l_項 < this._種.LongLength && this._種[l_項] == p_種; l_項++)
+            for (var l_項 = p_束.A_下; l_項 < p_束.A_上; l_項++)
             {
-                var l_場所 = this._位置32?[l_項] ?? this._位置64![l_項];
+                var l_場所 = this._位置32?[l_項] ?? this._位置40![l_項].A_値;
                 for (var l_窓の種 = 0; l_窓の種 < this.A_窓の種数; l_窓の種++)
                 {
                     if (p_ハッシュ[l_窓の種] != p_最小)
@@ -877,26 +976,18 @@ namespace Tsumugi.Utilities
         /// </summary>
         /// <param name="p_語">詰める先 (足りなければ広げる)</param>
         /// <param name="p_末尾印">区間の末尾の印 (足りなければ広げる)</param>
-        /// <param name="p_区間群">問い合わせに使える長さの区間を、位置の順に足す先</param>
         /// <param name="p_束">配列</param>
         /// <param name="p_位置">束の最初の配列を詰め始める位置</param>
         /// <returns>束の最後の配列の直後の位置</returns>
-        private static long V_詰める_束(ref ulong[] p_語, ref ulong[] p_末尾印, List<(long A_開始, int A_長さ)> p_区間群, List<string> p_束, long p_位置)
+        private static long V_詰める_束(ref ulong[] p_語, ref ulong[] p_末尾印, List<string> p_束, long p_位置)
         {
             var l_件数 = p_束.Count;
             var l_開始位置 = new long[l_件数 + 1];
-            var l_長い区間の先頭 = new int[l_件数 + 1];
-            _ = Parallel.For(0, l_件数, i =>
-            {
-                var (l_塩基数, l_長い区間数) = Get_塩基数と長い区間数(p_束[i]);
-                l_開始位置[i + 1] = l_塩基数;
-                l_長い区間の先頭[i + 1] = l_長い区間数;
-            });
+            _ = Parallel.For(0, l_件数, i => l_開始位置[i + 1] = Get_塩基数(p_束[i]));
             l_開始位置[0] = p_位置;
             for (var l_件数の番号 = 0; l_件数の番号 < l_件数; l_件数の番号++)
             {
                 l_開始位置[l_件数の番号 + 1] += l_開始位置[l_件数の番号];
-                l_長い区間の先頭[l_件数の番号 + 1] += l_長い区間の先頭[l_件数の番号];
             }
 
             var l_終端 = l_開始位置[l_件数];
@@ -914,13 +1005,11 @@ namespace Tsumugi.Utilities
 
             var l_語 = p_語;
             var l_末尾印 = p_末尾印;
-            var l_長い区間 = new (long A_開始, int A_長さ)[l_長い区間の先頭[l_件数]];
             _ = Parallel.For(0, l_件数, i =>
             {
                 var l_配列 = p_束[i];
                 var l_今 = l_開始位置[i];
-                var l_書く = l_長い区間の先頭[i];
-                var l_区間長 = 0;
+                var l_Is区間内 = false;
                 var l_語番号 = l_今 / C_語あたりの文字数;
                 var l_溜め = 0UL;
                 for (var l_配列の位置 = 0; l_配列の位置 <= l_配列.Length; l_配列の位置++)
@@ -928,16 +1017,11 @@ namespace Tsumugi.Utilities
                     var l_値 = l_配列の位置 < l_配列.Length ? Get_2bit値(l_配列[l_配列の位置]) : -1;
                     if (l_値 < 0)
                     {
-                        if (l_区間長 > 0)
+                        if (l_Is区間内)
                         {
                             var l_末尾 = l_今 - 1L;
                             _ = Interlocked.Or(ref l_末尾印[l_末尾 / 64L], 1UL << (int)(l_末尾 % 64L));
-                            if (l_区間長 >= C_短い問い合わせの最短長)
-                            {
-                                l_長い区間[l_書く++] = (l_今 - l_区間長, l_区間長);
-                            }
-
-                            l_区間長 = 0;
+                            l_Is区間内 = false;
                         }
 
                         continue;
@@ -952,7 +1036,7 @@ namespace Tsumugi.Utilities
 
                     l_溜め |= (ulong)l_値 << (62 - (int)(2L * (l_今 % C_語あたりの文字数)));
                     l_今++;
-                    l_区間長++;
+                    l_Is区間内 = true;
                 }
 
                 if (l_溜め != 0UL)
@@ -960,35 +1044,23 @@ namespace Tsumugi.Utilities
                     _ = Interlocked.Or(ref l_語[l_語番号], l_溜め);
                 }
             });
-            p_区間群.AddRange(l_長い区間);
             return l_終端;
         }
 
         /// <summary>
-        /// 配列の A・C・G・T の数と、問い合わせに使える長さの区間の数
+        /// 配列の A・C・G・T の数
         /// </summary>
         /// <param name="p_配列">配列</param>
-        /// <returns>塩基数と長い区間の数</returns>
-        private static (long A_塩基数, int A_長い区間数) Get_塩基数と長い区間数(string p_配列)
+        /// <returns>塩基数</returns>
+        private static long Get_塩基数(string p_配列)
         {
             var l_塩基数 = 0L;
-            var l_長い区間数 = 0;
-            var l_区間長 = 0;
             foreach (var l_文字 in p_配列)
             {
-                if (Get_2bit値(l_文字) >= 0)
-                {
-                    l_塩基数++;
-                    l_区間長++;
-                    continue;
-                }
-
-                l_長い区間数 += l_区間長 >= C_短い問い合わせの最短長 ? 1 : 0;
-                l_区間長 = 0;
+                l_塩基数 += Get_2bit値(l_文字) >= 0 ? 1L : 0L;
             }
 
-            l_長い区間数 += l_区間長 >= C_短い問い合わせの最短長 ? 1 : 0;
-            return (l_塩基数, l_長い区間数);
+            return l_塩基数;
         }
 
         /// <summary>
@@ -1013,20 +1085,29 @@ namespace Tsumugi.Utilities
         /// 束に入る区間の minimizer を、区間の順に渡す
         /// </summary>
         /// <param name="p_語">詰めたリード</param>
-        /// <param name="p_区間群">区間の開始位置と長さ</param>
-        /// <param name="p_束">束の番号</param>
+        /// <param name="p_末尾印">区間の末尾の印</param>
+        /// <param name="p_始まり">束の最初の区間の始まり</param>
+        /// <param name="p_塩基数">塩基数</param>
         /// <param name="p_窓の種数">minimizer を選ぶ窓の種数</param>
         /// <param name="p_渡し先">minimizer の正準値と位置を受け取る処理</param>
-        private static void V_集める_束(ulong[] p_語, (long A_開始, int A_長さ)[] p_区間群, int p_束, int p_窓の種数, Action<uint, long> p_渡し先)
+        private static void V_集める_束(ulong[] p_語, ulong[] p_末尾印, long p_始まり, long p_塩基数, int p_窓の種数, Action<uint, long> p_渡し先)
         {
-            var l_終わり = Math.Min(p_区間群.Length, (p_束 + 1) * C_区間の束の大きさ);
             var l_最短 = C_種長 + p_窓の種数 - 1;
-            for (var l_インデックス = p_束 * C_区間の束の大きさ; l_インデックス < l_終わり; l_インデックス++)
+            var l_残り = C_区間の束の大きさ;
+            for (var l_開始 = p_始まり; l_開始 < p_塩基数 && l_残り > 0;)
             {
-                if (p_区間群[l_インデックス].A_長さ >= l_最短)
+                var l_末尾 = Get_次の末尾(p_末尾印, l_開始);
+                var l_長さ = (int)(l_末尾 - l_開始 + 1L);
+                if (l_長さ >= C_短い問い合わせの最短長)
                 {
-                    V_集める_minimizer(p_語, p_区間群[l_インデックス].A_開始, p_区間群[l_インデックス].A_長さ, p_窓の種数, p_渡し先);
+                    l_残り--;
+                    if (l_長さ >= l_最短)
+                    {
+                        V_集める_minimizer(p_語, l_開始, l_長さ, p_窓の種数, p_渡し先);
+                    }
                 }
+
+                l_開始 = l_末尾 + 1L;
             }
         }
 
@@ -1199,32 +1280,6 @@ namespace Tsumugi.Utilities
             }
 
             return false;
-        }
-
-        /// <summary>
-        /// 並んだ値のうち、値以上になる最初の位置
-        /// </summary>
-        /// <param name="p_並び">昇順の値</param>
-        /// <param name="p_値">探す値</param>
-        /// <returns></returns>
-        private static long Get_下限(uint[] p_並び, uint p_値)
-        {
-            var l_下 = 0L;
-            var l_上 = p_並び.LongLength;
-            while (l_下 < l_上)
-            {
-                var l_中 = (l_下 + l_上) / 2L;
-                if (p_並び[l_中] < p_値)
-                {
-                    l_下 = l_中 + 1L;
-                }
-                else
-                {
-                    l_上 = l_中;
-                }
-            }
-
-            return l_下;
         }
 
         /// <summary>
