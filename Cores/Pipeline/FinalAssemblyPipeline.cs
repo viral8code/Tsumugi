@@ -608,6 +608,7 @@ namespace Tsumugi.Cores.Pipeline
             _ = V_置換_未確認の繋ぎ目(l_scaffoldパス, p_Isログ出力: false);
             l_長さ不明の番号 = Get_ほかのkで直した後の番号(l_最終パス, p_結果.A_ほかのkのcontigパス群, p_結果.A_ほかのkのscaffoldパス群, l_長さ不明の番号, p_原入力, p_リード長 ?? 0);
             l_長さ不明の番号 = Get_両脇のリードの道で埋めた後の番号(l_最終パス, l_長さ不明の番号, p_原入力);
+            l_長さ不明の番号 = Get_畳んだ道で埋めた後の番号(l_最終パス, l_長さ不明の番号, p_原入力);
             var l_ポリッシュ統計 = V_磨く(p_原入力, p_一時ディレクトリ, l_最終パス);
             l_長さ不明の番号 = V_切る_枝分かれ(l_最終パス, p_原入力, l_長さ不明の番号);
             V_削る_リードに無い端(l_最終パス, p_原入力, p_リード長 ?? 0, l_長さ不明の番号);
@@ -1171,6 +1172,46 @@ namespace Tsumugi.Cores.Pipeline
             var l_名前ごとの決まった番号 = l_決まった番号.ToDictionary(static x => Get_配列名(x.Key), static x => x.Value);
             var l_残る番号 = p_長さ不明の番号.ToDictionary(static x => x.Key, x => l_名前ごとの決まった番号.TryGetValue(x.Key, out var l_決まった) ? [.. x.Value.Except(l_決まった)] : x.Value);
             return Get_埋めた後の長さ不明の番号(l_残る番号, l_埋めた番号);
+        }
+
+        /// <summary>
+        /// 最後まで残った N の列を、同じ塩基の連なりを畳んだリードの道で埋める (CompressedPathGapFiller)<br/>
+        /// 連なりの周りは深度が落ちるので、間引く前のリードを使う<br/>埋めたときだけ同じパスに書き戻す
+        /// </summary>
+        /// <param name="p_最終パス">最終アセンブリの FASTA パス</param>
+        /// <param name="p_長さ不明の番号">配列名ごとの、長さ不明のギャップの N の列の番号 (埋める前)</param>
+        /// <param name="p_原入力">ライブラリ群 (間引いたときは間引く前のものも) を保持した設定</param>
+        /// <returns>配列名ごとの、長さ不明のギャップの N の列の番号 (埋めた後)</returns>
+        private static Dictionary<string, HashSet<int>> Get_畳んだ道で埋めた後の番号(string p_最終パス, Dictionary<string, HashSet<int>> p_長さ不明の番号, Parameters p_原入力)
+        {
+            if (!p_原入力.A_Is局所アセンブリ || !File.Exists(p_最終パス))
+            {
+                return p_長さ不明の番号;
+            }
+
+            using var l_計測 = new StageTimer("compressed-path-fill");
+            var l_ライブラリ群 = p_原入力.A_間引き前ライブラリ群.Count > 0 ? p_原入力.A_間引き前ライブラリ群 : p_原入力.A_ライブラリ群;
+            var l_埋めた配列群 = CompressedPathGapFiller.Get_埋めた配列群(FastaReader.Get_全エントリ(p_最終パス), () => FastqReader.Get_全ペア塩基列(l_ライブラリ群), out var l_統計, out var l_埋めた番号);
+            if (l_統計.A_対象数 == 0)
+            {
+                return p_長さ不明の番号;
+            }
+
+            Logger.V_出力(メッセージID.畳んだ道でNの列を埋めた, l_統計.A_対象数, l_統計.A_埋めた数, l_統計.A_道が無い数, l_統計.A_分かれで見送った数);
+            if (l_統計.A_埋めた数 == 0)
+            {
+                return p_長さ不明の番号;
+            }
+
+            using (var l_書き込み = new FastaWriter(p_最終パス))
+            {
+                foreach (var (l_ID, l_配列) in l_埋めた配列群)
+                {
+                    l_書き込み.V_書き込み(l_ID, l_配列);
+                }
+            }
+
+            return Get_埋めた後の長さ不明の番号(p_長さ不明の番号, l_埋めた番号);
         }
 
         /// <summary>

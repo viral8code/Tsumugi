@@ -134,6 +134,11 @@ namespace Tsumugi.Cores.Scaffolding
         private const int C_N列の両側で削る長さ = 30;
 
         /// <summary>
+        /// 組の向きから隣り合うと分かり、間の見積もりが N 列の最小数以下の片を繋ぐときの N の数
+        /// </summary>
+        internal const int C_隣り合う組のNの数 = C_N列の最小数 + (2 * C_N列の両側で削る長さ);
+
+        /// <summary>
         /// 両側の片の端を削るのに要る、左右どちらの片の長さの下限 (未満なら削らない)
         /// </summary>
         private const int C_削るのに要る片の長さ = 500;
