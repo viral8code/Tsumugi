@@ -18,6 +18,12 @@ namespace Tsumugi.Utilities
         public const int C_シャード数 = 16;
 
         /// <summary>
+        /// 信頼できる k-mer の辞書に、後から足す分 (mercy の救済など) の余地を持たせる割合の分母<br/>
+        /// 余地が無いと、1 件足しただけで辞書の容量が倍に作り直される。列挙の順は容量によらない
+        /// </summary>
+        private const int C_追加の余地の割る数 = 8;
+
+        /// <summary>
         /// シャードに預かったままにしてよい束の数 (超えたら、預けたスレッドも待って数える)
         /// </summary>
         private const int C_預かりの上限 = 64;
@@ -769,7 +775,7 @@ namespace Tsumugi.Utilities
             });
             var l_採用数 = l_Isパック値 ? l_シャード別採用.Sum(x => (long)x.Count) : l_シャード別採用_大.Sum(x => (long)x.Count);
             var l_控え数 = l_Isパック値 ? l_シャード別控え.Sum(x => (long)x.Count) : l_シャード別控え_大.Sum(x => (long)x.Count);
-            var l_採用容量 = (int)Math.Min(int.MaxValue / 2, Math.Max(1_024L, l_採用数));
+            var l_採用容量 = (int)Math.Min(int.MaxValue / 2, Math.Max(1_024L, l_採用数 + (l_採用数 / C_追加の余地の割る数)));
             var l_控え容量 = (int)Math.Min(int.MaxValue / 2, l_控え数);
             this._信頼kmer_小 = this._Is小経路使用 ? new Dictionary<ulong, ulong>(l_採用容量) : null;
             this._信頼kmer_中 = this._Is中経路使用 ? new Dictionary<UInt128, ulong>(l_採用容量) : null;
