@@ -5,6 +5,15 @@
     /// </summary>
     internal static class StatsUtil
     {
+        #region 定数
+
+        /// <summary>
+        /// 割合を閾値と比べる前に丸める小数の桁数 (double が正しく表せる 15 桁)
+        /// </summary>
+        private const int C_割合の桁数 = 15;
+
+        #endregion
+
         #region 公開メソッド
 
         /// <summary>
@@ -29,6 +38,18 @@
             var l_整列済み = p_値一覧.Order().ToList();
             var l_中央 = l_整列済み.Count >> 1;
             return l_整列済み.Count == 0 ? 0D : l_整列済み.Count % 2 == 0 ? (l_整列済み[l_中央 - 1] + l_整列済み[l_中央]) / 2D : l_整列済み[l_中央];
+        }
+
+        /// <summary>
+        /// 値が合計に占める割合を、閾値と比べられる decimal で返す<br/>
+        /// double の割り算の端数がそのまま decimal に移ると、4 対 1 が 0.8 に届かないことがあるので、15 桁に丸める
+        /// </summary>
+        /// <param name="p_値">値</param>
+        /// <param name="p_合計">合計 (0 より大きいこと)</param>
+        /// <returns>割合</returns>
+        public static decimal Get_割合(double p_値, double p_合計)
+        {
+            return decimal.Round((decimal)(p_値 / p_合計), C_割合の桁数);
         }
 
         /// <summary>
