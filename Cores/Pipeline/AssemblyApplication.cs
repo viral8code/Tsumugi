@@ -69,11 +69,16 @@ namespace Tsumugi.Cores.Pipeline
                 {
                     Logger.V_出力(メッセージID.メモリ上限で足りなかった, l_上限);
                 }
+                else if (Isメモリ不足(l_例外) && HeapLimitKeeper.A_上限 is { } l_自動の上限)
+                {
+                    Logger.V_出力(メッセージID.自動のメモリ上限で足りなかった, Util.Get_表示用メモリサイズ(l_自動の上限));
+                }
 
                 return 1;
             }
             finally
             {
+                HeapLimitKeeper.V_終了();
                 塩基列控え.V_全消去();
                 塩基列控え.A_置き場所 = null;
                 RepeatRMerVerifier.V_解放_共有索引();
@@ -194,7 +199,12 @@ namespace Tsumugi.Cores.Pipeline
 
             _ = Directory.CreateDirectory(l_一時ディレクトリ);
             Logger.V_開始_ファイル出力(l_一時ディレクトリ);
-            ReadPreparationPipeline.V_間引き(l_引数, l_一時ディレクトリ);
+            var l_使う総塩基数 = ReadPreparationPipeline.V_間引き(l_引数, l_一時ディレクトリ);
+            if (l_引数.A_メモリ上限バイト数 is null)
+            {
+                HeapLimitKeeper.V_開始(l_使う総塩基数);
+            }
+
             var l_原入力 = l_引数.Get_複製();
             if (l_引数.A_最終段の入力元 is { } l_入力元)
             {

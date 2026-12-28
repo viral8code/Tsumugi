@@ -95,11 +95,12 @@ namespace Tsumugi.Cores.Pipeline
         /// </summary>
         /// <param name="p_引数">入力の設定</param>
         /// <param name="p_一時ディレクトリ">間引いたリードの出力先</param>
-        public static void V_間引き(Parameters p_引数, string p_一時ディレクトリ)
+        /// <returns>このあと使うリードの総塩基数。数えていない・ゲノムサイズを推定できないときは null</returns>
+        public static long? V_間引き(Parameters p_引数, string p_一時ディレクトリ)
         {
             if (p_引数.A_目標深度 == 0)
             {
-                return;
+                return null;
             }
 
             using var l_計測 = new StageTimer(C_項目_thinning);
@@ -122,7 +123,7 @@ namespace Tsumugi.Cores.Pipeline
                 }
 
                 p_引数.Set_ライブラリ群(l_出力群.Select(x => (x.A_出力1, x.A_出力2 ?? string.Empty)));
-                return;
+                return null;
             }
 
             var l_総塩基数 = ReadThinner.Get_総塩基数(p_引数);
@@ -130,7 +131,7 @@ namespace Tsumugi.Cores.Pipeline
             if (l_推定ゲノムサイズ is not > 0)
             {
                 Logger.V_出力(メッセージID.間引き_推定できず);
-                return;
+                return null;
             }
 
             var l_深度 = (double)l_総塩基数 / l_推定ゲノムサイズ.Value;
@@ -138,7 +139,7 @@ namespace Tsumugi.Cores.Pipeline
             if (l_割合 is not { } l_採用割合)
             {
                 Logger.V_出力(メッセージID.間引き_不要, l_深度, p_引数.A_目標深度, Consts.間引きを始める倍率);
-                return;
+                return l_総塩基数;
             }
 
             long l_元の件数 = 0;
@@ -161,6 +162,7 @@ namespace Tsumugi.Cores.Pipeline
             p_引数.A_間引きの採用割合 = l_採用割合;
             p_引数.Set_ライブラリ群(l_間引き後群);
             Logger.V_出力_タイムスタンプ();
+            return (long)(l_総塩基数 * l_採用割合);
         }
 
         /// <summary>

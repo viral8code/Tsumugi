@@ -98,7 +98,7 @@ Tsumugi.exe -1 reads_R1.fastq.gz -2 reads_R2.fastq.gz -k 31,51,71 -th 16 -mem 4G
 | `-t <path>` | 出力ディレクトリ | `temp` |
 | `-th <int>` | スレッド数 | 論理プロセッサ数 |
 | `-mem <size>` | k-mer カウントに使うメモリの上限 (例: `512M`, `4G`) | 使えるメモリの 1/4 (`768M`〜`4G` の範囲) |
-| `-maxmem <size>` | 実行全体のマネージドメモリ (GC のヒープ) の上限 (例: `16G`) | 上限なし |
+| `-maxmem <size>` | 実行全体のマネージドメモリ (GC のヒープ) の上限 (例: `16G`) | 使うリードの量から自動 |
 | `-k <int[,int...]>` | k-mer 長 (奇数で、リード長より短く)。カンマ区切りで複数指定すると各 k で組んで最良の結果を選びます | リード長から自動選択 |
 | `-mode <conservative\|normal\|bold>` | contig 同士をつなぐ積極性のプリセット。`conservative` は誤結合を減らし、`bold` はより長くつなぎます | `normal` |
 | `-rs` | 既存の出力ディレクトリから再開する ([途中から再実行する](docs/outputs.md#途中から再実行する)) | 無効 |
