@@ -608,6 +608,7 @@ namespace Tsumugi.Cores.Pipeline
             l_長さ不明の番号 = Get_ほかのkで直した後の番号(l_最終パス, p_結果.A_ほかのkのcontigパス群, p_結果.A_ほかのkのscaffoldパス群, l_長さ不明の番号, p_原入力, p_リード長 ?? 0);
             l_長さ不明の番号 = Get_両脇のリードの道で埋めた後の番号(l_最終パス, l_長さ不明の番号, p_原入力);
             l_長さ不明の番号 = Get_畳んだ道で埋めた後の番号(l_最終パス, l_長さ不明の番号, p_原入力);
+            l_長さ不明の番号 = Get_連なりで閉じた後の番号(l_最終パス, l_長さ不明の番号, p_原入力);
             var l_ポリッシュ統計 = V_磨く(p_原入力, p_一時ディレクトリ, l_最終パス);
             l_長さ不明の番号 = V_切る_枝分かれ(l_最終パス, p_原入力, l_長さ不明の番号);
             V_削る_リードに無い端(l_最終パス, p_原入力, p_リード長 ?? 0, l_長さ不明の番号);
@@ -1210,6 +1211,47 @@ namespace Tsumugi.Cores.Pipeline
             }
 
             return Get_埋めた後の長さ不明の番号(p_長さ不明の番号, l_埋めた番号);
+        }
+
+        /// <summary>
+        /// なお残った N の列を、両側から伸ばして同じ塩基の連なりで合わせて閉じる (RunMeetingGapFiller)<br/>
+        /// 連なりの周りは深度が落ちるので、間引く前のリードを使う<br/>閉じたときだけ同じパスに書き戻す
+        /// </summary>
+        /// <param name="p_最終パス">最終アセンブリの FASTA パス</param>
+        /// <param name="p_長さ不明の番号">配列名ごとの、長さ不明のギャップの N の列の番号 (閉じる前)</param>
+        /// <param name="p_原入力">ライブラリ群 (間引いたときは間引く前のものも) を保持した設定</param>
+        /// <returns>配列名ごとの、長さ不明のギャップの N の列の番号 (閉じた後)</returns>
+        private static Dictionary<string, HashSet<int>> Get_連なりで閉じた後の番号(string p_最終パス, Dictionary<string, HashSet<int>> p_長さ不明の番号, Parameters p_原入力)
+        {
+            if (!p_原入力.A_Is局所アセンブリ || !File.Exists(p_最終パス))
+            {
+                return p_長さ不明の番号;
+            }
+
+            using var l_計測 = new StageTimer("run-meeting-fill");
+            var l_ライブラリ群 = p_原入力.A_間引き前ライブラリ群.Count > 0 ? p_原入力.A_間引き前ライブラリ群 : p_原入力.A_ライブラリ群;
+            var l_閉じた配列群 = RunMeetingGapFiller.Get_閉じた配列群(FastaReader.Get_全エントリ(p_最終パス), () => FastqReader.Get_全ペア塩基列(l_ライブラリ群), out var l_対象数, out var l_閉じた番号);
+            if (l_対象数 == 0)
+            {
+                return p_長さ不明の番号;
+            }
+
+            var l_閉じた数 = l_閉じた番号.Sum(static x => x.Value.Count);
+            Logger.V_出力(メッセージID.連なりで合わせてNの列を閉じた, l_対象数, l_閉じた数, l_対象数 - l_閉じた数);
+            if (l_閉じた数 == 0)
+            {
+                return p_長さ不明の番号;
+            }
+
+            using (var l_書き込み = new FastaWriter(p_最終パス))
+            {
+                foreach (var (l_ID, l_配列) in l_閉じた配列群)
+                {
+                    l_書き込み.V_書き込み(l_ID, l_配列);
+                }
+            }
+
+            return Get_埋めた後の長さ不明の番号(p_長さ不明の番号, l_閉じた番号);
         }
 
         /// <summary>

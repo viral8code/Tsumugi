@@ -1,10 +1,10 @@
 ﻿namespace Tsumugi.Models.Scaffolding
 {
     /// <summary>
-    /// 1 つの N の列を、連なりを畳んだ k-mer の道で埋める候補 (CompressedPathGapFiller)<br/>
+    /// 1 つの N の列を埋める候補 (CompressedPathGapFiller・RunMeetingGapFiller)<br/>
     /// 左の片の先頭 A_頭の長さ と右の片の末尾 A_尾の長さ を残し、間を A_中 に置き換える
     /// </summary>
-    /// <param name="A_k長">道を見つけた k</param>
+    /// <param name="A_k長">道を見つけた k (RunMeetingGapFiller では連なりの長さ)</param>
     /// <param name="A_頭の長さ">左の片の先頭から残す長さ</param>
     /// <param name="A_中">間に置く配列</param>
     /// <param name="A_尾の長さ">右の片の末尾から残す長さ</param>

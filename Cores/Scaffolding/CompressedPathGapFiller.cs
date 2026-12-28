@@ -129,7 +129,7 @@ namespace Tsumugi.Cores.Scaffolding
             for (var l_始め = 0; l_始め < l_隙間群.Count; l_始め += C_一度に扱う数)
             {
                 var l_一群 = l_隙間群.GetRange(l_始め, Math.Min(C_一度に扱う数, l_隙間群.Count - l_始め));
-                var l_リード群 = Get_周りのリード群(l_一群, p_ペア群(), l_並列設定);
+                var l_リード群 = Get_周りのリード群<byte[]>(l_一群, p_ペア群(), 畳んだkmerグラフ.V_追加_詰めたリード, l_並列設定);
                 var l_始めの番号 = l_始め;
                 _ = Parallel.For(0, l_一群.Count, l_並列設定, static () => new Dictionary<ulong, int>(), (j, _, l_作業用) =>
                 {
@@ -139,23 +139,19 @@ namespace Tsumugi.Cores.Scaffolding
                 }, static _ => { });
             }
 
-            var l_結果 = Get_書き換えた配列群(p_配列群, l_隙間群, l_埋め方群, out p_埋めた番号);
+            var l_結果 = Get_書き換えた配列群(p_配列群, l_隙間群, l_埋め方群, メッセージID.畳んだ道で埋めたNの列の内訳, out p_埋めた番号);
             var l_埋めた数 = p_埋めた番号.Sum(static x => x.Value.Count);
             var l_見送った数 = l_Is見送り.Count(static x => x);
             p_統計 = new 畳んだ道で埋めた統計(l_隙間群.Count, l_埋めた数, l_埋め方群.Count(static x => x is null) - l_見送った数, l_見送った数);
             return l_結果;
         }
 
-        #endregion
-
-        #region 内部メソッド
-
         /// <summary>
         /// 両側の片が十分に長い N の列を、配列の順・位置の順に集める
         /// </summary>
         /// <param name="p_配列群">配列の ID と配列</param>
         /// <returns>N の列の一覧</returns>
-        private static List<畳んだ隙間> Get_隙間群(IReadOnlyList<(string A_ID, string A_配列)> p_配列群)
+        public static List<畳んだ隙間> Get_隙間群(IReadOnlyList<(string A_ID, string A_配列)> p_配列群)
         {
             List<畳んだ隙間> l_結果 = [];
             for (var l_配列番号 = 0; l_配列番号 < p_配列群.Count; l_配列番号++)
@@ -178,16 +174,18 @@ namespace Tsumugi.Cores.Scaffolding
         }
 
         /// <summary>
-        /// リードの組を 1 回読み、どちらかが片の種を持つ組の両方を、N の列ごとに畳んで詰めて集める
+        /// リードの組を 1 回読み、どちらかが片の種を持つ組の両方を、N の列ごとに集める
         /// </summary>
+        /// <typeparam name="T">集めるときのリードの形</typeparam>
         /// <param name="p_隙間群">N の列の一覧</param>
         /// <param name="p_ペア群">リードの組</param>
+        /// <param name="p_足し方">リードを集める形にして足す関数</param>
         /// <param name="p_並列設定">並列の設定</param>
-        /// <returns>N の列ごとの詰めたリード</returns>
-        private static List<byte[]>[] Get_周りのリード群(IReadOnlyList<畳んだ隙間> p_隙間群, IEnumerable<(string A_順リード, string A_逆リード)> p_ペア群, ParallelOptions p_並列設定)
+        /// <returns>N の列ごとのリード</returns>
+        public static List<T>[] Get_周りのリード群<T>(IReadOnlyList<畳んだ隙間> p_隙間群, IEnumerable<(string A_順リード, string A_逆リード)> p_ペア群, Action<string, List<T>> p_足し方, ParallelOptions p_並列設定)
         {
             var l_種表 = Get_集める種表(p_隙間群);
-            var l_リード群 = Enumerable.Range(0, p_隙間群.Count).Select(static _ => new List<byte[]>()).ToArray();
+            var l_リード群 = Enumerable.Range(0, p_隙間群.Count).Select(static _ => new List<T>()).ToArray();
             var l_組の数 = new int[p_隙間群.Count];
             var l_バッチ = new List<(string A_順リード, string A_逆リード)>(C_照合のバッチサイズ);
             foreach (var l_組 in p_ペア群)
@@ -195,14 +193,72 @@ namespace Tsumugi.Cores.Scaffolding
                 l_バッチ.Add(l_組);
                 if (l_バッチ.Count == C_照合のバッチサイズ)
                 {
-                    V_振り分け(l_バッチ, l_種表, l_リード群, l_組の数, p_並列設定);
+                    V_振り分け(l_バッチ, l_種表, l_リード群, l_組の数, p_足し方, p_並列設定);
                     l_バッチ.Clear();
                 }
             }
 
-            V_振り分け(l_バッチ, l_種表, l_リード群, l_組の数, p_並列設定);
+            V_振り分け(l_バッチ, l_種表, l_リード群, l_組の数, p_足し方, p_並列設定);
             return l_リード群;
         }
+
+        /// <summary>
+        /// 採った候補を配列に当てる (前の N の列で置き換えた所と重なるものは当てない)
+        /// </summary>
+        /// <param name="p_配列群">配列の ID と配列</param>
+        /// <param name="p_隙間群">N の列の一覧 (配列の順・位置の順)</param>
+        /// <param name="p_埋め方群">N の列ごとの候補</param>
+        /// <param name="p_内訳">当てた N の列ごとに出すログの文言</param>
+        /// <param name="p_埋めた番号">FASTA の ID 行ごとの、当てた N の列の番号</param>
+        /// <returns>書き換えた配列の ID と配列</returns>
+        public static List<(string A_ID, string A_配列)> Get_書き換えた配列群(IReadOnlyList<(string A_ID, string A_配列)> p_配列群, IReadOnlyList<畳んだ隙間> p_隙間群, 畳んだ道の候補?[] p_埋め方群, メッセージID p_内訳, out Dictionary<string, HashSet<int>> p_埋めた番号)
+        {
+            p_埋めた番号 = [];
+            var l_配列ごと = Enumerable.Range(0, p_隙間群.Count).Where(x => p_埋め方群[x] is not null).GroupBy(x => p_隙間群[x].A_配列番号).ToDictionary(static x => x.Key, static x => x.ToList());
+            List<(string A_ID, string A_配列)> l_結果 = [];
+            for (var l_配列番号 = 0; l_配列番号 < p_配列群.Count; l_配列番号++)
+            {
+                var (l_ID, l_配列) = p_配列群[l_配列番号];
+                if (!l_配列ごと.TryGetValue(l_配列番号, out var l_番号群))
+                {
+                    l_結果.Add((l_ID, l_配列));
+                    continue;
+                }
+
+                var l_出力 = new System.Text.StringBuilder(l_配列.Length);
+                var l_次の始め = 0;
+                foreach (var l_番号 in l_番号群)
+                {
+                    var l_隙間 = p_隙間群[l_番号];
+                    var l_候補 = p_埋め方群[l_番号]!.Value;
+                    var l_左の終わり = l_隙間.A_始め - l_隙間.A_左の片.Length + l_候補.A_頭の長さ;
+                    var l_右の始め = l_隙間.A_終わり + l_隙間.A_右の片.Length - l_候補.A_尾の長さ;
+                    if (l_左の終わり < l_次の始め || l_右の始め < l_左の終わり)
+                    {
+                        continue;
+                    }
+
+                    _ = l_出力.Append(l_配列, l_次の始め, l_左の終わり - l_次の始め).Append(l_候補.A_中);
+                    l_次の始め = l_右の始め;
+                    if (!p_埋めた番号.TryGetValue(l_ID, out var l_埋めた))
+                    {
+                        l_埋めた = [];
+                        p_埋めた番号[l_ID] = l_埋めた;
+                    }
+
+                    _ = l_埋めた.Add(l_隙間.A_列番号);
+                    Logger.V_出力(p_内訳, l_ID, l_隙間.A_始め, l_隙間.A_終わり - l_隙間.A_始め, l_候補.A_全体.Length - l_隙間.A_左の片.Length - l_隙間.A_右の片.Length, l_候補.A_k長);
+                }
+
+                l_結果.Add((l_ID, l_出力.Append(l_配列, l_次の始め, l_配列.Length - l_次の始め).ToString()));
+            }
+
+            return l_結果;
+        }
+
+        #endregion
+
+        #region 内部メソッド
 
         /// <summary>
         /// 両側の片の N の列側から、種の正準キーと、それを持つ N の列の番号の表を作る<br/>
@@ -236,12 +292,14 @@ namespace Tsumugi.Cores.Scaffolding
         /// <summary>
         /// 1 まとまりの組の種の照合を並列に行い、当たった N の列へ読み込み順に足す
         /// </summary>
+        /// <typeparam name="T">集めるときのリードの形</typeparam>
         /// <param name="p_バッチ">リードの組</param>
         /// <param name="p_種表">種の正準キーから N の列の番号を引く表</param>
-        /// <param name="p_リード群">N の列ごとの詰めたリード (足す先)</param>
+        /// <param name="p_リード群">N の列ごとのリード (足す先)</param>
         /// <param name="p_組の数">N の列ごとの、集めた組の数</param>
+        /// <param name="p_足し方">リードを集める形にして足す関数</param>
         /// <param name="p_並列設定">並列の設定</param>
-        private static void V_振り分け(List<(string A_順リード, string A_逆リード)> p_バッチ, Dictionary<UInt128, int> p_種表, List<byte[]>[] p_リード群, int[] p_組の数, ParallelOptions p_並列設定)
+        private static void V_振り分け<T>(List<(string A_順リード, string A_逆リード)> p_バッチ, Dictionary<UInt128, int> p_種表, List<T>[] p_リード群, int[] p_組の数, Action<string, List<T>> p_足し方, ParallelOptions p_並列設定)
         {
             var l_当たり群 = new HashSet<int>?[p_バッチ.Count];
             _ = Parallel.For(0, p_バッチ.Count, p_並列設定, i =>
@@ -249,7 +307,7 @@ namespace Tsumugi.Cores.Scaffolding
                 V_当てる(p_バッチ[i].A_順リード, p_種表, ref l_当たり群[i]);
                 V_当てる(p_バッチ[i].A_逆リード, p_種表, ref l_当たり群[i]);
             });
-            List<byte[]> l_詰めた群 = [];
+            List<T> l_足す群 = [];
             for (var l_バッチの番号 = 0; l_バッチの番号 < p_バッチ.Count; l_バッチの番号++)
             {
                 if (l_当たり群[l_バッチの番号] is not { } l_番号群)
@@ -257,15 +315,15 @@ namespace Tsumugi.Cores.Scaffolding
                     continue;
                 }
 
-                l_詰めた群.Clear();
-                畳んだkmerグラフ.V_追加_詰めたリード(p_バッチ[l_バッチの番号].A_順リード, l_詰めた群);
-                畳んだkmerグラフ.V_追加_詰めたリード(p_バッチ[l_バッチの番号].A_逆リード, l_詰めた群);
+                l_足す群.Clear();
+                p_足し方(p_バッチ[l_バッチの番号].A_順リード, l_足す群);
+                p_足し方(p_バッチ[l_バッチの番号].A_逆リード, l_足す群);
                 foreach (var l_番号 in l_番号群)
                 {
                     if (p_組の数[l_番号] < C_集める組の上限)
                     {
                         p_組の数[l_番号]++;
-                        p_リード群[l_番号].AddRange(l_詰めた群);
+                        p_リード群[l_番号].AddRange(l_足す群);
                     }
                 }
             }
@@ -408,59 +466,6 @@ namespace Tsumugi.Cores.Scaffolding
             var l_尾の長さ = p_右.A_長さ.AsSpan(l_右の始まり).ToArray().Sum();
             var l_全体 = string.Concat(p_隙間.A_左の片.AsSpan(0, l_頭の長さ), l_中, p_隙間.A_右の片.AsSpan(p_隙間.A_右の片.Length - l_尾の長さ));
             return new 畳んだ道の候補(p_k長, l_頭の長さ, l_中, l_尾の長さ, l_全体);
-        }
-
-        /// <summary>
-        /// 採った候補を配列に当てる (前の N の列で置き換えた所と重なるものは当てない)
-        /// </summary>
-        /// <param name="p_配列群">配列の ID と配列</param>
-        /// <param name="p_隙間群">N の列の一覧 (配列の順・位置の順)</param>
-        /// <param name="p_埋め方群">N の列ごとの候補</param>
-        /// <param name="p_埋めた番号">FASTA の ID 行ごとの、当てた N の列の番号</param>
-        /// <returns>書き換えた配列の ID と配列</returns>
-        private static List<(string A_ID, string A_配列)> Get_書き換えた配列群(IReadOnlyList<(string A_ID, string A_配列)> p_配列群, IReadOnlyList<畳んだ隙間> p_隙間群, 畳んだ道の候補?[] p_埋め方群, out Dictionary<string, HashSet<int>> p_埋めた番号)
-        {
-            p_埋めた番号 = [];
-            var l_配列ごと = Enumerable.Range(0, p_隙間群.Count).Where(x => p_埋め方群[x] is not null).GroupBy(x => p_隙間群[x].A_配列番号).ToDictionary(static x => x.Key, static x => x.ToList());
-            List<(string A_ID, string A_配列)> l_結果 = [];
-            for (var l_配列番号 = 0; l_配列番号 < p_配列群.Count; l_配列番号++)
-            {
-                var (l_ID, l_配列) = p_配列群[l_配列番号];
-                if (!l_配列ごと.TryGetValue(l_配列番号, out var l_番号群))
-                {
-                    l_結果.Add((l_ID, l_配列));
-                    continue;
-                }
-
-                var l_出力 = new System.Text.StringBuilder(l_配列.Length);
-                var l_次の始め = 0;
-                foreach (var l_番号 in l_番号群)
-                {
-                    var l_隙間 = p_隙間群[l_番号];
-                    var l_候補 = p_埋め方群[l_番号]!.Value;
-                    var l_左の終わり = l_隙間.A_始め - l_隙間.A_左の片.Length + l_候補.A_頭の長さ;
-                    var l_右の始め = l_隙間.A_終わり + l_隙間.A_右の片.Length - l_候補.A_尾の長さ;
-                    if (l_左の終わり < l_次の始め || l_右の始め < l_左の終わり)
-                    {
-                        continue;
-                    }
-
-                    _ = l_出力.Append(l_配列, l_次の始め, l_左の終わり - l_次の始め).Append(l_候補.A_中);
-                    l_次の始め = l_右の始め;
-                    if (!p_埋めた番号.TryGetValue(l_ID, out var l_埋めた))
-                    {
-                        l_埋めた = [];
-                        p_埋めた番号[l_ID] = l_埋めた;
-                    }
-
-                    _ = l_埋めた.Add(l_隙間.A_列番号);
-                    Logger.V_出力(メッセージID.畳んだ道で埋めたNの列の内訳, l_ID, l_隙間.A_始め, l_隙間.A_終わり - l_隙間.A_始め, l_候補.A_全体.Length - l_隙間.A_左の片.Length - l_隙間.A_右の片.Length, l_候補.A_k長);
-                }
-
-                l_結果.Add((l_ID, l_出力.Append(l_配列, l_次の始め, l_配列.Length - l_次の始め).ToString()));
-            }
-
-            return l_結果;
         }
 
         #endregion
