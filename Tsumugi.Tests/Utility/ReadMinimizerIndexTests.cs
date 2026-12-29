@@ -389,6 +389,69 @@ namespace Tsumugi.Tests.Utility
         }
 
         /// <summary>
+        /// 種の束が C_並べる束の大きさ を超える反復の問い合わせも、末尾の塩基ごとの数が、リードを総当たりで数えた数と一致する<br/>
+        /// リードは、反復が 60〜140 続き、前後に 0〜40 塩基の乱数が付く 300 本 (両方の向き。反復で始まるもの・終わるものを含む)。位置を 40 bit で持つ索引と、預けて読み戻した索引でも比べる
+        /// </summary>
+        /// <param name="p_反復">繰り返す単位</param>
+        /// <param name="p_窓の種数">索引の窓の種数</param>
+        /// <param name="p_Is40bit">位置を 40 bit で持つか</param>
+        [Theory]
+        [InlineData("A", ReadMinimizerIndex.C_窓の種数, false)]
+        [InlineData("A", ReadMinimizerIndex.C_窓の種数, true)]
+        [InlineData("T", 17, false)]
+        [InlineData("AT", ReadMinimizerIndex.C_窓の種数, false)]
+        [InlineData("ACG", 17, true)]
+        [InlineData("ACGT", ReadMinimizerIndex.C_窓の種数, false)]
+        public void V_数える_末尾の塩基ごと_束が大きくても総当たりの数と一致する(string p_反復, int p_窓の種数, bool p_Is40bit)
+        {
+            var l_乱数 = new Random(31);
+            string Get_乱数の配列(int p_長さ) => new([.. Enumerable.Range(0, p_長さ).Select(_ => Consts.塩基文字[l_乱数.Next(4)])]);
+            string Get_反復の配列(int p_長さ) => string.Concat(Enumerable.Repeat(p_反復, (p_長さ / p_反復.Length) + 1))[..p_長さ];
+            var l_リード群 = Enumerable.Range(0, 300).Select(x => (x % 4 == 0 ? string.Empty : Get_乱数の配列(l_乱数.Next(0, 41))) + Get_反復の配列(l_乱数.Next(60, 141)) + (x % 5 == 0 ? string.Empty : Get_乱数の配列(l_乱数.Next(0, 41)))).Select(x => l_乱数.Next(2) == 0 ? x : Get_逆相補(x)).ToList();
+            var l_索引 = ReadMinimizerIndex.V_構築(() => l_リード群, p_窓の種数, p_Is40bit ? 0L : uint.MaxValue);
+            var l_最短 = l_索引.A_最短の問い合わせ長;
+            List<string> l_問い合わせ群 = [Get_反復の配列(l_最短), Get_反復の配列(l_最短 + 20)];
+            for (var l_回 = 0; l_回 < 120; l_回++)
+            {
+                var l_リード = l_リード群[l_乱数.Next(l_リード群.Count)];
+                var l_長さ = Math.Min(l_リード.Length, l_乱数.Next(l_最短, l_最短 + 40));
+                var l_始め = (l_回 % 3) switch { 0 => 0, 1 => l_リード.Length - l_長さ, _ => l_乱数.Next(0, l_リード.Length - l_長さ + 1) };
+                var l_配列 = l_リード.Substring(l_始め, l_長さ);
+                l_問い合わせ群.Add(l_回 % 2 == 0 ? l_配列 : Get_逆相補(l_配列));
+            }
+
+            var l_期待群 = l_問い合わせ群.Select(x => Consts.塩基文字.Select(y => Get_総当たりの数(l_リード群, x[..^1] + y)).ToArray()).ToList();
+            void Assert_一致()
+            {
+                for (var l_番号 = 0; l_番号 < l_問い合わせ群.Count; l_番号++)
+                {
+                    foreach (var l_上限 in new[] { 2, int.MaxValue })
+                    {
+                        var l_数 = new int[Consts.塩基文字.Length];
+                        l_索引.V_数える_末尾の塩基ごと(l_問い合わせ群[l_番号], l_上限, l_数);
+                        Assert.Equal(l_期待群[l_番号].Select(x => Math.Min(x, l_上限)), l_数);
+                    }
+                }
+            }
+
+            Assert_一致();
+            Assert.Contains(l_期待群, x => x.Max() > 100);
+            Assert.True(l_索引.A_並べた束の数 > 0);
+            var l_パス = Path.GetTempFileName();
+            try
+            {
+                Assert.True(l_索引.Is成功_預ける(l_パス));
+                Assert.Equal(0, l_索引.A_並べた束の数);
+                l_索引.V_戻す();
+                Assert_一致();
+            }
+            finally
+            {
+                File.Delete(l_パス);
+            }
+        }
+
+        /// <summary>
         /// 最初の窓の種の束が大きい窓を含む配列でも、全窓の判定がリードを総当たりで探した結果と一致する (問い合わせ 6 つをつないだ配列、窓長 41・52・70)
         /// </summary>
         [Fact]
