@@ -63,30 +63,32 @@ namespace Tsumugi.Cores.Scaffolding
             p_埋めた番号 = [];
             int l_対象数 = 0, l_埋めた数 = 0, l_錨が取れない数 = 0, l_反復の端の数 = 0, l_無い数 = 0, l_リードに無い数 = 0;
             List<(string A_ID, string A_配列)> l_結果 = [];
-            foreach (var (l_ID, l_配列) in p_配列群)
+            var l_配列ごとの列群 = p_配列群.Select(static x => Util.Get_Nの列群(x.A_配列)).ToList();
+            var l_列群 = p_配列群.Zip(l_配列ごとの列群).SelectMany(static x => x.Second.Select(y => (x.First.A_配列, y.A_始め, y.A_終わり))).ToArray();
+            var l_答え群 = new (string? A_埋める配列, int A_錨が取れない, int A_反復の端, int A_無い, int A_リードに無い)[l_列群.Length];
+
+            // 列ごとに連結配列を頭から探すので遅い。答えはほかの列に依らないので、先に並列で求めておく
+            _ = Parallel.For(0, l_列群.Length, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, ConfigurationManager.A_実行時引数.A_スレッド数) }, i =>
+            {
+                int l_錨が取れない = 0, l_反復の端 = 0, l_無い = 0, l_リードに無い = 0;
+                var (l_配列, l_始め, l_終わり) = l_列群[i];
+                var l_埋める配列 = Get_埋める配列(l_配列, l_始め, l_終わり, l_全体, l_ほかのk, p_リード索引, l_窓長, ref l_錨が取れない, ref l_反復の端, ref l_無い, ref l_リードに無い);
+                l_答え群[i] = (l_埋める配列, l_錨が取れない, l_反復の端, l_無い, l_リードに無い);
+            });
+            foreach (var ((l_ID, l_配列), l_この配列の列群) in p_配列群.Zip(l_配列ごとの列群))
             {
                 var l_出力 = new StringBuilder(l_配列.Length);
-                var l_番号 = 0;
                 var l_位置 = 0;
-                while (l_位置 < l_配列.Length)
+                for (var l_番号 = 0; l_番号 < l_この配列の列群.Count; l_番号++)
                 {
-                    var l_始め = l_配列.IndexOf(Consts.塩基コード.N, l_位置);
-                    if (l_始め < 0)
-                    {
-                        _ = l_出力.Append(l_配列.AsSpan(l_位置));
-                        break;
-                    }
-
-                    var l_終わり = l_始め;
-                    while (l_終わり < l_配列.Length && l_配列[l_終わり] == Consts.塩基コード.N)
-                    {
-                        l_終わり++;
-                    }
-
+                    var (l_始め, l_終わり) = l_この配列の列群[l_番号];
+                    var l_答え = l_答え群[l_対象数++];
                     _ = l_出力.Append(l_配列.AsSpan(l_位置, l_始め - l_位置));
-                    l_対象数++;
-                    var l_埋める配列 = Get_埋める配列(l_配列, l_始め, l_終わり, l_全体, l_ほかのk, p_リード索引, l_窓長, ref l_錨が取れない数, ref l_反復の端の数, ref l_無い数, ref l_リードに無い数);
-                    if (l_埋める配列 is not null)
+                    l_錨が取れない数 += l_答え.A_錨が取れない;
+                    l_反復の端の数 += l_答え.A_反復の端;
+                    l_無い数 += l_答え.A_無い;
+                    l_リードに無い数 += l_答え.A_リードに無い;
+                    if (l_答え.A_埋める配列 is { } l_埋める配列)
                     {
                         l_埋めた数++;
                         Logger.V_出力(メッセージID.ほかのkで埋めたNの列の内訳, l_ID, l_始め, l_終わり - l_始め, l_埋める配列.Length, l_配列.Substring(l_始め - C_錨長, C_錨長), l_配列.Substring(l_終わり, C_錨長));
@@ -104,11 +106,10 @@ namespace Tsumugi.Cores.Scaffolding
                         _ = l_出力.Append(l_配列.AsSpan(l_始め, l_終わり - l_始め));
                     }
 
-                    l_番号++;
                     l_位置 = l_終わり;
                 }
 
-                l_結果.Add((l_ID, l_出力.ToString()));
+                l_結果.Add((l_ID, l_出力.Append(l_配列.AsSpan(l_位置)).ToString()));
             }
 
             p_統計 = new ほかのkで埋めた統計(l_対象数, l_埋めた数, l_錨が取れない数, l_反復の端の数, l_無い数, l_リードに無い数);

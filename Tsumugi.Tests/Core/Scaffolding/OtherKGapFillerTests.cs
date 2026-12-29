@@ -1,5 +1,6 @@
 ﻿using Tsumugi.Commons;
 using Tsumugi.Cores.Scaffolding;
+using Tsumugi.Models.Foundation;
 using Tsumugi.Utilities;
 
 namespace Tsumugi.Tests.Core
@@ -251,6 +252,58 @@ namespace Tsumugi.Tests.Core
             var l_結果 = OtherKGapFiller.Get_埋めた後の番号(p_長さ不明の番号.ToHashSet(), p_埋めた番号.ToHashSet());
 
             Assert.Equal(p_期待.Order(), l_結果.Order());
+        }
+
+        /// <summary>
+        /// N の列を並列に調べても、配列・埋めた番号・統計が、配列と列の順のまま正しい<br/>
+        /// 1 本に N の列が 2 つある配列 12 本 (間に N の無い配列を 1 本ずつ) で、1 つ目はどれも、2 つ目は偶数番目の配列だけ、ほかの k の contig があって埋まる
+        /// </summary>
+        /// <param name="p_スレッド数">スレッド数</param>
+        [Theory]
+        [InlineData(1)]
+        [InlineData(4)]
+        public void Get_埋めた配列群_並列に調べても順と番号が変わらない(int p_スレッド数)
+        {
+            ConfigurationManager.A_実行時引数 = new Parameters
+            {
+                A_スレッド数 = p_スレッド数
+            };
+            const int C_本数 = 12;
+            const int C_2つ目のN始め = 2100;
+            var l_N = new string(Consts.塩基コード.N, C_N長);
+            List<(string A_ID, string A_配列)> l_配列群 = [], l_期待 = [];
+            List<string> l_ほかのk群 = [], l_リード = [];
+            for (var l_番 = 0; l_番 < C_本数; l_番++)
+            {
+                var l_G = V_生成_ゲノム(3200, C_ゲノムの種 + 100 + l_番);
+                var l_ID = $"S{l_番}";
+                var l_前半 = l_G[C_N終わり..C_2つ目のN始め];
+                var l_後半 = l_G[(C_2つ目のN始め + 100)..];
+                l_配列群.Add((l_ID, l_G[..C_N始め] + l_N + l_前半 + l_N + l_後半));
+                l_ほかのk群.Add(l_G[C_ほかのk始め..C_ほかのk終わり]);
+                if (l_番 % 2 == 0)
+                {
+                    l_ほかのk群.Add(Util.V_逆相補(l_G[1800..2700]));
+                }
+
+                l_期待.Add((l_ID, l_番 % 2 == 0 ? l_G : l_G[..C_2つ目のN始め] + l_N + l_後半));
+                l_リード.AddRange(V_リードの窓(l_G));
+                var l_N無し = (l_ID + "n", V_生成_ゲノム(300, C_ゲノムの種 + 200 + l_番));
+                l_配列群.Add(l_N無し);
+                l_期待.Add(l_N無し);
+            }
+
+            var l_索引 = ReadMinimizerIndex.V_構築(() => l_リード.Concat(l_リード).ToList());
+
+            var l_結果 = OtherKGapFiller.Get_埋めた配列群(l_配列群, l_ほかのk群, l_索引, C_リード長, out var l_統計, out var l_埋めた番号);
+
+            Assert.Equal(l_期待, l_結果);
+            Assert.Equal((C_本数 * 2, C_本数 * 3 / 2, 0, 0, C_本数 / 2, 0), (l_統計.A_対象数, l_統計.A_埋めた数, l_統計.A_錨が取れない数, l_統計.A_反復の端の数, l_統計.A_ほかのkに無い数, l_統計.A_リードに無い数));
+            Assert.Equal(C_本数, l_埋めた番号.Count);
+            for (var l_番 = 0; l_番 < C_本数; l_番++)
+            {
+                Assert.Equal(l_番 % 2 == 0 ? [0, 1] : [0], l_埋めた番号[$"S{l_番}"].Order());
+            }
         }
 
         #endregion
