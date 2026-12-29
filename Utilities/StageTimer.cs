@@ -108,6 +108,7 @@ namespace Tsumugi.Utilities
         {
             this._プロセス.Refresh();
             var l_経過秒 = this._時計.Elapsed.TotalSeconds;
+            var l_起動からの秒 = (DateTime.Now - this._プロセス.StartTime).TotalSeconds;
             var l_CPU秒 = (this._プロセス.TotalProcessorTime - this._CPU).TotalSeconds;
             var l_確保MB = (GC.GetTotalAllocatedBytes(false) - this._確保量) / 1048576D;
             var l_ワーキングセットMB = this._プロセス.WorkingSet64 / 1048576D;
@@ -117,7 +118,7 @@ namespace Tsumugi.Utilities
             var l_GC情報 = GC.GetGCMemoryInfo();
             var l_GC = FormattableString.Invariant($", gc_heap_mb={GC.GetTotalMemory(false) / 1048576D:F1}, gc_last_heap_mb={l_GC情報.HeapSizeBytes / 1048576D:F1}, gc_last_fragmented_mb={l_GC情報.FragmentedBytes / 1048576D:F1}, gc_last_committed_mb={l_GC情報.TotalCommittedBytes / 1048576D:F1}");
             var l_匿名常駐量 = OperatingSystem.IsLinux() && Get_匿名常駐量KB_Linux() is { } l_KB ? FormattableString.Invariant($", rss_anon_mb={l_KB / 1024D:F1}") : string.Empty;
-            Logger.V_出力_そのまま(FormattableString.Invariant($"[Perf] {this._工程}: elapsed_s={l_経過秒:F3}, cpu_s={l_CPU秒:F3}, allocated_mb={l_確保MB:F1}, working_set_mb={l_ワーキングセットMB:F1}, peak_working_set_mb={l_ピークワーキングセットMB:F1}, gen2_gc={l_世代2回収回数}{l_入出力}{l_GC}{l_匿名常駐量}"));
+            Logger.V_出力_そのまま(FormattableString.Invariant($"[Perf] {this._工程}: elapsed_s={l_経過秒:F3}, cpu_s={l_CPU秒:F3}, allocated_mb={l_確保MB:F1}, working_set_mb={l_ワーキングセットMB:F1}, peak_working_set_mb={l_ピークワーキングセットMB:F1}, gen2_gc={l_世代2回収回数}{l_入出力}{l_GC}{l_匿名常駐量}, since_start_s={l_起動からの秒:F1}"));
             PhaseTimingRecorder.V_記録(new フェーズ計測(this._工程, l_経過秒, l_CPU秒, l_確保MB, l_ワーキングセットMB, l_ピークワーキングセットMB, l_世代2回収回数));
             this._プロセス.Dispose();
         }
