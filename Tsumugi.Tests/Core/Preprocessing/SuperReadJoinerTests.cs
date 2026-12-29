@@ -330,6 +330,50 @@ namespace Tsumugi.Tests.Core
             }
         }
 
+
+        /// <summary>
+        /// 合成リード列: 先に繋ぐ束の数を超える 52,000 組 (束 11 個、最後は半端) を 4 スレッドで流し、短縮器を渡しても、一覧を 1 本ずつ短縮器に通した結果と、並び・配列・カバレッジまで同じになる
+        /// </summary>
+        [Fact]
+        public void Get_合成リード列_束を重ねて繋いでも1本ずつ短縮した結果と同じ()
+        {
+            const int C_多いペア数 = 52_000;
+            var l_G = V_生成_ランダム配列(60_000, p_シード: 2_026_1230);
+            using var l_インデックス = this.V_構築_インデックス(C_k長, l_G);
+            ConfigurationManager.A_実行時引数 = new Parameters
+            {
+                A_k長 = C_k長,
+                A_スレッド数 = 4
+            };
+            var l_順パス = Path.Combine(this._作業ディレクトリ, C_項目_pairs_1_fq);
+            var l_逆パス = Path.Combine(this._作業ディレクトリ, C_項目_pairs_2_fq);
+            using (var l_順 = new FastqWriter(l_順パス))
+            {
+                using var l_逆 = new FastqWriter(l_逆パス);
+                var l_クオリティ = new string(C_クオリティの文字, 100);
+                for (var l_ペア = 0; l_ペア < C_多いペア数; l_ペア++)
+                {
+                    var l_始め = (int)(l_ペア * 7919L % (l_G.Length - 300));
+                    var l_名前 = C_項目_リード名の頭 + l_ペア.ToString(CultureInfo.InvariantCulture);
+                    l_順.V_書き込み(l_名前, l_G.Substring(l_始め, 100), l_クオリティ);
+                    l_逆.V_書き込み(l_名前, Util.V_逆相補(l_G.Substring(l_始め + 200, 100)), l_クオリティ);
+                }
+            }
+
+            var l_一覧 = SuperReadJoiner.Get_合成リード(l_順パス, l_逆パス, l_インデックス, C_k長, out var l_一覧の統計);
+            var l_期待の短縮器 = new SuperReadTrimmer(29, 93);
+            List<引き継ぎ配列> l_期待 = [.. l_一覧.SelectMany(x => l_期待の短縮器.Get_新しい部分(x, l_期待の短縮器.Get_窓の値(x.A_配列)))];
+            var l_統計 = new StrongBox<SuperRead統計>();
+
+            List<引き継ぎ配列> l_流した = [.. SuperReadJoiner.Get_合成リード列(l_順パス, l_逆パス, l_インデックス, C_k長, l_統計, p_短縮器: new SuperReadTrimmer(29, 93))];
+
+            Assert.Equal(C_多いペア数, l_統計.Value.A_総ペア数);
+            Assert.Equal(l_一覧の統計, l_統計.Value);
+            Assert.InRange(l_期待.Count, 1, l_一覧.Count - 1);
+            Assert.Equal(l_期待.Select(x => x.A_配列), l_流した.Select(x => x.A_配列));
+            Assert.All(l_期待.Zip(l_流した), x => Assert.Equal(x.First.A_カバレッジ, x.Second.A_カバレッジ));
+        }
+
         #endregion
 
         #region 内部メソッド

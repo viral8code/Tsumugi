@@ -41,6 +41,11 @@ namespace Tsumugi.Cores.Preprocessing
         private const int C_バッチサイズ = 5_000;
 
         /// <summary>
+        /// 前の束の重いペアを待つ間に、先に繋いでおく束の数の上限 (メモリに置く合成配列の量もこれで決まる)
+        /// </summary>
+        private const int C_先に繋ぐ束数 = 8;
+
+        /// <summary>
         /// 1 ペアあたりに展開してよい探索状態の上限
         /// </summary>
         private const int C_橋渡しの状態数上限 = 20_000;
@@ -104,34 +109,43 @@ namespace Tsumugi.Cores.Preprocessing
             using var l_読み込み1 = 塩基列控え.Get_塩基列(p_順リードのパス).GetEnumerator();
             using var l_読み込み2 = 塩基列控え.Get_塩基列(p_逆リードのパス).GetEnumerator();
             using var l_書き出し = p_重なり結合の出力パス is null ? null : new FastqWriter(p_重なり結合の出力パス);
-            var l_統合結果群 = new (string? A_配列, bool A_Is重なり結合, int A_曖昧で捨てた数)[C_バッチサイズ];
             var l_引き継ぎ群 = new 引き継ぎ配列?[C_バッチサイズ];
-            var l_窓の値群 = new ulong[C_バッチサイズ][];
+            // 束の中の重い 1 ペアを待つ間も、次の束のペアを繋ぐ。何束を重ねても、同時に動くのは l_スレッド数 まで
+            var l_並列 = new ParallelOptions { MaxDegreeOfParallelism = l_スレッド数, TaskScheduler = new ConcurrentExclusiveSchedulerPair(TaskScheduler.Default, l_スレッド数).ConcurrentScheduler };
+            Queue<Task<繋いだ束>> l_繋いでいる束 = new();
             var l_次の読み込み = Task.Run(() => Get_ペアの束(l_読み込み1, l_読み込み2));
+            var l_Is読み終えた = false;
             try
             {
                 while (true)
                 {
-                    var (l_基準配列群, l_比較配列群) = l_次の読み込み.Result;
-                    var l_件数 = l_基準配列群.Length;
-                    if (l_件数 == 0)
+                    while (!l_Is読み終えた && l_繋いでいる束.Count < C_先に繋ぐ束数)
+                    {
+                        var (l_順の束, l_逆の束) = l_次の読み込み.Result;
+                        if (l_順の束.Length == 0)
+                        {
+                            l_Is読み終えた = true;
+                            break;
+                        }
+
+                        l_次の読み込み = Task.Run(() => Get_ペアの束(l_読み込み1, l_読み込み2));
+                        l_繋いでいる束.Enqueue(Task.Run(() => Get_繋いだ束(l_順の束.Length, l_並列, x => Get_合成配列_内訳つき(l_順の束[x], l_逆の束[x], p_kmerインデックス, p_k長, l_インサートサイズ, p_推定断片長下限, p_推定断片長上限, l_探索器), p_短縮器)));
+                    }
+
+                    if (!l_繋いでいる束.TryDequeue(out var l_先頭の束))
                     {
                         break;
                     }
 
-                    l_次の読み込み = Task.Run(() => Get_ペアの束(l_読み込み1, l_読み込み2));
+                    var (l_統合結果群, l_窓の値群) = l_先頭の束.Result;
+                    var l_件数 = l_統合結果群.Length;
                     l_総ペア数 += l_件数;
+
+                    // 既に取り出したかは、前の束までをすべて取り出したあとに調べる (先に調べると、残る部分が変わる)
                     _ = Parallel.For(0, l_件数, new ParallelOptions { MaxDegreeOfParallelism = l_スレッド数 }, i =>
                     {
-                        l_統合結果群[i] = Get_合成配列_内訳つき(l_基準配列群[i], l_比較配列群[i], p_kmerインデックス, p_k長, l_インサートサイズ, p_推定断片長下限, p_推定断片長上限, l_探索器);
                         l_引き継ぎ群[i] = null;
-                        if (l_統合結果群[i] is not { A_配列: { } l_合成, A_Is重なり結合: false })
-                        {
-                            return;
-                        }
-
-                        l_窓の値群[i] = p_短縮器?.Get_窓の値(l_合成) ?? [];
-                        if (p_短縮器?.Isすべて既出(l_窓の値群[i]) == true)
+                        if (l_統合結果群[i] is not { A_配列: { } l_合成, A_Is重なり結合: false } || p_短縮器?.Isすべて既出(l_窓の値群[i]) == true)
                         {
                             return;
                         }
@@ -189,7 +203,7 @@ namespace Tsumugi.Cores.Preprocessing
             {
                 try
                 {
-                    l_次の読み込み.Wait();
+                    Task.WaitAll([l_次の読み込み, .. l_繋いでいる束]);
                 }
                 catch (AggregateException)
                 {
@@ -407,6 +421,26 @@ namespace Tsumugi.Cores.Preprocessing
         }
 
         /// <summary>
+        /// 束のペアを並列に繋ぎ、橋渡しで繋いだものは窓の値も求める
+        /// </summary>
+        /// <param name="p_件数">束のペアの数</param>
+        /// <param name="p_並列">並列に流すときの決まり</param>
+        /// <param name="p_繋ぎ方">束の中の番号から、合成配列と内訳を求める処理</param>
+        /// <param name="p_短縮器">窓の値を求めるもの、null なら求めない</param>
+        /// <returns>繋いだ結果</returns>
+        private static 繋いだ束 Get_繋いだ束(int p_件数, ParallelOptions p_並列, Func<int, (string? A_配列, bool A_Is重なり結合, int A_曖昧で捨てた数)> p_繋ぎ方, SuperReadTrimmer? p_短縮器)
+        {
+            var l_統合結果群 = new (string? A_配列, bool A_Is重なり結合, int A_曖昧で捨てた数)[p_件数];
+            var l_窓の値群 = new ulong[p_件数][];
+            _ = Parallel.For(0, l_統合結果群.Length, p_並列, i =>
+            {
+                l_統合結果群[i] = p_繋ぎ方(i);
+                l_窓の値群[i] = l_統合結果群[i] is { A_配列: { } l_合成, A_Is重なり結合: false } ? p_短縮器?.Get_窓の値(l_合成) ?? [] : [];
+            });
+            return new 繋いだ束(l_統合結果群, l_窓の値群);
+        }
+
+        /// <summary>
         /// read1/read2 の配列をバッチサイズぶん読み込む
         /// </summary>
         /// <param name="p_読み込み1">read1 の読み込み</param>
@@ -447,6 +481,13 @@ namespace Tsumugi.Cores.Preprocessing
         {
             return new 引き継ぎ配列(p_配列, SequenceKmerScanner.Get_カバレッジ列(p_kmerインデックス, p_配列), p_k長);
         }
+
+        /// <summary>
+        /// 繋いだ束の結果
+        /// </summary>
+        /// <param name="A_統合結果群">ペアごとの、合成配列と内訳</param>
+        /// <param name="A_窓の値群">ペアごとの、橋渡しで繋いだ合成配列の窓の値 (ほかは空)</param>
+        private sealed record 繋いだ束((string? A_配列, bool A_Is重なり結合, int A_曖昧で捨てた数)[] A_統合結果群, ulong[][] A_窓の値群);
 
         #endregion
     }
