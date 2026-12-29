@@ -276,6 +276,8 @@ namespace Tsumugi.Utilities
                 return;
             }
 
+            // GC は使い終わった領域を抱えたまま上限に達することがあり、そのままでは大きい配列の場所が取れない。先に OS へ返させる
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
             using var l_元 = new FileStream(this._預けた先, FileMode.Open, FileAccess.Read);
             var l_語 = Get_読んだ配列<ulong>(l_元);
             this._末尾印 = Get_読んだ配列<ulong>(l_元);
