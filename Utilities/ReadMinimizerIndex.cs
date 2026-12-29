@@ -1,5 +1,6 @@
 ﻿using System.Buffers;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using Tsumugi.Commons;
 
 namespace Tsumugi.Utilities
@@ -40,6 +41,11 @@ namespace Tsumugi.Utilities
         /// 短い問い合わせ用の索引に問い合わせられる配列の最短の長さ
         /// </summary>
         public const int C_短い問い合わせの最短長 = C_種長 + C_短い問い合わせ用の窓の種数 - 1;
+
+        /// <summary>
+        /// 配列をファイルとやり取りするときに、一度に渡す要素数
+        /// </summary>
+        private const int C_一度に渡す要素数 = 1 << 20;
 
         /// <summary>
         /// 1 語に詰める文字数
@@ -98,37 +104,42 @@ namespace Tsumugi.Utilities
         /// <summary>
         /// 2 bit で詰めたリード (A・C・G・T が続く区間ごと)
         /// </summary>
-        private readonly ulong[] _語;
+        private ulong[] _語;
 
         /// <summary>
         /// 区間の最後の文字の位置の印
         /// </summary>
-        private readonly ulong[] _末尾印;
+        private ulong[] _末尾印;
 
         /// <summary>
         /// minimizer の正準値の種類 (昇順)
         /// </summary>
-        private readonly uint[] _種類;
+        private uint[] _種類;
 
         /// <summary>
         /// 種類ごとの束の先頭の項目の番号 (末尾に項目の総数)
         /// </summary>
-        private readonly int[] _束の先頭;
+        private int[] _束の先頭;
 
         /// <summary>
         /// minimizer の位置 (種の値の順の項目ごと、塩基数が 32 bit に収まるとき)
         /// </summary>
-        private readonly uint[]? _位置32;
+        private uint[]? _位置32;
 
         /// <summary>
         /// minimizer の位置 (種の値の順の項目ごと、塩基数が 32 bit に収まらないとき)
         /// </summary>
-        private readonly 詰めた位置[]? _位置40;
+        private 詰めた位置[]? _位置40;
 
         /// <summary>
         /// 問い合わせに使える長さの区間を C_区間の束の大きさ 本ずつに分けた、束ごとの最初の区間の始まり
         /// </summary>
         private readonly long[] _束の始まり;
+
+        /// <summary>
+        /// 中の配列を書き出したファイル、書いていなければ null
+        /// </summary>
+        private string? _預けた先;
 
         #endregion
 
@@ -215,6 +226,78 @@ namespace Tsumugi.Utilities
             Array.Resize(ref l_語, (int)((l_長さ / C_語あたりの文字数) + 2L));
             Array.Resize(ref l_末尾印, (int)((l_長さ / 64L) + 2L));
             return V_組み立てる(l_語, l_末尾印, Get_束の始まり(l_末尾印, l_長さ), l_長さ, p_窓の種数, p_32bitの上限);
+        }
+
+        /// <summary>
+        /// 大きい配列をファイルに書いて手放す (書くのは初めの 1 回だけ)<br/>
+        /// V_戻す を呼ぶまで問い合わせてはならない。問い合わせれば例外になる
+        /// </summary>
+        /// <param name="p_パス">書き出すファイル</param>
+        /// <returns>手放したら true、書けなければ配列を持ったまま false</returns>
+        public bool Is成功_預ける(string p_パス)
+        {
+            if (this._預けた先 is null)
+            {
+                try
+                {
+                    using var l_先 = new FileStream(p_パス, FileMode.Create, FileAccess.Write);
+                    V_書く(l_先, this._語);
+                    V_書く(l_先, this._末尾印);
+                    V_書く(l_先, this._種類);
+                    V_書く(l_先, this._束の先頭);
+                    V_書く(l_先, this._位置32 ?? []);
+                    V_書く(l_先, this._位置40 ?? []);
+                }
+                catch (Exception l_例外) when (l_例外 is IOException or UnauthorizedAccessException)
+                {
+                    V_消す_ファイル(p_パス);
+                    return false;
+                }
+
+                this._預けた先 = p_パス;
+            }
+
+            this._語 = null!;
+            this._末尾印 = null!;
+            this._種類 = null!;
+            this._束の先頭 = null!;
+            this._位置32 = null;
+            this._位置40 = null;
+            return true;
+        }
+
+        /// <summary>
+        /// 預けた配列を読み戻す (預けていなければ何もしない)
+        /// </summary>
+        public void V_戻す()
+        {
+            if (this._語 is not null || this._預けた先 is null)
+            {
+                return;
+            }
+
+            using var l_元 = new FileStream(this._預けた先, FileMode.Open, FileAccess.Read);
+            var l_語 = Get_読んだ配列<ulong>(l_元);
+            this._末尾印 = Get_読んだ配列<ulong>(l_元);
+            this._種類 = Get_読んだ配列<uint>(l_元);
+            this._束の先頭 = Get_読んだ配列<int>(l_元);
+            var l_位置32 = Get_読んだ配列<uint>(l_元);
+            var l_位置40 = Get_読んだ配列<詰めた位置>(l_元);
+            this._位置32 = l_位置40.Length > 0 ? null : l_位置32;
+            this._位置40 = l_位置40.Length > 0 ? l_位置40 : null;
+            this._語 = l_語;
+        }
+
+        /// <summary>
+        /// 書き出したファイルを消す (索引を捨てるときに呼ぶ)
+        /// </summary>
+        public void V_消す_預けた分()
+        {
+            if (this._預けた先 is { } l_パス)
+            {
+                V_消す_ファイル(l_パス);
+                this._預けた先 = null;
+            }
         }
 
         /// <summary>
@@ -422,6 +505,58 @@ namespace Tsumugi.Utilities
         #endregion
 
         #region 内部メソッド
+
+        /// <summary>
+        /// 要素数に続けて、配列の中身を書く
+        /// </summary>
+        /// <typeparam name="T">要素の型</typeparam>
+        /// <param name="p_先">書き込み先</param>
+        /// <param name="p_配列">書く配列</param>
+        private static void V_書く<T>(Stream p_先, T[] p_配列)
+            where T : unmanaged
+        {
+            p_先.Write(BitConverter.GetBytes(p_配列.Length));
+            for (var l_開始 = 0; l_開始 < p_配列.Length; l_開始 += C_一度に渡す要素数)
+            {
+                p_先.Write(MemoryMarshal.AsBytes(p_配列.AsSpan(l_開始, Math.Min(C_一度に渡す要素数, p_配列.Length - l_開始))));
+            }
+        }
+
+        /// <summary>
+        /// V_書く で書いた配列を 1 つ読む
+        /// </summary>
+        /// <typeparam name="T">要素の型</typeparam>
+        /// <param name="p_元">読み込み元</param>
+        /// <returns>読んだ配列</returns>
+        private static T[] Get_読んだ配列<T>(Stream p_元)
+            where T : unmanaged
+        {
+            Span<byte> l_要素数 = stackalloc byte[sizeof(int)];
+            p_元.ReadExactly(l_要素数);
+            var l_配列 = GC.AllocateUninitializedArray<T>(BitConverter.ToInt32(l_要素数));
+            for (var l_開始 = 0; l_開始 < l_配列.Length; l_開始 += C_一度に渡す要素数)
+            {
+                p_元.ReadExactly(MemoryMarshal.AsBytes(l_配列.AsSpan(l_開始, Math.Min(C_一度に渡す要素数, l_配列.Length - l_開始))));
+            }
+
+            return l_配列;
+        }
+
+        /// <summary>
+        /// ファイルを消す (消せなくても続ける)
+        /// </summary>
+        /// <param name="p_パス">消すファイル</param>
+        private static void V_消す_ファイル(string p_パス)
+        {
+            try
+            {
+                File.Delete(p_パス);
+            }
+            catch (Exception l_例外) when (l_例外 is IOException or UnauthorizedAccessException)
+            {
+                Logger.V_出力_警告(Logger.Get_メソッド名(), l_例外);
+            }
+        }
 
         /// <summary>
         /// 配列の先頭から順に、渡した入れ物の数だけ種のハッシュと正準値を求める

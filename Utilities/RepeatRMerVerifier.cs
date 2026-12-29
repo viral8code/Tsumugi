@@ -410,12 +410,50 @@ namespace Tsumugi.Utilities
         }
 
         /// <summary>
+        /// 共有しているリードの索引を、引かない段の間だけファイルに預けて手放す<br/>
+        /// 索引が無いか、中間データをメモリに置く設定か、書けなければ何もしない
+        /// </summary>
+        /// <param name="p_パス">預けるファイル</param>
+        public static void V_預ける_共有索引(string p_パス)
+        {
+            lock (_共有索引の錠)
+            {
+                if (_共有索引 is null || 中間データ置き場.A_Is有効)
+                {
+                    return;
+                }
+
+                using var l_計測 = new StageTimer("read-index-park");
+                _共有小窓索引 = null;
+                _ = _共有索引.Is成功_預ける(p_パス);
+            }
+        }
+
+        /// <summary>
+        /// 預けたリードの索引を読み戻す (預けていなければ何もしない)
+        /// </summary>
+        public static void V_戻す_共有索引()
+        {
+            lock (_共有索引の錠)
+            {
+                if (_共有索引 is null || 中間データ置き場.A_Is有効)
+                {
+                    return;
+                }
+
+                using var l_計測 = new StageTimer("read-index-restore");
+                _共有索引.V_戻す();
+            }
+        }
+
+        /// <summary>
         /// 共有しているリードの索引を捨てる
         /// </summary>
         public static void V_解放_共有索引()
         {
             lock (_共有索引の錠)
             {
+                _共有索引?.V_消す_預けた分();
                 _共有索引 = null;
                 _共有索引の元 = null;
                 _共有小窓索引 = null;
@@ -708,6 +746,7 @@ namespace Tsumugi.Utilities
             {
                 if (_共有索引 is null || _共有索引の元 != l_元)
                 {
+                    _共有索引?.V_消す_預けた分();
                     _共有索引 = null;
                     _共有小窓索引 = null;
                     using var l_計測 = new StageTimer(C_項目_read_index);

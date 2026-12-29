@@ -9,6 +9,7 @@ using Tsumugi.IO;
 using Tsumugi.Models.Evaluation;
 using Tsumugi.Models.Foundation;
 using Tsumugi.Models.Preprocessing;
+using Tsumugi.Models.Scaffolding;
 using Tsumugi.Utilities;
 
 namespace Tsumugi.Cores.Pipeline
@@ -89,6 +90,11 @@ namespace Tsumugi.Cores.Pipeline
         /// 重なりで繋いだ断片を書き出すファイル名
         /// </summary>
         private const string C_合成リードファイル名 = "fragments.fq";
+
+        /// <summary>
+        /// 局所組み立ての間、リードの索引を預けるファイル名
+        /// </summary>
+        private const string C_預けた索引のファイル名 = "read-index.bin";
 
         #endregion
 
@@ -285,7 +291,7 @@ namespace Tsumugi.Cores.Pipeline
 
             if (p_引数.A_Is局所アセンブリ)
             {
-                var l_局所統計 = LocalAssembler.V_充填_ギャップ(l_scaffoldパス, p_引数.A_ライブラリ群, p_k長);
+                var l_局所統計 = Get_局所組み立ての統計(l_scaffoldパス, p_引数, p_k長, Path.Combine(p_一時ディレクトリ, C_預けた索引のファイル名));
                 LocalAssembler.V_出力_統計(l_局所統計);
                 if (l_局所統計.A_埋めたギャップ数 > 0)
                 {
@@ -399,6 +405,27 @@ namespace Tsumugi.Cores.Pipeline
         #endregion
 
         #region 内部メソッド
+
+        /// <summary>
+        /// リードの索引をファイルに預けてから局所組み立てを行い、終わったら読み戻す (局所組み立ては索引を引かない)
+        /// </summary>
+        /// <param name="p_scaffoldパス">N の列を埋める scaffold</param>
+        /// <param name="p_引数">実行の設定</param>
+        /// <param name="p_k長">k-mer の長さ</param>
+        /// <param name="p_預ける先">索引を預けるファイル</param>
+        /// <returns>局所組み立ての統計</returns>
+        private static 局所アセンブリ統計 Get_局所組み立ての統計(string p_scaffoldパス, Parameters p_引数, int p_k長, string p_預ける先)
+        {
+            RepeatRMerVerifier.V_預ける_共有索引(p_預ける先);
+            try
+            {
+                return LocalAssembler.V_充填_ギャップ(p_scaffoldパス, p_引数.A_ライブラリ群, p_k長);
+            }
+            finally
+            {
+                RepeatRMerVerifier.V_戻す_共有索引();
+            }
+        }
 
         /// <summary>
         /// この k で決めきれなかった箇所を残す

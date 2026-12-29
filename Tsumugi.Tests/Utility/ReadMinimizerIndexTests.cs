@@ -39,6 +39,53 @@ namespace Tsumugi.Tests.Utility
         }
 
         /// <summary>
+        /// ファイルに預けて戻した索引は、位置の持ち方によらず元と同じ答えを返し、預けている間の問い合わせは例外になる
+        /// </summary>
+        /// <param name="p_32bitの上限">位置を 32 bit で持つ塩基数の上限</param>
+        [Theory]
+        [InlineData(uint.MaxValue)]
+        [InlineData(0L)]
+        public void Is成功_預ける_戻すと同じ答えを返す(long p_32bitの上限)
+        {
+            var (l_リード群, l_調べる, _) = Get_照合データ(5, 0.02D, ReadMinimizerIndex.C_最短の問い合わせ長);
+            var l_索引 = ReadMinimizerIndex.V_構築(() => l_リード群, p_32bitの上限: p_32bitの上限);
+            var l_期待 = Get_答え(l_索引, l_調べる);
+            var l_パス = Path.Combine(Path.GetTempPath(), $"tsumugi_park_{Guid.NewGuid():N}.bin");
+            try
+            {
+                for (var l_回 = 0; l_回 < 2; l_回++)
+                {
+                    Assert.True(l_索引.Is成功_預ける(l_パス));
+                    _ = Assert.ThrowsAny<Exception>(() => l_索引.Get_出現数(l_調べる[0], 1));
+                    l_索引.V_戻す();
+                    Assert.Equal(l_期待, Get_答え(l_索引, l_調べる));
+                }
+
+                l_索引.V_消す_預けた分();
+                Assert.False(File.Exists(l_パス));
+            }
+            finally
+            {
+                File.Delete(l_パス);
+            }
+        }
+
+        /// <summary>
+        /// 書けない場所を渡したときは預けず、そのまま問い合わせられる
+        /// </summary>
+        [Fact]
+        public void Is成功_預ける_書けなければ持ち続ける()
+        {
+            var (l_リード群, l_調べる, _) = Get_照合データ(6, 0.02D, ReadMinimizerIndex.C_最短の問い合わせ長);
+            var l_索引 = ReadMinimizerIndex.V_構築(() => l_リード群);
+            var l_期待 = Get_答え(l_索引, l_調べる);
+
+            Assert.False(l_索引.Is成功_預ける(Path.Combine(Path.GetTempPath(), $"tsumugi_none_{Guid.NewGuid():N}", "x.bin")));
+
+            Assert.Equal(l_期待, Get_答え(l_索引, l_調べる));
+        }
+
+        /// <summary>
         /// 愚直な照合と一致する
         /// </summary>
         /// <param name="p_種"></param>
@@ -525,6 +572,22 @@ namespace Tsumugi.Tests.Utility
             }
 
             return l_数;
+        }
+
+        /// <summary>
+        /// 索引に、出てくる数と前後の塩基と全窓の判定を問い合わせた結果を 1 つの文字列にする
+        /// </summary>
+        /// <param name="p_索引">索引</param>
+        /// <param name="p_調べる">問い合わせる配列群</param>
+        /// <returns>答えを並べた文字列</returns>
+        private static string Get_答え(ReadMinimizerIndex p_索引, List<string> p_調べる)
+        {
+            return string.Join('\n', p_調べる.Select(x =>
+            {
+                var l_判定 = new bool[x.Length - ReadMinimizerIndex.C_最短の問い合わせ長 + 1];
+                p_索引.V_判定_出現_全窓(x, ReadMinimizerIndex.C_最短の問い合わせ長, l_判定);
+                return $"{p_索引.Get_出現数(x, 100)} {string.Join(',', p_索引.Get_前後群(x, 30, 20))} {string.Concat(l_判定.Select(static y => y ? '1' : '0'))}";
+            }));
         }
 
         /// <summary>

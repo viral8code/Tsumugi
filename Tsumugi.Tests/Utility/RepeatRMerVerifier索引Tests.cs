@@ -173,6 +173,42 @@ namespace Tsumugi.Tests.Utility
             Assert.False(l_検証器.Has食い違う続き(l_甲 + l_乙, Assert.Single(l_範囲)));
         }
 
+        /// <summary>
+        /// 共有索引を預けて戻すと検証器は同じ答えを返し、捨てるとファイルが消える。中間データをメモリに置く設定では預けない
+        /// </summary>
+        /// <param name="p_Isメモリに置く">中間データをメモリに置くか</param>
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void V_預ける_共有索引_戻すと同じ答えで捨てるとファイルが消える(bool p_Isメモリに置く)
+        {
+            var (l_甲, l_乙) = (Get_乱数配列(1, 400), Get_乱数配列(3, 400));
+            var l_検証器 = this.Get_検証器(l_甲, l_乙);
+            List<(int A_開始, int A_終了)> l_期待 = [];
+            l_検証器.V_収集_未観測の連続範囲(l_甲 + l_乙, 1, l_期待);
+            var l_パス = Path.Combine(this._作業ディレクトリ, "read-index.bin");
+            var l_元の置き方 = 中間データ置き場.A_Is有効;
+            try
+            {
+                中間データ置き場.A_Is有効 = p_Isメモリに置く;
+                RepeatRMerVerifier.V_預ける_共有索引(l_パス);
+                Assert.Equal(!p_Isメモリに置く, File.Exists(l_パス));
+                RepeatRMerVerifier.V_戻す_共有索引();
+            }
+            finally
+            {
+                中間データ置き場.A_Is有効 = l_元の置き方;
+            }
+
+            List<(int A_開始, int A_終了)> l_結果 = [];
+            l_検証器.V_収集_未観測の連続範囲(l_甲 + l_乙, 1, l_結果);
+            _ = Assert.Single(l_期待);
+            Assert.Equal(l_期待, l_結果);
+
+            RepeatRMerVerifier.V_解放_共有索引();
+            Assert.False(File.Exists(l_パス));
+        }
+
         #endregion
 
         #region 内部メソッド
