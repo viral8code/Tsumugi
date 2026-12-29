@@ -125,6 +125,23 @@ namespace Tsumugi.Tests.Core
             Assert.Equal(代表Unitigヒット.C_ヒットなし, l_contig構築.Get_代表Unitig(l_read));
         }
 
+        /// <summary>
+        /// contig を結合すると、グラフを作ったあとで k-mer の辞書が放される
+        /// </summary>
+        [Fact]
+        public void V_結合_Contig_のあとはkmer辞書が放されている()
+        {
+            var l_contig構築 = this.Get_contig構築_単一unitig(p_k長: 8);
+            var l_read = C_unitig配列.Substring(40, 30);
+            var l_contigパス = Path.Combine(this._作業ディレクトリ, "contigs.fasta");
+
+            l_contig構築.V_結合_Contig(l_contigパス, p_優勢閾値: 0.8M, p_最小証拠数: 1UL);
+
+            var l_contig群 = File.ReadAllText(l_contigパス).ReplaceLineEndings(string.Empty);
+            Assert.True(l_contig群.Contains(C_unitig配列) || l_contig群.Contains(Tsumugi.Commons.Util.V_逆相補(C_unitig配列)));
+            Assert.Equal(代表Unitigヒット.C_ヒットなし, l_contig構築.Get_代表Unitig(l_read));
+        }
+
         #endregion
 
         #region 内部メソッド

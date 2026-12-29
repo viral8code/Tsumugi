@@ -67,7 +67,8 @@ namespace Tsumugi.Core
                 this.V_マッピング_引き継ぎ経路(p_引き継ぎ経路群);
             }
 
-            var l_グラフ = UnitigGraph.Get_グラフ(l_unitig配列, this._kmer辞書, l_k長, C_曖昧kmerの番兵);
+            var l_グラフ = this.Get_グラフ();
+            this.V_解放_kmer辞書();
             var l_辺数 = 0;
             var l_分岐頂点数 = 0;
             for (var l_頂点 = 2; l_頂点 < l_グラフ.A_出辺.Count; l_頂点++)

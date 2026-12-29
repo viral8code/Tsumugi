@@ -1519,7 +1519,7 @@ namespace Tsumugi.Utilities
         /// </summary>
         /// <param name="p_値">2 bit ずつ詰めた 32 塩基</param>
         /// <returns>逆相補の 32 塩基</returns>
-        private static ulong Get_逆相補_語(ulong p_値)
+        internal static ulong Get_逆相補_語(ulong p_値)
         {
             var l_値 = BinaryPrimitives.ReverseEndianness(~p_値);
             l_値 = ((l_値 >> 4) & C_下の4桁のマスク) | ((l_値 & C_下の4桁のマスク) << 4);

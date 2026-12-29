@@ -1432,6 +1432,11 @@
         リード経路索引の件数,
 
         /// <summary>
+        /// unitig の k-mer の表に入れた k-mer の数と、表の大きさ
+        /// </summary>
+        unitigのkmerの表の大きさ,
+
+        /// <summary>
         /// 手前の単一コピー unitig から通り抜けたリードで決めた分岐の数
         /// </summary>
         経路で解決した分岐数,

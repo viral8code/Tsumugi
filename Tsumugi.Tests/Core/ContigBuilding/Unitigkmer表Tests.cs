@@ -49,10 +49,14 @@ namespace Tsumugi.Tests.Core
         [InlineData(32)]
         [InlineData(33)]
         [InlineData(45)]
+        [InlineData(63)]
         [InlineData(64)]
         [InlineData(65)]
+        [InlineData(93)]
         [InlineData(99)]
+        [InlineData(135)]
         [InlineData(263)]
+        [InlineData(1_030)]
         public void V_今の辞書と同じ答えを返す(int p_k長)
         {
             var l_配列群 = Get_unitig配列群(p_k長, p_k長);
@@ -87,8 +91,10 @@ namespace Tsumugi.Tests.Core
         [Theory]
         [InlineData(21)]
         [InlineData(33)]
+        [InlineData(64)]
         [InlineData(65)]
         [InlineData(99)]
+        [InlineData(135)]
         public void V_まとめて進む数は1つずつ引いた数と同じ(int p_k長)
         {
             var l_配列群 = Get_unitig配列群(p_k長, p_k長);
@@ -149,6 +155,79 @@ namespace Tsumugi.Tests.Core
             var l_回文キー = new KmerKey(l_回文.AsSpan());
             Assert.True(l_表.TryGetValue(l_回文キー, out var l_表の値));
             Assert.Equal(l_辞書[l_回文キー], l_表の値);
+        }
+
+        /// <summary>
+        /// 短い k の unitig 群 (回文、同じ unitig の中の反復と逆位、unitig をまたぐ同じ k-mer が多い) で、あり得るすべての k-mer の答えと、まとめて進む数が辞書と同じ
+        /// </summary>
+        /// <param name="p_k長"></param>
+        [Theory]
+        [InlineData(4)]
+        [InlineData(5)]
+        [InlineData(6)]
+        [InlineData(7)]
+        public void V_短いkではすべてのkmerの答えが辞書と同じ(int p_k長)
+        {
+            var l_見た曖昧数 = 0;
+            var l_見た一意数 = 0;
+            for (var l_種 = 0; l_種 < 40; l_種++)
+            {
+                var l_乱数 = new Random(l_種);
+                List<string> l_配列群 = [string.Empty, string.Empty];
+                for (var l_本 = 0; l_本 < 1 + (l_種 % 4); l_本++)
+                {
+                    var l_配列 = Get_乱数配列(l_乱数.Next(p_k長 - 1, 3 * p_k長 * p_k長), l_乱数);
+                    l_配列群.Add(l_配列);
+                    l_配列群.Add(Util.V_逆相補(l_配列));
+                }
+
+                var (l_辞書, l_期待の曖昧数) = Get_今の辞書(l_配列群, p_k長);
+                var l_表 = new Unitigkmer表(l_配列群, p_k長, C_番兵);
+                Assert.Equal(l_期待の曖昧数, l_表.V_登録_全unitig(2));
+                Assert.Equal(l_辞書.Count, l_表.Count);
+                for (var l_番号 = 0; l_番号 < 1 << (2 * p_k長); l_番号++)
+                {
+                    var l_文字列 = string.Concat(Enumerable.Range(0, p_k長).Select(x => Consts.塩基文字[(l_番号 >> (2 * x)) & 3]));
+                    var l_キー = new KmerKey(l_文字列.AsSpan());
+                    Assert.Equal(l_辞書.TryGetValue(l_キー, out var l_値), l_表.TryGetValue(l_キー, out var l_表の値));
+                    Assert.Equal(l_値, l_表の値);
+                }
+
+                foreach (var (_, (l_ID, l_位置)) in l_辞書)
+                {
+                    if (l_ID == C_番兵)
+                    {
+                        l_見た曖昧数++;
+                        continue;
+                    }
+
+                    l_見た一意数++;
+                    var l_配列 = l_配列群[l_ID > 0 ? 2 * l_ID : (2 * -l_ID) + 1];
+                    var l_期待 = 0;
+                    while (l_位置 + l_期待 + 1 + p_k長 <= l_配列.Length && l_辞書[new KmerKey(l_配列.AsSpan(l_位置 + l_期待 + 1, p_k長))] == (l_ID, l_位置 + l_期待 + 1))
+                    {
+                        l_期待++;
+                    }
+
+                    Assert.Equal(l_期待, l_表.Get_続く数(l_ID, l_位置, l_配列.AsSpan(l_位置 + p_k長)));
+                }
+            }
+
+            Assert.True(l_見た曖昧数 > 50 && l_見た一意数 > 50);
+        }
+
+        /// <summary>
+        /// 表の大きさは、順鎖の k-mer 1 つにつき 20 バイト (12 バイト ÷ 0.6) で、2 のべき乗に切り上げない
+        /// </summary>
+        [Fact]
+        public void V_表の大きさは順鎖の数に比例する()
+        {
+            var l_配列 = Get_乱数配列(6_000 + C_k長 - 1, new Random(10));
+            var l_表 = new Unitigkmer表([string.Empty, string.Empty, l_配列, Util.V_逆相補(l_配列)], C_k長, C_番兵);
+            _ = l_表.V_登録_全unitig(1);
+
+            Assert.Equal(12_000, l_表.Count);
+            Assert.Equal(12L * 10_001L, l_表.A_使用量);
         }
 
         /// <summary>

@@ -125,6 +125,7 @@ namespace Tsumugi.Core
 
             this._kmer辞書 = new Unitigkmer表(this._unitig配列, l_k長, C_曖昧kmerの番兵);
             var l_曖昧数 = this._kmer辞書.V_登録_全unitig(ConfigurationManager.A_実行時引数.A_スレッド数);
+            Logger.V_出力(メッセージID.unitigのkmerの表の大きさ, this._kmer辞書.Count, this._kmer辞書.A_使用量 >> 20);
 
             if (l_短すぎるunitig数 > 0)
             {
@@ -152,7 +153,7 @@ namespace Tsumugi.Core
         }
 
         /// <summary>
-        /// k-mer から unitig への辞書を空にして、確保した領域を放す (contig の結合のあとは、リードの対応づけもグラフの構築もしない)
+        /// k-mer から unitig への辞書を空にして、確保した領域を放す (contig の結合でグラフを作ったあとは、リードの対応づけもグラフの構築もしない)
         /// </summary>
         public void V_解放_kmer辞書()
         {
