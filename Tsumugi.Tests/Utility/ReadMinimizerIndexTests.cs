@@ -389,6 +389,58 @@ namespace Tsumugi.Tests.Utility
         }
 
         /// <summary>
+        /// 並べた束から場所を集めても、束を頭から照らしたときと、前後群は順も上限での切れ方も同じで、数は総当たりとも同じ<br/>
+        /// リードは、反復が 45〜140 続き、前後に 0〜40 塩基の乱数が付く 300 本 (両方の向き。反復で始まるもの・終わるものを含む)
+        /// </summary>
+        /// <param name="p_反復">繰り返す単位</param>
+        /// <param name="p_窓の種数">索引の窓の種数</param>
+        /// <param name="p_Is40bit">位置を 40 bit で持つか</param>
+        [Theory]
+        [InlineData("A", ReadMinimizerIndex.C_窓の種数, false)]
+        [InlineData("A", ReadMinimizerIndex.C_窓の種数, true)]
+        [InlineData("T", 17, false)]
+        [InlineData("AT", ReadMinimizerIndex.C_窓の種数, false)]
+        [InlineData("ACG", 17, true)]
+        [InlineData("ACGT", ReadMinimizerIndex.C_窓の種数, false)]
+        public void Get_前後群_並べた束から集めても頭から照らした順と同じ(string p_反復, int p_窓の種数, bool p_Is40bit)
+        {
+            var l_乱数 = new Random(51);
+            string Get_乱数の配列(int p_長さ) => new([.. Enumerable.Range(0, p_長さ).Select(_ => Consts.塩基文字[l_乱数.Next(4)])]);
+            string Get_反復の配列(int p_長さ) => string.Concat(Enumerable.Repeat(p_反復, (p_長さ / p_反復.Length) + 1))[..p_長さ];
+            var l_リード群 = Enumerable.Range(0, 300).Select(x => (x % 4 == 0 ? string.Empty : Get_乱数の配列(l_乱数.Next(0, 41))) + Get_反復の配列(l_乱数.Next(45, 141)) + (x % 5 == 0 ? string.Empty : Get_乱数の配列(l_乱数.Next(0, 41)))).Select(x => l_乱数.Next(2) == 0 ? x : Get_逆相補(x)).ToList();
+            var l_照らす索引 = ReadMinimizerIndex.V_構築(() => l_リード群, p_窓の種数, p_Is40bit ? 0L : uint.MaxValue);
+            var l_並べる索引 = ReadMinimizerIndex.V_構築(() => l_リード群, p_窓の種数, p_Is40bit ? 0L : uint.MaxValue);
+            l_照らす索引.A_場所を集めるときに並べる束の大きさ = int.MaxValue;
+            l_並べる索引.A_場所を集めるときに並べる束の大きさ = 0;
+            var l_最短 = l_照らす索引.A_最短の問い合わせ長;
+            List<string> l_問い合わせ群 = [Get_反復の配列(l_最短), Get_反復の配列(l_最短 + 20), Get_乱数の配列(l_最短)];
+            for (var l_回 = 0; l_回 < 200; l_回++)
+            {
+                var l_リード = l_リード群[l_乱数.Next(l_リード群.Count)];
+                var l_長さ = Math.Min(l_リード.Length, l_乱数.Next(l_最短, l_最短 + 40));
+                var l_始め = (l_回 % 3) switch { 0 => 0, 1 => l_リード.Length - l_長さ, _ => l_乱数.Next(0, l_リード.Length - l_長さ + 1) };
+                var l_配列 = l_リード.Substring(l_始め, l_長さ);
+                l_問い合わせ群.Add(l_回 % 2 == 0 ? l_配列 : Get_逆相補(l_配列));
+            }
+
+            var l_複数ある = 0;
+            foreach (var l_配列 in l_問い合わせ群)
+            {
+                var l_総当たり = Get_総当たりの数(l_リード群, l_配列);
+                l_複数ある += l_総当たり > 1 ? 1 : 0;
+                foreach (var l_上限 in new[] { 1, 3, 64, int.MaxValue })
+                {
+                    Assert.Equal(l_照らす索引.Get_前後群(l_配列, 151, l_上限), l_並べる索引.Get_前後群(l_配列, 151, l_上限));
+                    Assert.Equal(Math.Min(l_総当たり, l_上限), l_並べる索引.Get_出現数(l_配列, l_上限));
+                }
+            }
+
+            Assert.True(l_複数ある > 10);
+            Assert.Equal(0, l_照らす索引.A_並べた束の数);
+            Assert.True(l_並べる索引.A_並べた束の数 > 0);
+        }
+
+        /// <summary>
         /// 種の束が C_並べる束の大きさ を超える反復の問い合わせも、末尾の塩基ごとの数が、リードを総当たりで数えた数と一致する<br/>
         /// リードは、反復が 60〜140 続き、前後に 0〜40 塩基の乱数が付く 300 本 (両方の向き。反復で始まるもの・終わるものを含む)。位置を 40 bit で持つ索引と、預けて読み戻した索引でも比べる
         /// </summary>

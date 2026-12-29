@@ -319,6 +319,7 @@ namespace Tsumugi.Cores.Pipeline
                 return;
             }
 
+            using var l_計測 = new StageTimer("junction-collapse");
             var l_一意の出現数 = Scaffolder.Get_一意の出現数(l_索引, l_対象[0].A_全件.Select(x => x.A_配列));
             for (var l_対象の番号 = 0; l_対象の番号 < l_対象.Count; l_対象の番号++)
             {
@@ -871,6 +872,7 @@ namespace Tsumugi.Cores.Pipeline
                 return 0;
             }
 
+            using var l_計測 = new StageTimer("read-end-join");
             var l_配列群 = FastaReader.Get_全エントリ(p_最終パス);
             var l_一意の出現数 = Scaffolder.Get_一意の出現数(l_索引, l_配列群.Select(x => x.A_配列));
             var l_繋いだ配列群 = ReadEndJoiner.Get_繋いだ配列群(l_配列群, l_索引, p_リード長, l_一意の出現数, out var l_候補数, out var l_繋いだ数);

@@ -103,6 +103,12 @@ namespace Tsumugi.Utilities
         /// </summary>
         internal const int C_並べる束の大きさ = 1_024;
 
+        /// <summary>
+        /// 出てくる場所を集めるときに、並べた束から引く束の項目の数の下限 (これを超えれば引く)<br/>
+        /// 場所を集める問い合わせは束の種類が多いので、並べた束のメモリが増えすぎないよう、A だけが続くような特に大きい束に限る
+        /// </summary>
+        internal const int C_場所を集めるときに並べる束の大きさ = 16_384;
+
         #endregion
 
         #region 内部変数
@@ -152,6 +158,11 @@ namespace Tsumugi.Utilities
         /// </summary>
         private readonly ConcurrentDictionary<int, Lazy<並べた束>> _並べた束群 = new();
 
+        /// <summary>
+        /// 大きい束の、位置の順に並べた種の開始位置と、その項目の束の中での番号 (束の先頭の項目の番号ごと、場所を元の順に直した束だけ)
+        /// </summary>
+        private readonly ConcurrentDictionary<int, Lazy<(long[] A_場所群, int[] A_番号群)>> _項の番号群 = new();
+
         #endregion
 
         #region プロパティ
@@ -175,6 +186,11 @@ namespace Tsumugi.Utilities
         /// 続く配列の順に並べて持っている束の数
         /// </summary>
         internal int A_並べた束の数 => this._並べた束群.Count;
+
+        /// <summary>
+        /// 出てくる場所を集めるときに、並べた束から引く束の項目の数の下限 (テストで変える)
+        /// </summary>
+        internal int A_場所を集めるときに並べる束の大きさ { get; set; } = C_場所を集めるときに並べる束の大きさ;
 
         /// <summary>
         /// 索引が使うおおよそのバイト数
@@ -280,6 +296,7 @@ namespace Tsumugi.Utilities
             this._位置32 = null;
             this._位置40 = null;
             this._並べた束群.Clear();
+            this._項の番号群.Clear();
             return true;
         }
 
@@ -728,7 +745,7 @@ namespace Tsumugi.Utilities
         /// <param name="p_数">塩基ごとの数の書き込み先</param>
         private void V_数える_並べた束から(ReadOnlySpan<char> p_前, ulong[] p_順の語, ulong[] p_逆の語, int p_左端の種, int p_右端の種, (int A_下, int A_上) p_束, int p_塩基のビット, int p_上限, Span<int> p_数)
         {
-            var l_並べた束 = this._並べた束群.GetOrAdd(p_束.A_下, _ => new Lazy<並べた束>(() => new 並べた束(this._語, this._末尾印, this.Get_束の場所群(p_束)))).Value;
+            var l_並べた束 = this.Get_並べた束(p_束);
             Span<char> l_続き = stackalloc char[p_前.Length + 1];
             p_前.CopyTo(l_続き);
             Span<ulong> l_詰めた続き = stackalloc ulong[(l_続き.Length + C_語あたりの文字数 - 1) / C_語あたりの文字数];
@@ -758,6 +775,111 @@ namespace Tsumugi.Utilities
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// 続く配列の順に並べた束 (初めて引くときに作る)
+        /// </summary>
+        /// <param name="p_束">項目の番号の範囲</param>
+        /// <returns>並べた束</returns>
+        private 並べた束 Get_並べた束((int A_下, int A_上) p_束)
+        {
+            return this._並べた束群.GetOrAdd(p_束.A_下, _ => new Lazy<並べた束>(() => new 並べた束(this._語, this._末尾印, this.Get_束の場所群(p_束)))).Value;
+        }
+
+        /// <summary>
+        /// 配列がリードかその逆相補に出てくる場所を、並べた束から上限まで集める (順は決まらない)<br/>
+        /// 種から後ろの配列と、種から手前の配列のうち、当てはまる場所が少ないほうで絞ってから、全体が合うかを確かめる
+        /// </summary>
+        /// <param name="p_配列">調べる配列 (A・C・G・T だけ)</param>
+        /// <param name="p_順の語">p_配列 を詰めたもの</param>
+        /// <param name="p_逆の語">p_配列 の逆相補を詰めたもの</param>
+        /// <param name="p_左端の種">選んだ窓の最小の種のうち左端のものの、配列の中での開始</param>
+        /// <param name="p_右端の種">選んだ窓の最小の種のうち右端のものの、配列の中での開始</param>
+        /// <param name="p_束">最小のハッシュの種の束 (項目の番号の範囲)</param>
+        /// <param name="p_上限">ここまで集めたら打ち切る</param>
+        /// <returns>(詰めた配列上の始まり, 逆相補で出てきたか)</returns>
+        private List<(long A_開始, bool A_Is逆鎖)> Get_並べた束の出現場所群(ReadOnlySpan<char> p_配列, ulong[] p_順の語, ulong[] p_逆の語, int p_左端の種, int p_右端の種, (int A_下, int A_上) p_束, int p_上限)
+        {
+            List<(long A_開始, bool A_Is逆鎖)> l_見つけた場所 = [];
+            var l_並べた束 = this.Get_並べた束(p_束);
+            var l_後ろの語 = new ulong[p_順の語.Length];
+            var l_手前の語 = new ulong[p_順の語.Length];
+            foreach (var l_Is逆鎖 in (ReadOnlySpan<bool>)[false, true])
+            {
+                // リードの向きに直した配列の中での、種の開始と、種から後ろ・種から手前の長さ
+                var l_種の開始 = l_Is逆鎖 ? p_配列.Length - p_右端の種 - C_種長 : p_左端の種;
+                var l_後ろの長さ = p_配列.Length - l_種の開始;
+                var l_手前の長さ = l_種の開始 + C_種長;
+                _ = Is成功_詰める(l_Is逆鎖 ? p_配列[..l_後ろの長さ] : p_配列[l_種の開始..], l_Is逆鎖, l_後ろの語.AsSpan(0, Get_語数(l_後ろの長さ)));
+                _ = Is成功_詰める(l_Is逆鎖 ? p_配列[^l_手前の長さ..] : p_配列[..l_手前の長さ], !l_Is逆鎖, l_手前の語.AsSpan(0, Get_語数(l_手前の長さ)));
+                var l_後ろで絞った場所群 = l_並べた束.Get_続きで始まる場所群(l_後ろの語.AsSpan(0, Get_語数(l_後ろの長さ)), l_後ろの長さ, false);
+                var l_手前で絞った場所群 = l_並べた束.Get_続きで始まる場所群(l_手前の語.AsSpan(0, Get_語数(l_手前の長さ)), l_手前の長さ, true);
+                foreach (var l_場所 in l_後ろで絞った場所群.Length <= l_手前で絞った場所群.Length ? l_後ろで絞った場所群 : l_手前で絞った場所群)
+                {
+                    if (!this.Is一致(l_場所 - l_種の開始, l_Is逆鎖 ? p_逆の語 : p_順の語, p_配列.Length))
+                    {
+                        continue;
+                    }
+
+                    l_見つけた場所.Add((l_場所 - l_種の開始, l_Is逆鎖));
+                    if (l_見つけた場所.Count >= p_上限)
+                    {
+                        return l_見つけた場所;
+                    }
+                }
+            }
+
+            return l_見つけた場所;
+        }
+
+        /// <summary>
+        /// 並べた束から集めた場所を、束を頭から照らしたときに見つかる順 (項目の順、項目の中は照らす形の順) に並べ、上限で切る
+        /// </summary>
+        /// <param name="p_場所群">出てくる場所の全部</param>
+        /// <param name="p_照らす形群">束を照らすときの形</param>
+        /// <param name="p_束">項目の番号の範囲</param>
+        /// <param name="p_上限">残す数の上限</param>
+        /// <returns>並べた場所</returns>
+        private List<(long A_開始, bool A_Is逆鎖)> Get_見つかる順の場所群(List<(long A_開始, bool A_Is逆鎖)> p_場所群, List<(int A_ずれ, bool A_Is逆鎖)> p_照らす形群, (int A_下, int A_上) p_束, int p_上限)
+        {
+            if (p_場所群.Count <= 1)
+            {
+                return p_場所群;
+            }
+
+            var (l_束の場所群, l_番号群) = this._項の番号群.GetOrAdd(p_束.A_下, _ => new Lazy<(long[] A_場所群, int[] A_番号群)>(() =>
+            {
+                var l_並べた場所群 = this.Get_束の場所群(p_束);
+                var l_元の番号群 = Enumerable.Range(0, l_並べた場所群.Length).ToArray();
+                Array.Sort(l_並べた場所群, l_元の番号群);
+                return (l_並べた場所群, l_元の番号群);
+            })).Value;
+            return [.. p_場所群.OrderBy(x =>
+            {
+                var l_最初 = (A_番号: int.MaxValue, A_形: int.MaxValue);
+                for (var l_形の番号 = 0; l_形の番号 < p_照らす形群.Count; l_形の番号++)
+                {
+                    var (l_ずれ, l_Is逆鎖) = p_照らす形群[l_形の番号];
+                    var l_見つけた番号 = l_Is逆鎖 == x.A_Is逆鎖 ? Array.BinarySearch(l_束の場所群, x.A_開始 + l_ずれ) : -1;
+                    if (l_見つけた番号 >= 0 && l_番号群[l_見つけた番号] < l_最初.A_番号)
+                    {
+                        l_最初 = (l_番号群[l_見つけた番号], l_形の番号);
+                    }
+                }
+
+                return l_最初;
+            }).Take(p_上限)];
+        }
+
+        /// <summary>
+        /// 塩基を 2 bit で詰めるのに要る語の数
+        /// </summary>
+        /// <param name="p_長さ">塩基の数</param>
+        /// <returns>語の数</returns>
+        private static int Get_語数(int p_長さ)
+        {
+            return (p_長さ + C_語あたりの文字数 - 1) / C_語あたりの文字数;
         }
 
         /// <summary>
@@ -1139,6 +1261,24 @@ namespace Tsumugi.Utilities
             }
 
             var l_照らす形群 = Get_照らす形群(p_ハッシュ[..this.A_窓の種数], p_最小, p_窓の開始, p_配列.Length, p_Is端だけ);
+            var l_束の大きさ = p_束.A_上 - p_束.A_下;
+            if (l_束の大きさ > this.A_場所を集めるときに並べる束の大きさ)
+            {
+                // 順が要るときは全部を集めてから並べ直す。場所が多ければ、頭から照らすほうが早く上限に届くので、集めるのをやめて照らす
+                var l_集める上限 = p_Is端だけ ? p_上限 : (int)Math.Min(int.MaxValue, Math.Sqrt(2D * p_上限 * l_束の大きさ) + 1D);
+                var l_窓のハッシュ = p_ハッシュ[..this.A_窓の種数];
+                var l_場所群 = this.Get_並べた束の出現場所群(p_配列, l_順の語, l_逆の語, p_窓の開始 + l_窓のハッシュ.IndexOf(p_最小), p_窓の開始 + l_窓のハッシュ.LastIndexOf(p_最小), p_束, l_集める上限);
+                if (p_Is端だけ)
+                {
+                    return l_場所群;
+                }
+
+                if (l_場所群.Count < l_集める上限)
+                {
+                    return this.Get_見つかる順の場所群(l_場所群, l_照らす形群, p_束, p_上限);
+                }
+            }
+
             HashSet<(long, bool)> l_見つけた印 = [];
             for (var l_項 = p_束.A_下; l_項 < p_束.A_上; l_項++)
             {
