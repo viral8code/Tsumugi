@@ -59,6 +59,11 @@ namespace Tsumugi.Cores.Pipeline
         private const int C_端の種長 = 25;
 
         /// <summary>
+        /// 端に触れるリードを選ぶときに、同時に読むファイルの数
+        /// </summary>
+        private const int C_同時に読むファイル数 = 2;
+
+        /// <summary>
         /// 端を繋ぐ対象にする配列の最短長
         /// </summary>
         private const int C_端つなぎの最短長 = 150;
@@ -906,11 +911,8 @@ namespace Tsumugi.Cores.Pipeline
                 return;
             }
 
-            var l_端リード群 = new List<string>();
-            foreach (var (l_順リード, l_逆リード) in p_原入力.A_間引き前ライブラリ群)
-            {
-                l_端リード群.AddRange(Get_端に触れるリード(l_種集合, FastqReader.Get_生リード列(l_順リード, l_逆リード)));
-            }
+            var l_パス群 = p_原入力.A_間引き前ライブラリ群.SelectMany(static x => new[] { x.A_順リード, x.A_逆リード }).Where(static x => !string.IsNullOrWhiteSpace(x));
+            var l_端リード群 = Get_端に触れるリード(l_種集合, [.. l_パス群.Select(static x => FastqReader.Get_生リード列(x))], ConfigurationManager.A_実行時引数.A_スレッド数);
 
             if (l_端リード群.Count == 0)
             {
@@ -1602,20 +1604,27 @@ namespace Tsumugi.Cores.Pipeline
         /// リードのうち、端の種集合と 25 塩基を共有するものを読み順のまま集める
         /// </summary>
         /// <param name="p_種集合">端の正準キーの集合</param>
-        /// <param name="p_リード群">調べるリードの列</param>
-        /// <returns>端に触れるリードの列</returns>
-        internal static List<string> Get_端に触れるリード(HashSet<ulong> p_種集合, IEnumerable<string> p_リード群)
+        /// <param name="p_リード群の列">調べるリードの列をファイルごとに並べたもの、2 つずつ同時に読む</param>
+        /// <param name="p_スレッド数">選別に使うスレッド数</param>
+        /// <returns>端に触れるリードの列、ファイルの順で、ファイルの中では読み順</returns>
+        internal static List<string> Get_端に触れるリード(HashSet<ulong> p_種集合, IReadOnlyList<IEnumerable<string>> p_リード群の列, int p_スレッド数)
         {
-            List<string> l_結果 = [];
-            foreach (var l_リード in p_リード群)
+            var l_ワーカー数 = Math.Max(1, p_スレッド数 / C_同時に読むファイル数);
+            var l_ファイルごと = new List<(long A_番号, string A_リード)>[p_リード群の列.Count];
+            _ = Parallel.For(0, p_リード群の列.Count, new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp(p_スレッド数, 1, C_同時に読むファイル数) }, x =>
             {
-                if (LocalAssembler.Has種一致(l_リード, p_種集合, C_端の種長))
+                var l_ワーカーごと = Enumerable.Range(0, l_ワーカー数).Select(static _ => new List<(long A_番号, string A_リード)>()).ToArray();
+                ReadPipeline.V_実行(l_ワーカー数, l_ワーカー数 * 256, p_リード群の列[x].Select(static (y, z) => (A_番号: (long)z, A_リード: y)), (l_組, l_ワーカー番号) =>
                 {
-                    l_結果.Add(l_リード);
-                }
-            }
+                    if (LocalAssembler.Has種一致(l_組.A_リード, p_種集合, C_端の種長))
+                    {
+                        l_ワーカーごと[l_ワーカー番号].Add(l_組);
+                    }
+                });
+                l_ファイルごと[x] = [.. l_ワーカーごと.SelectMany(static y => y).OrderBy(static y => y.A_番号)];
+            });
 
-            return l_結果;
+            return [.. l_ファイルごと.SelectMany(static x => x).Select(static x => x.A_リード)];
         }
 
         /// <summary>

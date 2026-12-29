@@ -1,5 +1,6 @@
 ﻿using Tsumugi.Commons;
 using Tsumugi.Cores.Pipeline;
+using Tsumugi.Cores.Scaffolding;
 using Tsumugi.Utilities;
 
 namespace Tsumugi.Tests.Core
@@ -43,9 +44,31 @@ namespace Tsumugi.Tests.Core
 
             var l_種集合 = FinalAssemblyPipeline.Get_端の種集合(new[] { l_配列 });
             var l_リード群 = new List<string> { l_先頭リード, l_中央リード, l_末尾リード };
-            var l_結果 = FinalAssemblyPipeline.Get_端に触れるリード(l_種集合, l_リード群);
+            var l_結果 = FinalAssemblyPipeline.Get_端に触れるリード(l_種集合, [l_リード群], 1);
 
             var l_期待 = new List<string> { l_先頭リード, l_末尾リード };
+            Assert.Equal(l_期待, l_結果);
+        }
+
+        /// <summary>
+        /// 並列に選んでも、残るリードと順は、1 本ずつ調べたときと同じ
+        /// </summary>
+        /// <param name="p_スレッド数">スレッド数</param>
+        [Theory]
+        [InlineData(1)]
+        [InlineData(3)]
+        [InlineData(8)]
+        public void Get_端に触れるリード_並列でも読み順のまま(int p_スレッド数)
+        {
+            var l_乱数 = new Random(11);
+            var l_配列 = Get_ランダムな塩基(l_乱数, C_配列長);
+            var l_種集合 = FinalAssemblyPipeline.Get_端の種集合(new[] { l_配列 });
+            var l_リード群の列 = Enumerable.Range(0, 3).Select(x => Enumerable.Range(0, 2000 + x).Select(_ => l_配列.Substring(l_乱数.Next(C_配列長 - C_リードの長さ), C_リードの長さ)).ToList()).ToList();
+            var l_期待 = l_リード群の列.SelectMany(static x => x).Where(x => LocalAssembler.Has種一致(x, l_種集合, 25)).ToList();
+
+            var l_結果 = FinalAssemblyPipeline.Get_端に触れるリード(l_種集合, l_リード群の列, p_スレッド数);
+
+            Assert.InRange(l_期待.Count, 1, l_リード群の列.Sum(static x => x.Count) - 1);
             Assert.Equal(l_期待, l_結果);
         }
 
