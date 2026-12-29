@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using Tsumugi.Commons;
 using Tsumugi.Cores.Evaluation;
+using Tsumugi.Cores.Preprocessing;
 using Tsumugi.IO;
 using Tsumugi.Models.Evaluation;
 using Tsumugi.Models.Foundation;
@@ -79,6 +80,7 @@ namespace Tsumugi.Cores.Pipeline
             finally
             {
                 HeapLimitKeeper.V_終了();
+                PlacedReadStore.V_消去();
                 塩基列控え.V_全消去();
                 塩基列控え.A_置き場所 = null;
                 RepeatRMerVerifier.V_解放_共有索引();
