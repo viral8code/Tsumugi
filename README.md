@@ -1,34 +1,53 @@
 ﻿# Tsumugi
 
-**Tsumugi** は、真核微生物 (酵母・糸状菌が中心) の単離株を対象にした de novo ゲノムアセンブラです。
-現在は開発を始めた段階で、中身は細菌向けアセンブラ [Tsumiki](https://github.com/viral8code/Tsumiki) をそのまま移したものです。
+**Tsumugi** は酵母や糸状菌などの真核微生物向けの de novo ゲノムアセンブラです。単離株を読んだ Illumina のショートリードを渡すと、参照ゲノムなしでゲノムを組み立てます。
+
+- 離れた所どうしを誤って繋がないことを、配列の長さより優先します
+- k やカットオフなどの設定はリードから自動で決めます
+- 前処理から仕上げの塩基の修正まで、1 つのコマンドで済みます
 
 > [!CAUTION]
-> 真核生物のデータでの検証はまだしていません。継ぎ目の誤り確率モデルなど、細菌を前提にした部分が残っています。
-> 方針・前提・未着手の項目は [docs/handoff.md](docs/handoff.md) にあります。
-
-## 目次
-
-- [動作環境](#動作環境)
-- [インストール](#インストール)
-- [クイックスタート](#クイックスタート)
-- [入力](#入力)
-- [よく使うオプション](#よく使うオプション)
-- [主な出力](#主な出力)
-- [ヒント](#ヒント)
-- [詳しい説明](#詳しい説明)
-- [ライセンス](#ライセンス)
+> Tsumugi は開発中の実験的なソフトウェアです。確かめたのは一倍体の 3 株 (最大 30 Mb) のペアエンドだけで、二倍体以上の株やメタゲノムなどでの挙動は分かっていません。
+> 結果を解析に使う場合は、QUAST などによる参照ゲノムとの比較で正しさを確認してください。
 
 ## 動作環境
 
 - Windows (x64)
-- Linux (x64)：Ubuntu 24.04 で動作を確認しています。まだ Release は配っていないので、ソースからビルドします
-- ビルドには [.NET 11 SDK](https://dotnet.microsoft.com/download) が必要です
-- Linux (arm64) / macOS は現時点で未検証です
+- Linux (x64)：開発中のバージョンで動作を確認しています
+- Linux (arm64) / macOS：動作は確認していません
+
+ペアエンドのリードを 8 スレッドの Windows で組んだときの目安です。時間はほかの処理の混み具合で変わります。
+
+| ゲノムの大きさ | 時間 | メモリの最大 |
+|---|---|---|
+| 約 12 Mb (酵母) | 20〜50 分 | 5〜6 GB |
+| 約 30 Mb (糸状菌) | 1 時間〜1 時間半 | 11〜12 GB |
+
+30 Mb のゲノムを組むには、16 GB 以上のメモリを勧めます。30 Mb を超えるゲノムでは、時間もメモリも測っていません。
 
 ## インストール
 
-ソースからビルドします。
+### 実行ファイルを使う
+
+1. [Releases](https://github.com/viral8code/Tsumugi/releases/latest) から、OS に合うファイルをダウンロードします (Windows は `win-x64.zip`、Linux は `linux-x64.tar.gz` で終わるもの)
+2. 展開します。中身は実行ファイル 1 つで、.NET のインストールは要りません
+3. 展開したフォルダで、次のコマンドを実行します。ヘルプが表示されれば準備完了です
+
+Windows (PowerShell):
+
+```powershell
+.\Tsumugi.exe -h
+```
+
+Linux:
+
+```bash
+./Tsumugi -h
+```
+
+### ソースからビルドする
+
+[.NET 11 SDK](https://dotnet.microsoft.com/download) が必要です。
 
 ```bash
 git clone https://github.com/viral8code/Tsumugi.git
@@ -38,99 +57,95 @@ git clone https://github.com/viral8code/Tsumugi.git
 cd Tsumugi
 ```
 
-単体の実行ファイル (Native AOT) を作る場合は、Visual Studio の「C++ によるデスクトップ開発」ワークロードが必要です。
-
-```bash
-dotnet publish Tsumugi.csproj -c Release -o publish
-```
-
-C++ ツールチェーンがない場合は、Native AOT を無効にしてビルドします。この場合は `Tsumugi.exe` の実行に .NET 11 ランタイムが必要です。
-
 ```bash
 dotnet publish Tsumugi.csproj -c Release -p:PublishAot=false -o publish
 ```
 
-ヘルプが表示されればインストール完了です。
+`publish` フォルダに実行ファイルができます。次のコマンドでヘルプが表示されれば準備完了です。
 
-```bash
-publish/Tsumugi.exe -h
+```powershell
+.\publish\Tsumugi.exe -h
 ```
 
-## クイックスタート
+.NET なしで動く実行ファイルを作るには、`-p:PublishAot=false` の代わりに `-r win-x64` か `-r linux-x64` を付けます。この場合は C++ のツールチェーンも要ります (Windows は Visual Studio の「C++ によるデスクトップ開発」、Ubuntu / Debian は `clang` と `zlib1g-dev`)。
 
-ペアエンドリード:
+## 使い方
 
-```bash
-Tsumugi.exe -1 reads_R1.fastq.gz -2 reads_R2.fastq.gz -t out
+このあとの例は Windows の書き方で、`Tsumugi.exe` のあるフォルダで実行します。Linux では `.\Tsumugi.exe` を `./Tsumugi` に読み替えてください。
+
+ペアエンド:
+
+```powershell
+.\Tsumugi.exe -1 reads_R1.fastq.gz -2 reads_R2.fastq.gz -t out
 ```
 
-シングルエンドリード:
+シングルエンド:
 
-```bash
-Tsumugi.exe -1 reads.fastq.gz -t out
+```powershell
+.\Tsumugi.exe -1 reads.fastq.gz -t out
 ```
 
-スレッド数・メモリ・k を指定する例:
+スレッド数とメモリの上限を決める:
 
-```bash
-Tsumugi.exe -1 reads_R1.fastq.gz -2 reads_R2.fastq.gz -k 31,51,71 -th 16 -mem 4G -t out
+```powershell
+.\Tsumugi.exe -1 reads_R1.fastq.gz -2 reads_R2.fastq.gz -th 8 -maxmem 16G -t out
 ```
 
-完了すると `out/assembly.fasta` が最終的なアセンブリです。
+`-t` は出力先です。同じ名前のディレクトリがすでにあると、実行を中止します。途中で止まった実行は、`-rs` を付けると[続きから再開](docs/outputs.md#途中から再実行する)できます。
 
-既定では前処理・エラー訂正・multi-k・局所ギャップ充填・ポリッシュなど主要な処理がすべて有効になっているため、通常は入力と出力先を指定するだけで十分です。
-
-## 入力
-
-- FASTQ 形式 (`.gz` 圧縮にも対応)
-- ペアエンドの場合は R1 と R2 を別ファイルで渡し、両ファイルのリード順を揃えてください (インターリーブ形式には未対応)
-- クオリティのオフセット (Phred+33 / +64) は自動判定します
-- `N` などの曖昧塩基を含む領域は、k-mer カウントから除外されます
-
-## よく使うオプション
-
-全オプションと、同時に指定できない組み合わせは [docs/options.md](docs/options.md) にあります。`Tsumugi.exe -h` でも確認できます。
+### よく使うオプション
 
 | オプション | 説明 | 既定値 |
 |---|---|---|
-| `-1 <path>` | R1 (シングルエンドの場合はそのリード) の FASTQ。カンマ区切りで複数ライブラリを渡せます | **必須** |
-| `-2 <path>` | R2 の FASTQ。`-1` と同じ順でカンマ区切り | なし |
-| `-t <path>` | 出力ディレクトリ | `temp` |
 | `-th <int>` | スレッド数 | 論理プロセッサ数 |
-| `-mem <size>` | k-mer カウントに使うメモリの上限 (例: `512M`, `4G`) | 使えるメモリの 1/4 (`768M`〜`4G` の範囲) |
-| `-maxmem <size>` | 実行全体のマネージドメモリ (GC のヒープ) の上限 (例: `16G`) | 使うリードの量から自動 |
-| `-k <int[,int...]>` | k-mer 長 (奇数で、リード長より短く)。カンマ区切りで複数指定すると各 k で組んで最良の結果を選びます | リード長から自動選択 |
-| `-mode <conservative\|normal\|bold>` | contig 同士をつなぐ積極性のプリセット。`conservative` は誤結合を減らし、`bold` はより長くつなぎます | `normal` |
-| `-rs` | 既存の出力ディレクトリから再開する ([途中から再実行する](docs/outputs.md#途中から再実行する)) | 無効 |
+| `-maxmem <size>` | メモリの上限の目安 (例: `16G`)。実際の使用量はこれを少し超えます。足りないと途中で止まります | リードの量から自動 |
+| `-mode <conservative\|normal\|bold>` | 繋ぐ積極性。`conservative` は誤結合を減らし、`bold` はより長く繋ぎます | `normal` |
+| `-k <int[,int...]>` | k-mer 長 (奇数で、リード長より短く)。複数渡すと、それぞれで組んで最良の結果を選びます | リード長から自動 |
 
-## 主な出力
+ほかのオプションは [オプション](docs/options.md) にあります。
 
-`-t` で指定したディレクトリに出力されます。通常は `assembly.fasta` を使います。
+## 結果の見方
 
-| ファイル | 内容 |
-|---|---|
-| `assembly.fasta` | 最終的なアセンブリ結果 |
-| `assembly.safe.fasta` | `assembly.fasta` を、誤りの確率が 0.5 以上の継ぎ目で切ったもの |
-| `assembly.junctions.tsv` | 継ぎ目ごとの、繋ぐ相手を誤っている確率 ([継ぎ目の誤り確率](docs/junctions.md)) |
-| `assembly.gfa` | アセンブリグラフ (GFA1)。[Bandage](https://rrwick.github.io/Bandage/) などで可視化できます |
-| `Tsumugi.log` | 実行ログ (`-log` の設定に関係なく全ログを保存) |
+組み上がった配列は `out/assembly.fasta` にあります。配列の統計と検査の結果は、`out/stats.md` に表でまとまっています。
 
-ほかの出力ファイルは [docs/outputs.md](docs/outputs.md) にあります。
+まず `stats.md` の `assembly` の行で、500 bp 以上の配列 (`>= 500bp`) について次の点を見てください。
 
-## ヒント
+- 合計の長さ (`total length`): 近い種のゲノムの大きさに近いか。大きく外れるときは、別の生物の混入か、リードの不足が考えられます
+- 本数 (`count`) と `N50`: N50 は長い順に足していって全体の半分に届いたときの配列の長さです。同じ配列が何度も出てくる所で切れるので、染色体は複数の配列に分かれるのがふつうです
 
-- **メモリ**: `-mem` は k-mer カウントのみの上限です。グラフ構築などで別途メモリを使うため、実際の使用量はこれより大きくなります。
-- **実行時間**: multi-k は複数の k でアセンブリを繰り返すため時間がかかります。急ぐ場合は `-k 55` のように k を 1 つだけ指定してください。
-- **k の選び方**: `-k` を指定する場合は、リード長より小さい値にしてください。
-- **正しさの確認**: N50 が大きいことや、配列が環状と判定されたことだけでは、正しく組めた保証にはなりません。
+`assembly.junctions.tsv` には継ぎ目ごとに、繋ぐ相手を誤っている確率を書き出します。この確率は細菌のデータで合わせた値なので、真核微生物では、値そのものより、確かめる継ぎ目の順番を決める目安として使ってください。
+
+ほかの出力ファイルは [出力](docs/outputs.md) にあります。
+
+## 精度
+
+公開されているリードを既定の設定で組み、[QUAST](https://quast.sourceforge.net/) 5.3.0 (`--split-scaffolds --min-contig 500`) で参照ゲノムと比べた結果です。
+
+| 株 | 誤結合 | 局所誤結合 | ゲノム被覆率 | NGA50 (N で切った値) | 配列の本数 | 総延長 |
+|---|---:|---:|---:|---:|---:|---:|
+| *Saccharomyces cerevisiae* S288C | 0 | 0 | 94.78% | 145,408 (97,779) | 234 | 11,614,484 |
+| *Schizosaccharomyces pombe* h⁻ smt0 | 0 | 4 | 97.23% | 383,500 (335,336) | 183 | 12,280,139 |
+| *Aspergillus nidulans* FGSC A4 | 40 | 11 | 99.15% | 435,196 (299,737) | 170 | 29,982,054 |
+
+- *A. nidulans* の誤結合には参照と読んだ株の違いが多く含まれます。開発中のバージョンで 1 か所ずつ調べたときは、組み立ての誤りと言えたのは 1 か所でした
+- この 3 株は Tsumugi の開発にも使い、設定の多くは S288C で決めました。ほかのデータでは結果が悪くなることがあります
+
+NGA50 は参照と食い違う場所で配列を切り、長い順に足していって参照の長さの半分に届いたときの長さです。局所誤結合は離れた所どうしを繋ぐ誤りより小さい、近い所での配列の抜けや重複です。
+
+リードと参照の番号は次のとおりです。
+
+| 株 | リード (SRA) | 参照 |
+|---|---|---|
+| *S. cerevisiae* S288C | SRR4074255 | GCA_002057635.1 |
+| *S. pombe* h⁻ smt0 | SRR6148597 | GCF_000002945.2 |
+| *A. nidulans* FGSC A4 | SRR7724122 | GCF_000011425.1 |
 
 ## 詳しい説明
 
-- [オプション](docs/options.md): 全オプション、処理の有効・無効、同時に指定できない組み合わせ
-- [出力](docs/outputs.md): 出力ファイルの一覧と、途中から再実行する方法
-- [継ぎ目の誤り確率](docs/junctions.md): `assembly.junctions.tsv` と `assembly.safe.fasta` の求め方、モデルの差し替え
-- [引き継ぎメモ](docs/handoff.md): 方針、Tsumiki から移したもの、未着手の項目
+- [オプション](docs/options.md)：全オプションと既定値、同時に指定できない組み合わせ
+- [出力](docs/outputs.md)：出力ファイルの一覧、途中からの再実行
+- [継ぎ目の誤り確率](docs/junctions.md)：確率の求め方と、モデルの差し替え
 
 ## ライセンス
 
-MIT License。詳細は [LICENSE.txt](LICENSE.txt) を参照してください。
+[MIT](LICENSE.txt)
