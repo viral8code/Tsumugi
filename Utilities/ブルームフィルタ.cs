@@ -31,6 +31,11 @@ namespace Tsumugi.Utilities
         /// </summary>
         private const long C_ブロック数の下限 = 1_024L;
 
+        /// <summary>
+        /// 1 度にまとめて引く数の上限
+        /// </summary>
+        public const int C_まとめて引く数 = 64;
+
         #endregion
 
         #region 内部変数
@@ -81,6 +86,31 @@ namespace Tsumugi.Utilities
             }
 
             return (l_全部 & 1UL) != 0UL;
+        }
+
+        /// <summary>
+        /// 入っているかもしれないかを、まとめて調べる (ブロックを先に全部読み、メモリの待ちを重ねてから答えを決める)
+        /// </summary>
+        /// <param name="p_ハッシュ群">調べる値のハッシュ (C_まとめて引く数 以下)</param>
+        /// <returns>i 番目が入っているかもしれなければ、i ビット目が 1</returns>
+        public ulong Get_候補の印(ReadOnlySpan<ulong> p_ハッシュ群)
+        {
+            // 1 ビット目だけを見て、ほとんどの外れをここで落とす
+            var l_残り = 0UL;
+            for (var l_番号 = 0; l_番号 < p_ハッシュ群.Length; l_番号++)
+            {
+                var l_ビット = (int)Get_混合(p_ハッシュ群[l_番号]) & 511;
+                l_残り |= (this._語[this.Get_ブロック先頭(p_ハッシュ群[l_番号]) + (l_ビット >> 6)] >> (l_ビット & 63) & 1UL) << l_番号;
+            }
+
+            var l_印 = 0UL;
+            for (; l_残り != 0UL; l_残り &= l_残り - 1UL)
+            {
+                var l_番号 = System.Numerics.BitOperations.TrailingZeroCount(l_残り);
+                l_印 |= this.Has候補(p_ハッシュ群[l_番号]) ? 1UL << l_番号 : 0UL;
+            }
+
+            return l_印;
         }
 
         /// <summary>

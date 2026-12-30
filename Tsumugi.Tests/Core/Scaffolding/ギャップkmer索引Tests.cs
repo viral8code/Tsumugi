@@ -91,10 +91,29 @@ namespace Tsumugi.Tests.Core
             l_リード群.Add(l_共有 + l_端群[3]);
             l_リード群.Add(Get_乱数配列(p_k長 + 50, l_乱数));
             l_リード群.Add(Get_乱数配列(p_k長 - 1, l_乱数));
+            var l_種長 = LocalAssembler.Get_種長(p_k長);
+            var l_ふるい = new ブルームフィルタ(l_新.A_キー数 * 3L);
+            foreach (var l_端 in l_端群)
+            {
+                var l_窓 = new SmallRollingKmer(l_種長);
+                foreach (var l_塩基 in l_端)
+                {
+                    if (l_窓.Is成功_追加(l_塩基, out var l_種))
+                    {
+                        l_ふるい.V_追加(ブルームフィルタ.Get_混合(l_種));
+                    }
+                }
+            }
+
+            // 長いリード (種と k-mer をまとめて引く数を超える) も混ぜる
+            l_リード群.Add(string.Concat(l_端群));
+            l_リード群.Add(string.Join(Get_乱数配列(2 * p_k長, l_乱数), l_端群));
+            l_リード群.Add(string.Join(C_曖昧な塩基, l_端群));
             foreach (var l_リード in l_リード群)
             {
                 var l_期待 = Get_一致するギャップ_前の作り(l_前, l_リード, p_k長);
                 var l_実際 = l_新.Get_一致するギャップ(l_リード);
+                Assert.Equal(l_期待?.ToList(), l_新.Get_一致するギャップ(l_リード, l_ふるい, l_種長)?.ToList());
                 Assert.Equal(l_期待 is null, l_実際 is null);
                 if (l_期待 is not null)
                 {

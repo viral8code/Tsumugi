@@ -5,7 +5,7 @@ namespace Tsumugi.Utilities
     /// <summary>
     /// 局所アセンブリ用の、ディスクを使わないインメモリの k-mer 集合
     /// </summary>
-    internal sealed class LocalKmerSet : IKmerLookup
+    internal sealed class LocalKmerSet : IKmerLookup, IDisposable
     {
         #region 内部変数
 
@@ -17,12 +17,12 @@ namespace Tsumugi.Utilities
         /// <summary>
         /// 信頼できる k-mer 集合 (k &lt;= 32)
         /// </summary>
-        private readonly HashSet<ulong>? _小;
+        private readonly 詰めたkmerの集合<ulong>? _小;
 
         /// <summary>
         /// 信頼できる k-mer 集合 (33 &lt;= k &lt;= 64)
         /// </summary>
-        private readonly HashSet<UInt128>? _中;
+        private readonly 詰めたkmerの集合<UInt128>? _中;
 
         /// <summary>
         /// 信頼できる k-mer 集合 (65 &lt;= k &lt;= 128)
@@ -47,11 +47,11 @@ namespace Tsumugi.Utilities
             this._k長 = p_k長;
             if (p_k長 <= 32)
             {
-                this._小 = [];
+                this._小 = new 詰めたkmerの集合<ulong>();
             }
             else if (p_k長 <= 64)
             {
-                this._中 = [];
+                this._中 = new 詰めたkmerの集合<UInt128>();
             }
             else if (p_k長 <= TrustedKmerIndex.C_パック値のk上限)
             {
@@ -73,7 +73,18 @@ namespace Tsumugi.Utilities
         /// <param name="p_kmer"></param>
         public void V_登録(ReadOnlySpan<byte> p_kmer)
         {
-            _ = this._小 is { } l_小 ? l_小.Add(TrustedKmerIndex.Get_正規形_小(p_kmer)) : this._中 is { } l_中 ? l_中.Add(TrustedKmerIndex.Get_正規形_中(p_kmer)) : this._長 is { } l_長 ? l_長.Add(TrustedKmerIndex.Get_正規形_長(p_kmer)) : this._大!.Add(KmerKey.Get_正規形(p_kmer));
+            if (this._小 is { } l_小)
+            {
+                l_小.V_追加(TrustedKmerIndex.Get_正規形_小(p_kmer));
+            }
+            else if (this._中 is { } l_中)
+            {
+                l_中.V_追加(TrustedKmerIndex.Get_正規形_中(p_kmer));
+            }
+            else
+            {
+                _ = this._長 is { } l_長 ? l_長.Add(TrustedKmerIndex.Get_正規形_長(p_kmer)) : this._大!.Add(KmerKey.Get_正規形(p_kmer));
+            }
         }
 
         /// <summary>
@@ -84,6 +95,20 @@ namespace Tsumugi.Utilities
         {
             if (p_配列.Length < this._k長)
             {
+                return;
+            }
+
+            if (this._小 is { } l_小)
+            {
+                var l_小さい窓 = new SmallRollingKmer(this._k長);
+                foreach (var l_塩基 in p_配列)
+                {
+                    if (l_小さい窓.Is成功_追加(l_塩基, out var l_鍵))
+                    {
+                        l_小.V_追加(l_鍵);
+                    }
+                }
+
                 return;
             }
 
@@ -104,9 +129,18 @@ namespace Tsumugi.Utilities
             var l_窓 = new RollingKmer(this._k長);
             foreach (var l_塩基 in p_配列)
             {
-                if (l_窓.Is成功_追加(l_塩基, out var l_鍵))
+                if (!l_窓.Is成功_追加(l_塩基, out var l_鍵))
                 {
-                    _ = this._小 is { } l_小 ? l_小.Add((ulong)l_鍵.A_下位) : this._中 is { } l_中 ? l_中.Add(l_鍵.A_下位) : this._長!.Add(l_鍵);
+                    continue;
+                }
+
+                if (this._中 is { } l_中)
+                {
+                    l_中.V_追加(l_鍵.A_下位);
+                }
+                else
+                {
+                    _ = this._長!.Add(l_鍵);
                 }
             }
         }
@@ -118,7 +152,7 @@ namespace Tsumugi.Utilities
         /// <returns></returns>
         public bool Haskmer(Span<byte> p_kmer)
         {
-            return this._小 is { } l_小 ? l_小.Contains(TrustedKmerIndex.Get_正規形_小(p_kmer)) : this._中 is { } l_中 ? l_中.Contains(TrustedKmerIndex.Get_正規形_中(p_kmer)) : this._長 is { } l_長 ? l_長.Contains(TrustedKmerIndex.Get_正規形_長(p_kmer)) : this._大!.Contains(KmerKey.Get_正規形(p_kmer));
+            return this._小 is { } l_小 ? l_小.Has鍵(TrustedKmerIndex.Get_正規形_小(p_kmer)) : this._中 is { } l_中 ? l_中.Has鍵(TrustedKmerIndex.Get_正規形_中(p_kmer)) : this._長 is { } l_長 ? l_長.Contains(TrustedKmerIndex.Get_正規形_長(p_kmer)) : this._大!.Contains(KmerKey.Get_正規形(p_kmer));
         }
 
         /// <summary>
@@ -129,7 +163,16 @@ namespace Tsumugi.Utilities
         /// <returns></returns>
         public bool Haskmer_正規形(UInt128 p_上位, UInt128 p_下位)
         {
-            return this._小 is { } l_小 ? l_小.Contains((ulong)p_下位) : this._中 is { } l_中 ? l_中.Contains(p_下位) : this._長!.Contains((p_上位, p_下位));
+            return this._小 is { } l_小 ? l_小.Has鍵((ulong)p_下位) : this._中 is { } l_中 ? l_中.Has鍵(p_下位) : this._長!.Contains((p_上位, p_下位));
+        }
+
+        /// <summary>
+        /// 使い回す枠を返す (このあとは使えない)
+        /// </summary>
+        public void Dispose()
+        {
+            this._小?.Dispose();
+            this._中?.Dispose();
         }
 
         #endregion

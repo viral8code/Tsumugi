@@ -1,5 +1,6 @@
 ﻿using Tsumugi.Commons;
 using Tsumugi.Cores.Scaffolding;
+using Tsumugi.Models.Evidence;
 using Tsumugi.Utilities;
 
 namespace Tsumugi.Tests.Core
@@ -83,6 +84,33 @@ namespace Tsumugi.Tests.Core
             Assert.False(LocalAssembler.Has種の候補(new string('C', 100), l_ふるい, C_種長の上限, 45));
             Assert.False(LocalAssembler.Has種の候補(new string('A', C_種長の上限 - 1), l_ふるい, C_種長の上限, C_種長の上限));
             Assert.False(LocalAssembler.Has種の候補(string.Empty, l_ふるい, C_種長の上限, 45));
+        }
+
+        /// <summary>
+        /// 溜めずに数だけ数えるギャップがあっても、ほかのギャップに残るリードは変わらない
+        /// </summary>
+        [Fact]
+        public void V_溜めないギャップがあってもほかのギャップのリードは変わらない()
+        {
+            List<読取証拠>?[] l_溜める = [[], []];
+            List<読取証拠>?[] l_溜めない = [null, []];
+            foreach (var l_プール in new[] { l_溜める, l_溜めない })
+            {
+                var l_遭遇数 = new int[2];
+                var l_乱数 = new Random(7);
+                for (var l_番号 = 0; l_番号 < 9_000; l_番号++)
+                {
+                    LocalAssembler.V_追加_局所リード(l_プール, l_遭遇数, l_乱数, l_番号 % 3 == 0 ? [0] : [0, 1], new 読取証拠(l_番号.ToString(), string.Empty));
+                }
+
+                Assert.Equal([9_000, 6_000], l_遭遇数);
+            }
+
+            Assert.Equal(4_000, l_溜める[0]!.Count);
+            Assert.Null(l_溜めない[0]);
+            Assert.Equal(4_000, l_溜める[1]!.Count);
+            Assert.Equal(l_溜める[1]!.Select(x => x.A_配列), l_溜めない[1]!.Select(x => x.A_配列));
+            Assert.Contains(l_溜める[1]!, x => int.Parse(x.A_配列) >= 6_001);
         }
 
         #endregion

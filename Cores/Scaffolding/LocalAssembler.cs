@@ -106,8 +106,9 @@ namespace Tsumugi.Cores.Scaffolding
             var l_未解決gap = Enumerable.Range(0, l_ギャップ一覧.Count).Where(g => l_結果[g] is null && l_局所リード[g].Count > 0).ToList();
             if (l_未解決gap.Count > 0)
             {
-                V_拡張回収_近傍thread(l_未解決gap, l_局所リード, p_ライブラリ群, p_k長);
-                _ = Parallel.ForEach(l_未解決gap, l_並列設定, g =>
+                // リードが 1 本も増えなかったギャップは、探し直しても同じ答えになる
+                var l_増えたgap = Get_拡張回収で増えたギャップ(l_未解決gap, l_局所リード, p_ライブラリ群, p_k長);
+                _ = Parallel.ForEach(l_増えたgap, l_並列設定, g =>
                 {
                     l_結果[g] = Get_適応kの局所結果(l_ギャップ一覧[g], l_局所リード[g], p_k長, out var l_判定);
                     l_判定群[g] = l_判定;
@@ -183,7 +184,7 @@ namespace Tsumugi.Cores.Scaffolding
                 return null;
             }
 
-            var l_集合 = new LocalKmerSet(p_k長);
+            using var l_集合 = new LocalKmerSet(p_k長);
             l_集合.V_登録_配列(p_ギャップ.A_左アンカー);
             l_集合.V_登録_配列(p_ギャップ.A_右アンカー);
             foreach (var l_証拠 in p_局所リード)
@@ -309,31 +310,7 @@ namespace Tsumugi.Cores.Scaffolding
         /// <returns>一致する k-mer があれば必ず true (無くても true になることがある)</returns>
         public static bool Has種の候補(string p_リード, ブルームフィルタ p_種のふるい, int p_種長, int p_k長)
         {
-            var l_間隔 = p_k長 - p_種長 + 1;
-            var l_窓 = new SmallRollingKmer(p_種長);
-            var l_読み終え = 0;
-            for (var l_種の位置 = l_間隔 - 1; l_種の位置 + p_種長 <= p_リード.Length; l_種の位置 += l_間隔)
-            {
-                if (l_種の位置 > l_読み終え)
-                {
-                    l_窓 = new SmallRollingKmer(p_種長);
-                    l_読み終え = l_種の位置;
-                }
-
-                var l_Is揃い = false;
-                var l_キー = 0UL;
-                for (; l_読み終え < l_種の位置 + p_種長; l_読み終え++)
-                {
-                    l_Is揃い = l_窓.Is成功_追加(p_リード[l_読み終え], out l_キー);
-                }
-
-                if (l_Is揃い && p_種のふるい.Has候補(ブルームフィルタ.Get_混合(l_キー)))
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            return ギャップkmer索引.Get_残る種の数(p_リード, p_種のふるい, p_種長, p_k長, new bool[ギャップkmer索引.Get_種の数(p_リード.Length, p_種長, p_k長)]) > 0;
         }
 
         /// <summary>
@@ -513,7 +490,7 @@ namespace Tsumugi.Cores.Scaffolding
 
                         foreach (var l_リード in FastqReader.Get_生リード列(l_パス))
                         {
-                            V_追加_局所リード(l_局所リード, l_遭遇数, l_乱数, Get_一致するギャップ_候補選別付き(p_アンカー索引, l_リード, p_k長, p_種のふるい, p_種長), new 読取証拠(l_リード, string.Empty));
+                            V_追加_局所リード(l_局所リード, l_遭遇数, l_乱数, Get_一致するギャップ(p_アンカー索引, l_リード, p_種のふるい, p_種長), new 読取証拠(l_リード, string.Empty));
                         }
                     }
                 }
@@ -529,7 +506,8 @@ namespace Tsumugi.Cores.Scaffolding
         /// <param name="p_局所リード">gap ごとの局所リード (該当 gap 分を直接更新する)</param>
         /// <param name="p_ライブラリ群">ライブラリごとのリードの組</param>
         /// <param name="p_k長"></param>
-        private static void V_拡張回収_近傍thread(List<int> p_未解決gap, List<読取証拠>[] p_局所リード, IReadOnlyList<(string A_順リード, string A_逆リード)> p_ライブラリ群, int p_k長)
+        /// <returns>局所リードが増えたギャップの番号</returns>
+        private static List<int> Get_拡張回収で増えたギャップ(List<int> p_未解決gap, List<読取証拠>[] p_局所リード, IReadOnlyList<(string A_順リード, string A_逆リード)> p_ライブラリ群, int p_k長)
         {
             var l_拡張索引 = new ギャップkmer索引(p_k長);
             var l_種長 = Get_種長(p_k長);
@@ -543,14 +521,15 @@ namespace Tsumugi.Cores.Scaffolding
 
             if (l_拡張索引.A_キー数 == 0)
             {
-                return;
+                return [];
             }
 
             var l_種のふるい = Get_種のふるい(p_未解決gap.SelectMany(x => p_局所リード[x]).Select(static x => x.A_配列), l_拡張索引.A_キー数, l_種長);
-            var l_拡張プール = new List<読取証拠>[p_未解決gap.Count];
+            // もう上限まで集まっているギャップは溜めても使わないので、乱数を同じだけ引くために数だけ数える (null)
+            var l_拡張プール = new List<読取証拠>?[p_未解決gap.Count];
             for (var l_未解決gapの番号 = 0; l_未解決gapの番号 < p_未解決gap.Count; l_未解決gapの番号++)
             {
-                l_拡張プール[l_未解決gapの番号] = [];
+                l_拡張プール[l_未解決gapの番号] = p_局所リード[p_未解決gap[l_未解決gapの番号]].Count < C_局所リード数の上限 ? [] : null;
             }
 
             var l_遭遇数 = new int[p_未解決gap.Count];
@@ -584,22 +563,24 @@ namespace Tsumugi.Cores.Scaffolding
 
                         foreach (var l_リード in FastqReader.Get_生リード列(l_パス))
                         {
-                            V_追加_局所リード(l_拡張プール, l_遭遇数, l_乱数, Get_一致するギャップ_候補選別付き(l_拡張索引, l_リード, p_k長, l_種のふるい, l_種長), new 読取証拠(l_リード, string.Empty));
+                            V_追加_局所リード(l_拡張プール, l_遭遇数, l_乱数, Get_一致するギャップ(l_拡張索引, l_リード, l_種のふるい, l_種長), new 読取証拠(l_リード, string.Empty));
                         }
                     }
                 }
             }
 
+            List<int> l_増えたgap = [];
             for (var l_未解決gapの番号 = 0; l_未解決gapの番号 < p_未解決gap.Count; l_未解決gapの番号++)
             {
-                if (l_拡張プール[l_未解決gapの番号].Count == 0)
+                if (l_拡張プール[l_未解決gapの番号] is not { Count: > 0 } l_プール)
                 {
                     continue;
                 }
 
                 var l_g = p_未解決gap[l_未解決gapの番号];
+                var l_前の数 = p_局所リード[l_g].Count;
                 var l_既存配列 = p_局所リード[l_g].Select(x => x.A_配列).ToHashSet(StringComparer.Ordinal);
-                foreach (var l_証拠 in l_拡張プール[l_未解決gapの番号])
+                foreach (var l_証拠 in l_プール)
                 {
                     if (p_局所リード[l_g].Count >= C_局所リード数の上限)
                     {
@@ -611,7 +592,14 @@ namespace Tsumugi.Cores.Scaffolding
                         p_局所リード[l_g].Add(l_証拠);
                     }
                 }
+
+                if (p_局所リード[l_g].Count > l_前の数)
+                {
+                    l_増えたgap.Add(l_g);
+                }
             }
+
+            return l_増えたgap;
         }
 
         /// <summary>
@@ -649,8 +637,8 @@ namespace Tsumugi.Cores.Scaffolding
                         var l_項目 = l_バッチ[i];
                         l_バッチ[i] = l_項目 with
                         {
-                            A_一致1 = Get_一致するギャップ_候補選別付き(p_索引, l_項目.A_順リード配列, p_k長, p_種のふるい, p_種長),
-                            A_一致2 = Get_一致するギャップ_候補選別付き(p_索引, l_項目.A_逆リード配列, p_k長, p_種のふるい, p_種長),
+                            A_一致1 = Get_一致するギャップ(p_索引, l_項目.A_順リード配列, p_種のふるい, p_種長),
+                            A_一致2 = Get_一致するギャップ(p_索引, l_項目.A_逆リード配列, p_種のふるい, p_種長),
                         };
                     });
                     foreach (var l_項目 in l_バッチ)
@@ -713,38 +701,37 @@ namespace Tsumugi.Cores.Scaffolding
         /// </summary>
         /// <param name="p_アンカー索引"></param>
         /// <param name="p_リード"></param>
-        /// <param name="p_k長"></param>
         /// <param name="p_種のふるい"></param>
         /// <param name="p_種長"></param>
         /// <returns></returns>
-        private static IReadOnlySet<int> Get_一致するギャップ_候補選別付き(ギャップkmer索引 p_アンカー索引, string p_リード, int p_k長, ブルームフィルタ p_種のふるい, int p_種長)
+        private static IReadOnlySet<int> Get_一致するギャップ(ギャップkmer索引 p_アンカー索引, string p_リード, ブルームフィルタ p_種のふるい, int p_種長)
         {
-            return p_リード.Length >= p_k長 && Has種の候補(p_リード, p_種のふるい, p_種長, p_k長) ? p_アンカー索引.Get_一致するギャップ(p_リード) ?? C_一致なし : C_一致なし;
+            return p_アンカー索引.Get_一致するギャップ(p_リード, p_種のふるい, p_種長) ?? C_一致なし;
         }
 
         /// <summary>
         /// 1 本ぶんの証拠をギャップの局所リードへ追加する
         /// </summary>
-        /// <param name="p_局所リード"></param>
+        /// <param name="p_局所リード">ギャップごとの局所リード (null のギャップは、数えて乱数を引くだけにする)</param>
         /// <param name="p_遭遇数">ギャップごとの遭遇数 (reservoir sampling 用)</param>
         /// <param name="p_乱数">選択に使う乱数 (固定シードで決定的にする)</param>
         /// <param name="p_ギャップ群"></param>
         /// <param name="p_証拠"></param>
-        private static void V_追加_局所リード(List<読取証拠>[] p_局所リード, int[] p_遭遇数, Random p_乱数, IEnumerable<int> p_ギャップ群, 読取証拠 p_証拠)
+        internal static void V_追加_局所リード(List<読取証拠>?[] p_局所リード, int[] p_遭遇数, Random p_乱数, IEnumerable<int> p_ギャップ群, 読取証拠 p_証拠)
         {
             foreach (var l_g in p_ギャップ群)
             {
                 p_遭遇数[l_g]++;
-                if (p_局所リード[l_g].Count < C_局所リード数の上限)
+                if ((p_局所リード[l_g]?.Count ?? p_遭遇数[l_g] - 1) < C_局所リード数の上限)
                 {
-                    p_局所リード[l_g].Add(p_証拠);
+                    p_局所リード[l_g]?.Add(p_証拠);
                     continue;
                 }
 
                 var l_置き換え位置 = p_乱数.Next(p_遭遇数[l_g]);
-                if (l_置き換え位置 < C_局所リード数の上限)
+                if (l_置き換え位置 < C_局所リード数の上限 && p_局所リード[l_g] is { } l_リード群)
                 {
-                    p_局所リード[l_g][l_置き換え位置] = p_証拠;
+                    l_リード群[l_置き換え位置] = p_証拠;
                 }
             }
         }

@@ -170,22 +170,17 @@ namespace Tsumugi.Utilities
             var l_左逆 = Get_逆相補パック(p_左のkmer);
             var l_作業域 = Get_作業域();
             var l_節点 = l_作業域.A_節点;
-            var l_状態群 = l_作業域.A_状態群;
-            var l_深さ群 = l_作業域.A_深さ群;
             var l_到達済み = l_作業域.A_到達済み;
             var l_多重到達 = l_作業域.A_多重到達;
             var l_キュー = l_作業域.A_キュー;
             l_節点.Add((-1, 0));
-            l_状態群.Add((l_A_上位, l_A_下位, l_左逆.A_上位, l_左逆.A_下位));
-            l_深さ群.Add(0);
             l_多重到達.Add(false);
-            l_キュー.Enqueue(0);
+            l_キュー.Enqueue((0, 0, l_A_上位, l_A_下位, l_左逆.A_上位, l_左逆.A_下位));
             var l_見つかった経路 = new List<string>();
+            var l_辞書の深さ = 0;
             while (l_キュー.Count > 0)
             {
-                var l_現在 = l_キュー.Dequeue();
-                var (l_順上, l_順下, l_逆上, l_逆下) = l_状態群[l_現在];
-                var l_継ぎ足した数 = l_深さ群[l_現在];
+                var (l_現在, l_継ぎ足した数, l_順上, l_順下, l_逆上, l_逆下) = l_キュー.Dequeue();
                 var l_埋める長さ = l_継ぎ足した数 - p_k長;
                 if (l_埋める長さ > p_最大長)
                 {
@@ -218,6 +213,13 @@ namespace Tsumugi.Utilities
                     return (null, ギャップ充填判定.探索打切り);
                 }
 
+                // 幅優先なので、ここで足す状態の深さは減らない。深さが進んだら、前の深さの状態はもう引かない
+                if (l_継ぎ足した数 != l_辞書の深さ)
+                {
+                    l_到達済み.Clear();
+                    l_辞書の深さ = l_継ぎ足した数;
+                }
+
                 var l_ずらし順上 = ((l_順上 << 2) | (l_順下 >> 126)) & l_上位マスク;
                 var l_ずらし順下 = (l_順下 << 2) & l_下位マスク;
                 var l_ずらし逆下 = (l_逆下 >> 2) | (l_逆上 << 126);
@@ -243,8 +245,7 @@ namespace Tsumugi.Utilities
                         continue;
                     }
 
-                    var l_深さ = l_継ぎ足した数 + 1;
-                    var l_鍵 = (l_ずらし順上, l_新順下, l_深さ);
+                    var l_鍵 = (l_ずらし順上, l_新順下);
                     if (l_到達済み.TryGetValue(l_鍵, out var l_既存))
                     {
                         l_多重到達[l_既存] = true;
@@ -253,10 +254,8 @@ namespace Tsumugi.Utilities
 
                     l_到達済み[l_鍵] = l_節点.Count;
                     l_節点.Add((l_現在, l_塩基));
-                    l_状態群.Add((l_ずらし順上, l_新順下, l_新逆上, l_新逆下));
-                    l_深さ群.Add(l_深さ);
                     l_多重到達.Add(false);
-                    l_キュー.Enqueue(l_節点.Count - 1);
+                    l_キュー.Enqueue((l_節点.Count - 1, l_継ぎ足した数 + 1, l_ずらし順上, l_新順下, l_新逆上, l_新逆下));
                 }
             }
 
