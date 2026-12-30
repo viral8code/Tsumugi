@@ -13,8 +13,8 @@
 ## 動作環境
 
 - Windows (x64)
-- Linux (x64)：開発中のバージョンで動作を確認しています
-- Linux (arm64) / macOS：動作は確認していません
+- Linux (x64)：開発中のバージョンで動作を確認しています。Releases で配る実行ファイルは glibc 2.34 以上が必要です (Ubuntu 22.04・Debian 12・RHEL 9 以降)
+- Linux (arm64) / macOS：Releases で実行ファイルを配りますが、動作は確認していません
 
 ペアエンドのリードを 8 スレッドの Windows で組んだときの目安です。時間はほかの処理の混み具合で変わります。
 
@@ -39,7 +39,7 @@ Windows (PowerShell):
 .\Tsumugi.exe -h
 ```
 
-Linux:
+Linux / macOS:
 
 ```bash
 ./Tsumugi -h
@@ -71,7 +71,7 @@ dotnet publish Tsumugi.csproj -c Release -p:PublishAot=false -o publish
 
 ## 使い方
 
-このあとの例は Windows の書き方で、`Tsumugi.exe` のあるフォルダで実行します。Linux では `.\Tsumugi.exe` を `./Tsumugi` に読み替えてください。
+このあとの例は Windows の書き方で、`Tsumugi.exe` のあるフォルダで実行します。Linux と macOS では `.\Tsumugi.exe` を `./Tsumugi` に読み替えてください。
 
 ペアエンド:
 
