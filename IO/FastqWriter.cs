@@ -36,6 +36,16 @@ namespace Tsumugi.IO
         }
 
         /// <summary>
+        /// FASTQ の行にしてあるバイト列を、そのまま書き出す
+        /// </summary>
+        /// <param name="p_行群">改行まで含む行の並び</param>
+        public void V_書き込み_まとめて(ReadOnlySpan<byte> p_行群)
+        {
+            this._書き込み.Flush();
+            this._書き込み.BaseStream.Write(p_行群);
+        }
+
+        /// <summary>
         /// 保持している資源を解放する
         /// </summary>
         public void Dispose()

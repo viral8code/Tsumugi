@@ -183,6 +183,36 @@ namespace Tsumugi.Tests.Core
             Assert.Equal(!p_Is明示指定, File.ReadLines(l_浅い).SequenceEqual(File.ReadLines(l_訂正済み)));
         }
 
+        /// <summary>
+        /// ペアを同時に訂正しても、1 スレッドで順に訂正したときと、リードも誤りの無い区間の度数も同じ
+        /// </summary>
+        [Fact]
+        public void V_訂正_ペアを同時に進めても順に進めたときと同じ()
+        {
+            var l_乱数 = new Random(20261230);
+            var l_ゲノム = new string([.. Enumerable.Range(0, C_ゲノム長).Select(_ => Consts.塩基文字[l_乱数.Next(4)])]);
+            var l_深い1 = this.Get_パス(C_ファイル名_深い1);
+            var l_深い2 = this.Get_パス(C_ファイル名_深い2);
+            _ = V_書く_ペア(l_乱数, l_ゲノム, 4_000, l_深い1, l_深い2);
+            List<byte[]> l_結果 = [];
+            foreach (var l_スレッド数 in new[] { 1, 4 })
+            {
+                ConfigurationManager.A_実行時引数 = new Parameters
+                {
+                    A_k長 = C_訂正のk長,
+                    A_エラー訂正k長 = C_訂正のk長,
+                    A_スレッド数 = l_スレッド数
+                };
+                var l_度数 = ErrorCorrector.V_訂正_リードファイル(l_深い1, l_深い2, this._一時ディレクトリ, this.Get_パス(C_ファイル名_訂正済み深い1), this.Get_パス(C_ファイル名_訂正済み深い2), ConfigurationManager.A_実行時引数.A_Phredオフセット);
+                Assert.NotNull(l_度数);
+                l_度数.V_書き出し(this.Get_パス(C_ファイル名_単独で訂正));
+                l_結果.AddRange(new[] { C_ファイル名_訂正済み深い1, C_ファイル名_訂正済み深い2, C_ファイル名_単独で訂正 }.Select(x => File.ReadAllBytes(this.Get_パス(x))));
+            }
+
+            Assert.NotEqual(File.ReadAllBytes(l_深い1), l_結果[0]);
+            Assert.Equal(l_結果[..3], l_結果[3..]);
+        }
+
         #endregion
 
         #region 内部メソッド

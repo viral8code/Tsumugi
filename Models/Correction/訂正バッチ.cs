@@ -34,6 +34,16 @@ namespace Tsumugi.Models.Correction
         /// </summary>
         public 訂正結果[] A_結果群 { get; } = new 訂正結果[ErrorCorrector.C_訂正バッチサイズ];
 
+        /// <summary>
+        /// 訂正を終えたリードを FASTQ にしたバイト列 (ArrayPool から借りた配列。書き出したら返す)
+        /// </summary>
+        public Memory<byte> A_書き出す分 { get; set; }
+
+        /// <summary>
+        /// 書き出す分ができた合図
+        /// </summary>
+        public TaskCompletionSource A_完了 { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
         #endregion
     }
 }

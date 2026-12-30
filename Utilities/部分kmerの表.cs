@@ -53,6 +53,26 @@ namespace Tsumugi.Utilities
         }
 
         /// <summary>
+        /// 右詰めの 2 bit パック値の k-mer の組から表を作る (組ごとに並列に載せる)
+        /// </summary>
+        /// <param name="p_パック値群">信頼できる k-mer の組 (どちらの向きでもよい)</param>
+        /// <param name="p_k長">k 長 (C_部分長 以上 64 以下)</param>
+        /// <param name="p_スレッド数">並列の数</param>
+        /// <returns>作った表 (1 件ずつ渡したときと同じ)</returns>
+        public static 部分kmerの表 Get_作成(UInt128[][] p_パック値群, int p_k長, int p_スレッド数)
+        {
+            var l_表 = new 部分kmerの表();
+            _ = Parallel.ForEach(p_パック値群, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, p_スレッド数) }, x =>
+            {
+                foreach (var l_パック値 in x)
+                {
+                    l_表.V_登録(l_パック値, p_k長);
+                }
+            });
+            return l_表;
+        }
+
+        /// <summary>
         /// 1 つの k-mer の短い並びを、順鎖と逆相補の両方で表に載せる (同時に呼んでよい)
         /// </summary>
         /// <param name="p_パック値">右詰めの 2 bit パック値 (先頭の塩基が上位)</param>

@@ -884,6 +884,50 @@ namespace Tsumugi.Utilities
         }
 
         /// <summary>
+        /// 出現回数がカットオフ以上の k-mer を、引くための集合を作らずに、正規形の右詰めの 2 bit パック値で取り出す (k &lt;= 64)<br/>
+        /// 数えた結果のファイルはここで消えるので、このあとにカットオフを適用することはできない
+        /// </summary>
+        /// <param name="p_カットオフ">残すために必要な出現回数</param>
+        /// <returns>重なりの無い k-mer の組 (選ばれるものは V_適用_カットオフ と同じ)</returns>
+        public UInt128[][] Get_採用パック値群(ulong p_カットオフ)
+        {
+            if (this._k長 > 64)
+            {
+                throw new InvalidOperationException(nameof(Get_採用パック値群));
+            }
+
+            var l_ファイル群 = this.Get_統合結果群();
+            var l_パック長 = (this._k長 + 3) / 4;
+            var l_余りビット = (8 * l_パック長) - (2 * this._k長);
+            var l_採用群 = new UInt128[l_ファイル群.Count][];
+            var l_種類数 = this.A_残さなかった数;
+            _ = Parallel.For(0, l_ファイル群.Count, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, ConfigurationManager.A_実行時引数.A_スレッド数) }, s =>
+            {
+                List<UInt128> l_採用 = [];
+                var l_シャードの種類数 = 0L;
+                V_走査_エントリ(l_ファイル群[s], l_パック長, (l_パック済み, l_出現回数) =>
+                {
+                    l_シャードの種類数++;
+                    if (l_出現回数 >= p_カットオフ)
+                    {
+                        l_採用.Add(Get_正規形_読み替え(l_パック済み, l_余りビット, this._k長).A_下位);
+                    }
+                });
+                l_採用群[s] = [.. l_採用];
+                _ = Interlocked.Add(ref l_種類数, l_シャードの種類数);
+            });
+            Logger.V_出力(メッセージID.kmer種類数, (ulong)l_種類数);
+            Logger.V_出力(メッセージID.採用kmer数, (ulong)l_採用群.Sum(static x => (long)x.Length));
+            foreach (var l_ファイル in l_ファイル群)
+            {
+                l_ファイル.V_削除();
+            }
+
+            this._統合結果群 = null;
+            return l_採用群;
+        }
+
+        /// <summary>
         /// k-mer が unitig の開始点かどうか
         /// </summary>
         /// <param name="p_kmer"></param>

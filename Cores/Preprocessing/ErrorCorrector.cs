@@ -1,4 +1,7 @@
-﻿using System.Collections.Concurrent;
+﻿using System.Buffers;
+using System.Collections.Concurrent;
+using System.Runtime.InteropServices;
+using System.Text;
 using Tsumugi.Commons;
 using Tsumugi.Cores.Pipeline;
 using Tsumugi.IO;
@@ -28,7 +31,7 @@ namespace Tsumugi.Cores.Preprocessing
         /// <summary>
         /// 1 バッチあたりのリード数
         /// </summary>
-        internal const int C_訂正バッチサイズ = 20_000;
+        internal const int C_訂正バッチサイズ = 2_000;
 
         /// <summary>
         /// 改善数の控えが確かな値であることを表す種類
@@ -39,11 +42,6 @@ namespace Tsumugi.Cores.Preprocessing
         /// 改善数の控えが上界 (それ以下と分かっているだけ) であることを表す種類
         /// </summary>
         private const byte C_控え_上界 = 2;
-
-        /// <summary>
-        /// 読み込み・訂正・書き出しの間に溜めておくバッチ数
-        /// </summary>
-        private const int C_先読みするバッチ数 = 2;
 
         /// <summary>
         /// 短い並びの表の、並びの長さ
@@ -117,21 +115,62 @@ namespace Tsumugi.Cores.Preprocessing
 
             using (var l_kmerインデックス = KmerCounting.Get_カットオフを決めた索引(l_訂正用一時ディレクトリ, l_k長, l_ファイル群, l_設定))
             {
+                var l_計測_表 = new StageTimer("error-correction-tables");
                 var l_Is決まらない = KmerCutoffSelector.Is決まらない(l_設定, l_kmerインデックス);
-                l_kmerインデックス.V_適用_カットオフ(l_設定.A_kmerカットオフ);
+                var l_採用群 = l_k長 <= 64 ? l_kmerインデックス.Get_採用パック値群(l_設定.A_kmerカットオフ) : null;
+                if (l_採用群 is null)
+                {
+                    l_kmerインデックス.V_適用_カットオフ(l_設定.A_kmerカットオフ);
+                }
+
                 l_度数?.A_単一コピー平均 = ConfigurationManager.A_スペクトルモデル?.A_単一コピー平均 ?? 0D;
-                var l_部分表 = !l_Is決まらない && Is部分表を使う(l_k長) ? 部分kmerの表.Get_作成(l_kmerインデックス.Get_信頼パック値一覧(), l_k長, l_設定.A_スレッド数) : null;
-                var l_信頼表 = l_k長 <= 64 ? new 信頼kmer表(l_kmerインデックス.Get_信頼パック値一覧(), l_kmerインデックス.A_信頼kmer数) : null;
+                // 引くだけの表は 1 スレッドで作るので、その間に短い並びの表も作る
+                var l_信頼表の用意 = l_採用群 is null ? null : Task.Run(() => new 信頼kmer表(l_採用群.SelectMany(static x => x), l_採用群.Sum(static x => x.Length)));
+                var l_部分表 = l_採用群 is not null && !l_Is決まらない && Is部分表を使う(l_k長) ? 部分kmerの表.Get_作成(l_採用群, l_k長, l_設定.A_スレッド数) : null;
+                var l_信頼表 = l_信頼表の用意?.GetAwaiter().GetResult();
+                l_計測_表.Dispose();
+                using var l_計測_訂正 = new StageTimer("error-correction-reads");
                 var l_最大反復数 = l_Is決まらない ? 0 : C_最大反復数;
                 Logger.V_出力(l_Is決まらない ? メッセージID.エラー訂正_カットオフ不明 : メッセージID.エラー訂正_訂正開始);
                 foreach (var l_ライブラリ in p_ライブラリ群)
                 {
-                    var l_統計1 = Get_訂正統計_ファイル(l_ライブラリ.A_順リード, l_ライブラリ.A_出力先1, l_kmerインデックス, l_k長, l_最大反復数, l_度数, l_部分表, l_信頼表);
-                    Logger.V_出力(メッセージID.エラー訂正_ファイル別統計, Path.GetFileName(l_ライブラリ.A_順リード), l_統計1.A_訂正されたリード数, l_統計1.A_総リード数, l_統計1.A_総訂正塩基数);
-                    if (l_ライブラリ.A_逆リード is { } l_逆リード && l_ライブラリ.A_出力先2 is { } l_出力先2)
+                    // 1 スレッドの読み込みを待たずに済むよう、ペアの 2 ファイルは同時に進める
+                    ファイル訂正統計? l_統計2 = null;
+                    var l_Is同時 = l_ライブラリ is { A_逆リード: not null, A_出力先2: not null } && l_設定.A_スレッド数 > 1;
+                    var l_スレッド数 = l_Is同時 ? (l_設定.A_スレッド数 + 1) / 2 : Math.Max(1, l_設定.A_スレッド数);
+                    void V_訂正_逆リード()
                     {
-                        var l_統計2 = Get_訂正統計_ファイル(l_逆リード, l_出力先2, l_kmerインデックス, l_k長, l_最大反復数, l_度数, l_部分表, l_信頼表);
-                        Logger.V_出力(メッセージID.エラー訂正_ファイル別統計, Path.GetFileName(l_逆リード), l_統計2.A_訂正されたリード数, l_統計2.A_総リード数, l_統計2.A_総訂正塩基数);
+                        if (l_ライブラリ.A_逆リード is { } l_逆リード && l_ライブラリ.A_出力先2 is { } l_出力先2)
+                        {
+                            l_統計2 = Get_訂正統計_ファイル(l_逆リード, l_出力先2, l_kmerインデックス, l_k長, l_最大反復数, l_スレッド数, l_度数, l_部分表, l_信頼表);
+                        }
+                    }
+
+                    var l_逆の訂正 = l_Is同時 ? Task.Run(V_訂正_逆リード) : null;
+                    ファイル訂正統計 l_統計1;
+                    try
+                    {
+                        l_統計1 = Get_訂正統計_ファイル(l_ライブラリ.A_順リード, l_ライブラリ.A_出力先1, l_kmerインデックス, l_k長, l_最大反復数, l_スレッド数, l_度数, l_部分表, l_信頼表);
+                    }
+                    finally
+                    {
+                        // 索引を片付ける前に、もう片方が必ず終わっているようにする
+                        l_逆の訂正?.ContinueWith(static _ => { }, TaskScheduler.Default).Wait();
+                    }
+
+                    if (l_逆の訂正 is null)
+                    {
+                        V_訂正_逆リード();
+                    }
+                    else
+                    {
+                        l_逆の訂正.GetAwaiter().GetResult();
+                    }
+
+                    Logger.V_出力(メッセージID.エラー訂正_ファイル別統計, Path.GetFileName(l_ライブラリ.A_順リード), l_統計1.A_訂正されたリード数, l_統計1.A_総リード数, l_統計1.A_総訂正塩基数);
+                    if (l_統計2 is { } l_逆の統計)
+                    {
+                        Logger.V_出力(メッセージID.エラー訂正_ファイル別統計, Path.GetFileName(l_ライブラリ.A_逆リード), l_逆の統計.A_訂正されたリード数, l_逆の統計.A_総リード数, l_逆の統計.A_総訂正塩基数);
                     }
                 }
             }
@@ -256,68 +295,93 @@ namespace Tsumugi.Cores.Preprocessing
         /// <param name="p_kmerインデックス">信頼できる k-mer 集合</param>
         /// <param name="p_k長">k 長</param>
         /// <param name="p_最大反復数">1 リードで置き換える塩基の数の上限、0 ならリードを変えない</param>
+        /// <param name="p_スレッド数">訂正の計算に使うスレッド数</param>
         /// <param name="p_度数">訂正の前後の誤りの無い区間を数える先、数えなければ null</param>
         /// <param name="p_部分表">信頼できる k-mer の短い並びの表、使わなければ null</param>
         /// <param name="p_信頼表">信頼できる k-mer を写した表、使わなければ null</param>
         /// <returns>訂正の集計</returns>
-        private static ファイル訂正統計 Get_訂正統計_ファイル(string p_入力パス, string p_出力パス, TrustedKmerIndex p_kmerインデックス, int p_k長, int p_最大反復数, 無誤り区間の度数? p_度数, 部分kmerの表? p_部分表, 信頼kmer表? p_信頼表)
+        private static ファイル訂正統計 Get_訂正統計_ファイル(string p_入力パス, string p_出力パス, TrustedKmerIndex p_kmerインデックス, int p_k長, int p_最大反復数, int p_スレッド数, 無誤り区間の度数? p_度数, 部分kmerの表? p_部分表, 信頼kmer表? p_信頼表)
         {
             var l_総リード数 = 0;
             var l_訂正されたリード数 = 0;
             var l_総訂正塩基数 = 0;
-            var l_スレッド数 = Math.Max(1, ConfigurationManager.A_実行時引数.A_スレッド数);
             using var l_中断 = new CancellationTokenSource();
-            using var l_読込済み = new BlockingCollection<訂正バッチ>(C_先読みするバッチ数);
-            using var l_訂正済み = new BlockingCollection<訂正バッチ>(C_先読みするバッチ数);
-            var l_読み込み = Task.Run(() => V_読込_バッチ群(p_入力パス, l_読込済み, l_中断));
-            var l_書き出し = Task.Run(() => V_書出_バッチ群(p_出力パス, l_訂正済み, l_中断));
-            try
+            // 書き出しは入力の順に行うので、訂正を待つ列とは別に、読んだ順の列を持つ
+            using var l_訂正待ち = new BlockingCollection<訂正バッチ>(2 * p_スレッド数);
+            using var l_読んだ順 = new BlockingCollection<訂正バッチ>(4 * p_スレッド数);
+            void V_訂正()
             {
-                foreach (var l_バッチ in l_読込済み.GetConsumingEnumerable(l_中断.Token))
+                foreach (var l_バッチ in l_訂正待ち.GetConsumingEnumerable(l_中断.Token))
                 {
-                    l_総リード数 += l_バッチ.A_件数;
-                    _ = Parallel.For(0, l_バッチ.A_件数, new ParallelOptions { MaxDegreeOfParallelism = l_スレッド数 }, i =>
+                    for (var l_番号 = 0; l_番号 < l_バッチ.A_件数; l_番号++)
                     {
-                        l_バッチ.A_結果群[i] = Get_訂正結果(l_バッチ.A_塩基列群[i], p_kmerインデックス, p_k長, p_最大反復数, p_度数, p_部分表, p_信頼表);
-                    });
-                    for (var l_件数の番号 = 0; l_件数の番号 < l_バッチ.A_件数; l_件数の番号++)
-                    {
-                        if (l_バッチ.A_結果群[l_件数の番号].A_訂正数 > 0)
-                        {
-                            l_訂正されたリード数++;
-                            l_総訂正塩基数 += l_バッチ.A_結果群[l_件数の番号].A_訂正数;
-                        }
+                        l_バッチ.A_結果群[l_番号] = Get_訂正結果(l_バッチ.A_塩基列群[l_番号], p_kmerインデックス, p_k長, p_最大反復数, p_度数, p_部分表, p_信頼表);
                     }
 
-                    l_訂正済み.Add(l_バッチ, l_中断.Token);
+                    var l_訂正数群 = l_バッチ.A_結果群.AsSpan(0, l_バッチ.A_件数);
+                    var (l_訂正した本数, l_訂正した塩基数) = (0, 0);
+                    foreach (var l_結果 in l_訂正数群)
+                    {
+                        l_訂正した本数 += l_結果.A_訂正数 > 0 ? 1 : 0;
+                        l_訂正した塩基数 += l_結果.A_訂正数;
+                    }
+
+                    _ = Interlocked.Add(ref l_総リード数, l_バッチ.A_件数);
+                    _ = Interlocked.Add(ref l_訂正されたリード数, l_訂正した本数);
+                    _ = Interlocked.Add(ref l_総訂正塩基数, l_訂正した塩基数);
+                    V_作成_書き出す分(l_バッチ);
+                    l_バッチ.A_完了.SetResult();
                 }
             }
-            catch (OperationCanceledException) when (l_中断.IsCancellationRequested)
+
+            Task[] l_作業群 = [
+                Get_作業(() => V_読込_バッチ群(p_入力パス, l_訂正待ち, l_読んだ順, l_中断.Token), l_中断),
+                Get_作業(() => V_書出_バッチ群(p_出力パス, l_読んだ順, l_中断.Token), l_中断),
+                .. Enumerable.Range(0, p_スレッド数).Select(_ => Get_作業(V_訂正, l_中断))];
+
+            // どれかが失敗しても、列を片付ける前に全部が終わるのを待つ
+            Task.WhenAll(l_作業群).ContinueWith(static _ => { }, TaskScheduler.Default).Wait();
+            foreach (var l_作業 in l_作業群)
             {
-            }
-            catch
-            {
-                l_中断.Cancel();
-                throw;
-            }
-            finally
-            {
-                l_訂正済み.CompleteAdding();
-                Task.WhenAll(l_読み込み, l_書き出し).ContinueWith(static _ => { }, TaskScheduler.Default).Wait();
+                l_作業.GetAwaiter().GetResult();
             }
 
-            l_読み込み.GetAwaiter().GetResult();
-            l_書き出し.GetAwaiter().GetResult();
             return new ファイル訂正統計(l_総リード数, l_訂正されたリード数, l_総訂正塩基数);
+        }
+
+        /// <summary>
+        /// 専用のスレッドで処理を動かす (失敗したらほかの作業を止め、止められただけなら失敗にしない)
+        /// </summary>
+        /// <param name="p_処理">動かす処理</param>
+        /// <param name="p_中断">どこかで失敗したときに止める合図</param>
+        /// <returns>終わりを待つ先</returns>
+        private static Task Get_作業(Action p_処理, CancellationTokenSource p_中断)
+        {
+            return Task.Factory.StartNew(() =>
+            {
+                try
+                {
+                    p_処理();
+                }
+                catch (OperationCanceledException) when (p_中断.IsCancellationRequested)
+                {
+                }
+                catch
+                {
+                    p_中断.Cancel();
+                    throw;
+                }
+            }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
         }
 
         /// <summary>
         /// リードをバッチに詰めて順に渡す
         /// </summary>
         /// <param name="p_入力パス">訂正するリードのパス</param>
-        /// <param name="p_渡し先">読み込んだバッチの渡し先</param>
-        /// <param name="p_中断">どこかで失敗したときに止める合図</param>
-        private static void V_読込_バッチ群(string p_入力パス, BlockingCollection<訂正バッチ> p_渡し先, CancellationTokenSource p_中断)
+        /// <param name="p_訂正待ち">訂正するスレッドへの渡し先</param>
+        /// <param name="p_読んだ順">書き出すスレッドへの渡し先</param>
+        /// <param name="p_中断"></param>
+        private static void V_読込_バッチ群(string p_入力パス, BlockingCollection<訂正バッチ> p_訂正待ち, BlockingCollection<訂正バッチ> p_読んだ順, CancellationToken p_中断)
         {
             try
             {
@@ -334,55 +398,74 @@ namespace Tsumugi.Cores.Preprocessing
                         l_バッチ.A_件数++;
                     }
 
-                    p_渡し先.Add(l_バッチ, p_中断.Token);
+                    p_読んだ順.Add(l_バッチ, p_中断);
+                    p_訂正待ち.Add(l_バッチ, p_中断);
                 }
-            }
-            catch (OperationCanceledException) when (p_中断.IsCancellationRequested)
-            {
-            }
-            catch
-            {
-                p_中断.Cancel();
-                throw;
             }
             finally
             {
-                p_渡し先.CompleteAdding();
+                p_訂正待ち.CompleteAdding();
+                p_読んだ順.CompleteAdding();
             }
         }
 
         /// <summary>
-        /// 訂正を終えたバッチを、受け取った順に書き出す
+        /// 訂正を終えたバッチを FASTQ のバイト列にする (書き出すスレッドは 1 つなので、文字の変換は訂正するスレッドで済ませる)
+        /// </summary>
+        /// <param name="p_バッチ">訂正を終えたバッチ</param>
+        private static void V_作成_書き出す分(訂正バッチ p_バッチ)
+        {
+            var l_改行 = Encoding.UTF8.GetBytes(Environment.NewLine);
+            var l_大きさ = 0;
+            for (var l_番号 = 0; l_番号 < p_バッチ.A_件数; l_番号++)
+            {
+                l_大きさ += Encoding.UTF8.GetByteCount(p_バッチ.A_ID群[l_番号]) + p_バッチ.A_結果群[l_番号].A_塩基列.Length + 1 + Encoding.UTF8.GetByteCount(p_バッチ.A_クオリティ群[l_番号]) + (4 * l_改行.Length);
+            }
+
+            var l_書き出す分 = ArrayPool<byte>.Shared.Rent(l_大きさ);
+            var l_書いた数 = 0;
+            void V_足す_改行()
+            {
+                l_改行.CopyTo(l_書き出す分, l_書いた数);
+                l_書いた数 += l_改行.Length;
+            }
+
+            for (var l_番号 = 0; l_番号 < p_バッチ.A_件数; l_番号++)
+            {
+                l_書いた数 += Encoding.UTF8.GetBytes(p_バッチ.A_ID群[l_番号], l_書き出す分.AsSpan(l_書いた数));
+                V_足す_改行();
+                foreach (var l_塩基ID in p_バッチ.A_結果群[l_番号].A_塩基列)
+                {
+                    l_書き出す分[l_書いた数++] = (byte)Util.Get_塩基文字(l_塩基ID);
+                }
+
+                V_足す_改行();
+                l_書き出す分[l_書いた数++] = (byte)'+';
+                V_足す_改行();
+                l_書いた数 += Encoding.UTF8.GetBytes(p_バッチ.A_クオリティ群[l_番号], l_書き出す分.AsSpan(l_書いた数));
+                V_足す_改行();
+            }
+
+            p_バッチ.A_書き出す分 = l_書き出す分.AsMemory(0, l_書いた数);
+        }
+
+        /// <summary>
+        /// 訂正を終えたバッチを、読んだ順に書き出す
         /// </summary>
         /// <param name="p_出力パス">書き出し先</param>
-        /// <param name="p_受け取り元">訂正を終えたバッチ</param>
-        /// <param name="p_中断">どこかで失敗したときに止める合図</param>
-        private static void V_書出_バッチ群(string p_出力パス, BlockingCollection<訂正バッチ> p_受け取り元, CancellationTokenSource p_中断)
+        /// <param name="p_読んだ順">読んだ順のバッチ</param>
+        /// <param name="p_中断"></param>
+        private static void V_書出_バッチ群(string p_出力パス, BlockingCollection<訂正バッチ> p_読んだ順, CancellationToken p_中断)
         {
-            try
+            using var l_書き込み = new FastqWriter(p_出力パス);
+            foreach (var l_バッチ in p_読んだ順.GetConsumingEnumerable(p_中断))
             {
-                using var l_書き込み = new FastqWriter(p_出力パス);
-                foreach (var l_バッチ in p_受け取り元.GetConsumingEnumerable(p_中断.Token))
+                l_バッチ.A_完了.Task.Wait(p_中断);
+                l_書き込み.V_書き込み_まとめて(l_バッチ.A_書き出す分.Span);
+                if (MemoryMarshal.TryGetArray(l_バッチ.A_書き出す分, out ArraySegment<byte> l_返す分))
                 {
-                    for (var l_件数の番号 = 0; l_件数の番号 < l_バッチ.A_件数; l_件数の番号++)
-                    {
-                        l_書き込み.V_書き込み(l_バッチ.A_ID群[l_件数の番号], string.Create(l_バッチ.A_結果群[l_件数の番号].A_塩基列.Length, l_バッチ.A_結果群[l_件数の番号].A_塩基列, static (l_文字, l_塩基列) =>
-                        {
-                            for (var l_塩基列の位置 = 0; l_塩基列の位置 < l_塩基列.Length; l_塩基列の位置++)
-                            {
-                                l_文字[l_塩基列の位置] = Util.Get_塩基文字(l_塩基列[l_塩基列の位置]);
-                            }
-                        }), l_バッチ.A_クオリティ群[l_件数の番号]);
-                    }
+                    ArrayPool<byte>.Shared.Return(l_返す分.Array!);
                 }
-            }
-            catch (OperationCanceledException) when (p_中断.IsCancellationRequested)
-            {
-            }
-            catch
-            {
-                p_中断.Cancel();
-                throw;
             }
         }
 

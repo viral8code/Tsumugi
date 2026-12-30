@@ -115,6 +115,47 @@ namespace Tsumugi.Tests.Core
         }
 
         /// <summary>
+        /// 集合を作らずに取り出した k-mer は、カットオフを適用した索引と同じで、組から作った短い並びの表も 1 件ずつ渡したときと同じ
+        /// </summary>
+        /// <param name="p_k長">k 長</param>
+        [Theory]
+        [InlineData(21)]
+        [InlineData(32)]
+        [InlineData(33)]
+        [InlineData(63)]
+        [InlineData(64)]
+        public void Get_採用パック値群_カットオフを適用した索引と同じ(int p_k長)
+        {
+            const ulong l_カットオフ = 3UL;
+            var l_乱数 = new Random(900 + p_k長);
+            var l_配列 = new string('A', 100) + string.Concat(Enumerable.Range(0, 3_000).Select(_ => "ACGT"[l_乱数.Next(4)]));
+            var l_リード = Path.Combine(this._一時ディレクトリ, "reads.fq");
+            File.WriteAllLines(l_リード, Enumerable.Range(0, 300).SelectMany(x =>
+            {
+                var l_塩基 = l_配列.Substring(x < 20 ? 0 : l_乱数.Next(l_配列.Length - 150), 150).ToCharArray();
+                l_塩基[l_乱数.Next(150)] = "ACGTN"[l_乱数.Next(5)];
+                return new[] { $"@r{x}", new string(l_塩基), "+", new string('I', 150) };
+            }));
+            using var l_前の索引 = KmerCounting.Get_数えた索引(Directory.CreateDirectory(Path.Combine(this._一時ディレクトリ, "a")).FullName, p_k長, [(l_リード, 33)], p_Is1回も残す: false);
+            using var l_索引 = KmerCounting.Get_数えた索引(Directory.CreateDirectory(Path.Combine(this._一時ディレクトリ, "b")).FullName, p_k長, [(l_リード, 33)], p_Is1回も残す: false);
+            l_前の索引.V_適用_カットオフ(l_カットオフ);
+            var l_採用群 = l_索引.Get_採用パック値群(l_カットオフ);
+            var l_前の一覧 = l_前の索引.Get_信頼パック値一覧().Order().ToArray();
+            Assert.Contains(UInt128.Zero, l_前の一覧);
+            Assert.True(l_前の一覧.Length > 1_000);
+            Assert.Equal(l_前の一覧, l_採用群.SelectMany(static x => x).Order());
+            var l_組の表 = 部分kmerの表.Get_作成(l_採用群, p_k長, 4);
+            var l_1件ずつの表 = 部分kmerの表.Get_作成(l_前の一覧, p_k長, 1);
+            for (var l_並び = 0u; l_並び <= 部分kmerの表.C_マスク; l_並び++)
+            {
+                if (l_組の表.Has並び(l_並び) != l_1件ずつの表.Has並び(l_並び))
+                {
+                    Assert.Fail($"並び {l_並び} の有無が違う");
+                }
+            }
+        }
+
+        /// <summary>
         /// 散らばった誤り・密集した誤り・N を持つリードで、表を使っても使わなくても訂正が同じことを確かめる
         /// </summary>
         /// <param name="p_k長"></param>
