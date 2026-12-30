@@ -123,6 +123,7 @@ namespace Tsumugi.Tests.Core
         [InlineData(31)]
         [InlineData(33)]
         [InlineData(63)]
+        [InlineData(64)]
         public void Get_訂正結果_表を使っても訂正は同じ(int p_k長)
         {
             var l_乱数 = new Random(300 + p_k長);
@@ -178,6 +179,7 @@ namespace Tsumugi.Tests.Core
         private static int V_比べる_表の有無(Random p_乱数, string p_真の配列, TrustedKmerIndex p_インデックス, 部分kmerの表 p_表, int p_k長)
         {
             var l_変わった数 = 0;
+            var l_信頼表 = new 信頼kmer表(p_インデックス.Get_信頼パック値一覧(), p_インデックス.A_信頼kmer数);
             for (var l_回 = 0; l_回 < 400; l_回++)
             {
                 var l_長さ = l_回 % 2 == 0 ? 150 : 250;
@@ -197,8 +199,14 @@ namespace Tsumugi.Tests.Core
                 var l_塩基列 = Get_塩基列(new string(l_リード));
                 var l_表なし = ErrorCorrector.Get_訂正結果(l_塩基列, p_インデックス, p_k長);
                 var l_表あり = ErrorCorrector.Get_訂正結果(l_塩基列, p_インデックス, p_k長, p_部分表: p_表);
-                Assert.Equal(l_表なし.A_訂正数, l_表あり.A_訂正数);
-                Assert.Equal(l_表なし.A_塩基列, l_表あり.A_塩基列);
+                var l_信頼表だけ = ErrorCorrector.Get_訂正結果(l_塩基列, p_インデックス, p_k長, p_信頼表: l_信頼表);
+                var l_両方 = ErrorCorrector.Get_訂正結果(l_塩基列, p_インデックス, p_k長, p_部分表: p_表, p_信頼表: l_信頼表);
+                foreach (var l_結果 in new[] { l_表あり, l_信頼表だけ, l_両方 })
+                {
+                    Assert.Equal(l_表なし.A_訂正数, l_結果.A_訂正数);
+                    Assert.Equal(l_表なし.A_塩基列, l_結果.A_塩基列);
+                }
+
                 l_変わった数 += l_表なし.A_訂正数 > 0 ? 1 : 0;
             }
 

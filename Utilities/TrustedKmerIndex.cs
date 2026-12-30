@@ -180,6 +180,11 @@ namespace Tsumugi.Utilities
         public IReadOnlyDictionary<ulong, long> A_出現回数ヒストグラム { get; private set; } = new Dictionary<ulong, long>();
 
         /// <summary>
+        /// カットオフを通過した信頼できる k-mer の数
+        /// </summary>
+        public int A_信頼kmer数 => this._信頼kmer_小?.Count ?? this._信頼kmer_中?.Count ?? this._信頼kmer_長?.Count ?? this._信頼kmer_大?.Count ?? 0;
+
+        /// <summary>
         /// カットオフ未満で控えている k-mer の数
         /// </summary>
         public int A_控えkmer数 => this._控えkmer_小?.Count ?? this._控えkmer_中?.Count ?? this._控えkmer_長?.Count ?? this._控えkmer_大?.Count ?? 0;

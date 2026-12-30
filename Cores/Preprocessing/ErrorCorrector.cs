@@ -51,6 +51,11 @@ namespace Tsumugi.Cores.Preprocessing
         private const int C_部分長 = 部分kmerの表.C_部分長;
 
         /// <summary>
+        /// 窓の k-mer を 1 度にまとめて引く数
+        /// </summary>
+        private const int C_まとめて引く窓数 = 64;
+
+        /// <summary>
         /// 1 リードで置き換える塩基の数の上限
         /// </summary>
         private const int C_最大反復数 = 10;
@@ -116,15 +121,16 @@ namespace Tsumugi.Cores.Preprocessing
                 l_kmerインデックス.V_適用_カットオフ(l_設定.A_kmerカットオフ);
                 l_度数?.A_単一コピー平均 = ConfigurationManager.A_スペクトルモデル?.A_単一コピー平均 ?? 0D;
                 var l_部分表 = !l_Is決まらない && Is部分表を使う(l_k長) ? 部分kmerの表.Get_作成(l_kmerインデックス.Get_信頼パック値一覧(), l_k長, l_設定.A_スレッド数) : null;
+                var l_信頼表 = l_k長 <= 64 ? new 信頼kmer表(l_kmerインデックス.Get_信頼パック値一覧(), l_kmerインデックス.A_信頼kmer数) : null;
                 var l_最大反復数 = l_Is決まらない ? 0 : C_最大反復数;
                 Logger.V_出力(l_Is決まらない ? メッセージID.エラー訂正_カットオフ不明 : メッセージID.エラー訂正_訂正開始);
                 foreach (var l_ライブラリ in p_ライブラリ群)
                 {
-                    var l_統計1 = Get_訂正統計_ファイル(l_ライブラリ.A_順リード, l_ライブラリ.A_出力先1, l_kmerインデックス, l_k長, l_最大反復数, l_度数, l_部分表);
+                    var l_統計1 = Get_訂正統計_ファイル(l_ライブラリ.A_順リード, l_ライブラリ.A_出力先1, l_kmerインデックス, l_k長, l_最大反復数, l_度数, l_部分表, l_信頼表);
                     Logger.V_出力(メッセージID.エラー訂正_ファイル別統計, Path.GetFileName(l_ライブラリ.A_順リード), l_統計1.A_訂正されたリード数, l_統計1.A_総リード数, l_統計1.A_総訂正塩基数);
                     if (l_ライブラリ.A_逆リード is { } l_逆リード && l_ライブラリ.A_出力先2 is { } l_出力先2)
                     {
-                        var l_統計2 = Get_訂正統計_ファイル(l_逆リード, l_出力先2, l_kmerインデックス, l_k長, l_最大反復数, l_度数, l_部分表);
+                        var l_統計2 = Get_訂正統計_ファイル(l_逆リード, l_出力先2, l_kmerインデックス, l_k長, l_最大反復数, l_度数, l_部分表, l_信頼表);
                         Logger.V_出力(メッセージID.エラー訂正_ファイル別統計, Path.GetFileName(l_逆リード), l_統計2.A_訂正されたリード数, l_統計2.A_総リード数, l_統計2.A_総訂正塩基数);
                     }
                 }
@@ -143,10 +149,11 @@ namespace Tsumugi.Cores.Preprocessing
         /// <param name="p_最大反復数"></param>
         /// <param name="p_度数">訂正の前後の誤りの無い区間を数える先、数えなければ null</param>
         /// <param name="p_部分表">信頼できる k-mer の短い並びの表、使わなければ null (使っても訂正は同じ)</param>
+        /// <param name="p_信頼表">索引と同じ信頼できる k-mer を写した表、使わなければ null (使っても訂正は同じ)</param>
         /// <returns></returns>
-        public static 訂正結果 Get_訂正結果(ReadOnlySpan<byte> p_リード, TrustedKmerIndex p_kmerインデックス, int p_k長, int p_最大反復数 = C_最大反復数, 無誤り区間の度数? p_度数 = null, 部分kmerの表? p_部分表 = null)
+        public static 訂正結果 Get_訂正結果(ReadOnlySpan<byte> p_リード, TrustedKmerIndex p_kmerインデックス, int p_k長, int p_最大反復数 = C_最大反復数, 無誤り区間の度数? p_度数 = null, 部分kmerの表? p_部分表 = null, 信頼kmer表? p_信頼表 = null)
         {
-            return p_リード.Length < p_k長 ? new 訂正結果(p_リード.ToArray(), 0) : p_k長 <= 64 ? Get_訂正結果_パック(p_リード.ToArray(), p_kmerインデックス, p_k長, p_最大反復数, p_度数, Is部分表を使う(p_k長) ? p_部分表 : null) : Get_訂正結果_逐次(p_リード.ToArray(), p_kmerインデックス, p_k長, p_最大反復数);
+            return p_リード.Length < p_k長 ? new 訂正結果(p_リード.ToArray(), 0) : p_k長 <= 64 ? Get_訂正結果_パック(p_リード.ToArray(), p_kmerインデックス, p_k長, p_最大反復数, p_度数, Is部分表を使う(p_k長) ? p_部分表 : null, p_信頼表) : Get_訂正結果_逐次(p_リード.ToArray(), p_kmerインデックス, p_k長, p_最大反復数);
         }
 
         /// <summary>
@@ -251,8 +258,9 @@ namespace Tsumugi.Cores.Preprocessing
         /// <param name="p_最大反復数">1 リードで置き換える塩基の数の上限、0 ならリードを変えない</param>
         /// <param name="p_度数">訂正の前後の誤りの無い区間を数える先、数えなければ null</param>
         /// <param name="p_部分表">信頼できる k-mer の短い並びの表、使わなければ null</param>
+        /// <param name="p_信頼表">信頼できる k-mer を写した表、使わなければ null</param>
         /// <returns>訂正の集計</returns>
-        private static ファイル訂正統計 Get_訂正統計_ファイル(string p_入力パス, string p_出力パス, TrustedKmerIndex p_kmerインデックス, int p_k長, int p_最大反復数, 無誤り区間の度数? p_度数, 部分kmerの表? p_部分表)
+        private static ファイル訂正統計 Get_訂正統計_ファイル(string p_入力パス, string p_出力パス, TrustedKmerIndex p_kmerインデックス, int p_k長, int p_最大反復数, 無誤り区間の度数? p_度数, 部分kmerの表? p_部分表, 信頼kmer表? p_信頼表)
         {
             var l_総リード数 = 0;
             var l_訂正されたリード数 = 0;
@@ -270,7 +278,7 @@ namespace Tsumugi.Cores.Preprocessing
                     l_総リード数 += l_バッチ.A_件数;
                     _ = Parallel.For(0, l_バッチ.A_件数, new ParallelOptions { MaxDegreeOfParallelism = l_スレッド数 }, i =>
                     {
-                        l_バッチ.A_結果群[i] = Get_訂正結果(l_バッチ.A_塩基列群[i], p_kmerインデックス, p_k長, p_最大反復数, p_度数, p_部分表);
+                        l_バッチ.A_結果群[i] = Get_訂正結果(l_バッチ.A_塩基列群[i], p_kmerインデックス, p_k長, p_最大反復数, p_度数, p_部分表, p_信頼表);
                     });
                     for (var l_件数の番号 = 0; l_件数の番号 < l_バッチ.A_件数; l_件数の番号++)
                     {
@@ -388,8 +396,9 @@ namespace Tsumugi.Cores.Preprocessing
         /// <param name="p_最大反復数"></param>
         /// <param name="p_度数">訂正の前後の誤りの無い区間を数える先、数えなければ null</param>
         /// <param name="p_部分表">信頼できる k-mer の短い並びの表、使わなければ null</param>
+        /// <param name="p_信頼表">信頼できる k-mer を写した表、使わなければ null</param>
         /// <returns></returns>
-        private static 訂正結果 Get_訂正結果_パック(byte[] p_塩基列, TrustedKmerIndex p_kmerインデックス, int p_k長, int p_最大反復数, 無誤り区間の度数? p_度数, 部分kmerの表? p_部分表)
+        private static 訂正結果 Get_訂正結果_パック(byte[] p_塩基列, TrustedKmerIndex p_kmerインデックス, int p_k長, int p_最大反復数, 無誤り区間の度数? p_度数, 部分kmerの表? p_部分表, 信頼kmer表? p_信頼表)
         {
             var l_窓数 = p_塩基列.Length - p_k長 + 1;
             var l_作業域 = _作業域 ??= new 訂正作業域();
@@ -416,12 +425,12 @@ namespace Tsumugi.Cores.Preprocessing
                 l_Is状況が古い = false;
                 if (l_直した位置 < 0)
                 {
-                    V_計算_窓状態(p_塩基列, p_k長, p_kmerインデックス, l_パック, l_逆相補, l_無効数, l_信頼状況, 0, l_窓数 - 1);
+                    V_計算_窓状態(p_塩基列, p_k長, p_kmerインデックス, p_信頼表, l_パック, l_逆相補, l_無効数, l_信頼状況, 0, l_窓数 - 1);
                     p_度数?.V_追加(l_信頼状況, false);
                 }
                 else
                 {
-                    V_計算_窓状態(p_塩基列, p_k長, p_kmerインデックス, l_パック, l_逆相補, l_無効数, l_信頼状況, Math.Max(0, l_直した位置 - p_k長 + 1), Math.Min(l_窓数 - 1, l_直した位置));
+                    V_計算_窓状態(p_塩基列, p_k長, p_kmerインデックス, p_信頼表, l_パック, l_逆相補, l_無効数, l_信頼状況, Math.Max(0, l_直した位置 - p_k長 + 1), Math.Min(l_窓数 - 1, l_直した位置));
                     var l_捨てる始め = Math.Max(0, l_直した位置 - p_k長 + 1);
                     var l_捨てる終わり = Math.Min(p_塩基列.Length - 1, l_直した位置 + p_k長 - 1);
                     l_控えの種類.Slice(4 * l_捨てる始め, 4 * (l_捨てる終わり - l_捨てる始め + 1)).Clear();
@@ -464,6 +473,7 @@ namespace Tsumugi.Cores.Preprocessing
                     var l_窓開始 = l_窓の始め[l_位置];
                     var l_窓終了 = l_窓の終わり[l_位置];
                     var l_現在の塩基 = p_塩基列[l_位置];
+                    var l_周り = p_部分表 is not null ? Get_周りのパック(p_塩基列, l_位置) : 0UL;
                     for (var l_候補 = Consts.塩基ID.A; l_候補 <= Consts.塩基ID.T; l_候補++)
                     {
                         if (l_候補 == l_現在の塩基)
@@ -484,7 +494,8 @@ namespace Tsumugi.Cores.Preprocessing
                         }
                         else
                         {
-                            l_改善数 = Get_置換改善数_パック(l_位置, l_候補, l_窓開始, l_窓終了, p_k長, p_kmerインデックス, l_パック, l_逆相補, l_無効数, l_信頼状況, l_未信頼累積, l_閾値, out var l_Is打ち切り);
+                            var l_信頼できない窓 = p_部分表 is not null ? Get_信頼できない窓(p_部分表, l_周り, l_候補, l_位置, p_塩基列.Length, p_k長) : (int.MaxValue, -1);
+                            l_改善数 = Get_置換改善数_パック(l_位置, l_候補, l_窓開始, l_窓終了, l_信頼できない窓, p_k長, p_kmerインデックス, p_信頼表, l_パック, l_逆相補, l_無効数, l_信頼状況, l_未信頼累積, l_閾値, out var l_Is打ち切り);
                             l_控え[l_番号] = l_Is打ち切り ? l_閾値 : l_改善数;
                             l_控えの種類[l_番号] = l_Is打ち切り ? C_控え_上界 : C_控え_確か;
                         }
@@ -513,7 +524,7 @@ namespace Tsumugi.Cores.Preprocessing
             {
                 if (l_Is状況が古い)
                 {
-                    V_計算_窓状態(p_塩基列, p_k長, p_kmerインデックス, l_パック, l_逆相補, l_無効数, l_信頼状況, Math.Max(0, l_直した位置 - p_k長 + 1), Math.Min(l_窓数 - 1, l_直した位置));
+                    V_計算_窓状態(p_塩基列, p_k長, p_kmerインデックス, p_信頼表, l_パック, l_逆相補, l_無効数, l_信頼状況, Math.Max(0, l_直した位置 - p_k長 + 1), Math.Min(l_窓数 - 1, l_直した位置));
                 }
 
                 p_度数.V_追加(l_信頼状況, true);
@@ -639,13 +650,14 @@ namespace Tsumugi.Cores.Preprocessing
         /// <param name="p_塩基列"></param>
         /// <param name="p_k長"></param>
         /// <param name="p_kmerインデックス"></param>
+        /// <param name="p_信頼表">信頼できる k-mer を写した表、使わなければ null</param>
         /// <param name="p_パック"></param>
         /// <param name="p_逆相補"></param>
         /// <param name="p_無効数"></param>
         /// <param name="p_信頼状況"></param>
         /// <param name="p_始め">求める最初の窓</param>
         /// <param name="p_終わり">求める最後の窓</param>
-        private static void V_計算_窓状態(byte[] p_塩基列, int p_k長, TrustedKmerIndex p_kmerインデックス, Span<UInt128> p_パック, Span<UInt128> p_逆相補, Span<int> p_無効数, Span<bool> p_信頼状況, int p_始め, int p_終わり)
+        private static void V_計算_窓状態(byte[] p_塩基列, int p_k長, TrustedKmerIndex p_kmerインデックス, 信頼kmer表? p_信頼表, Span<UInt128> p_パック, Span<UInt128> p_逆相補, Span<int> p_無効数, Span<bool> p_信頼状況, int p_始め, int p_終わり)
         {
             var l_マスク = Get_マスク(p_k長);
             var l_最上位への移動 = 2 * (p_k長 - 1);
@@ -684,8 +696,95 @@ namespace Tsumugi.Cores.Preprocessing
                 p_パック[l_窓] = l_パック;
                 p_逆相補[l_窓] = l_逆相補;
                 p_無効数[l_窓] = l_無効数;
-                p_信頼状況[l_窓] = l_無効数 == 0 && Haskmer(p_kmerインデックス, p_k長, l_パック, l_逆相補);
+                if (p_信頼表 is null)
+                {
+                    p_信頼状況[l_窓] = l_無効数 == 0 && Haskmer(p_kmerインデックス, null, p_k長, l_パック, l_逆相補);
+                }
             }
+
+            if (p_信頼表 is not null)
+            {
+                V_引く_窓群(p_信頼表, p_パック[p_始め..(p_終わり + 1)], p_逆相補[p_始め..(p_終わり + 1)], p_無効数[p_始め..(p_終わり + 1)], p_信頼状況[p_始め..(p_終わり + 1)]);
+            }
+        }
+
+        /// <summary>
+        /// 窓の正規形をまとめて引き、信頼できるかを書き込む (曖昧塩基を含む窓は信頼できない)
+        /// </summary>
+        /// <param name="p_信頼表">信頼できる k-mer を写した表</param>
+        /// <param name="p_パック">窓ごとの順鎖のパック値</param>
+        /// <param name="p_逆相補">窓ごとの逆相補のパック値</param>
+        /// <param name="p_無効数">窓ごとの曖昧塩基の数</param>
+        /// <param name="p_信頼状況">書き込み先</param>
+        private static void V_引く_窓群(信頼kmer表 p_信頼表, ReadOnlySpan<UInt128> p_パック, ReadOnlySpan<UInt128> p_逆相補, ReadOnlySpan<int> p_無効数, Span<bool> p_信頼状況)
+        {
+            Span<UInt128> l_鍵群 = stackalloc UInt128[C_まとめて引く窓数];
+            for (var l_始め = 0; l_始め < p_パック.Length; l_始め += C_まとめて引く窓数)
+            {
+                var l_数 = Math.Min(C_まとめて引く窓数, p_パック.Length - l_始め);
+                for (var l_番号 = 0; l_番号 < l_数; l_番号++)
+                {
+                    l_鍵群[l_番号] = UInt128.Min(p_パック[l_始め + l_番号], p_逆相補[l_始め + l_番号]);
+                }
+
+                p_信頼表.V_引く(l_鍵群[..l_数], p_信頼状況.Slice(l_始め, l_数));
+                for (var l_番号 = l_始め; l_番号 < l_始め + l_数; l_番号++)
+                {
+                    p_信頼状況[l_番号] &= p_無効数[l_番号] == 0;
+                }
+            }
+        }
+
+        /// <summary>
+        /// p_位置 を真ん中にした、短い並びが重なりうる範囲の塩基を右詰めで詰める (リードの外と曖昧塩基は 0)
+        /// </summary>
+        /// <param name="p_塩基列">リードの塩基 ID 列</param>
+        /// <param name="p_位置">置き換える位置</param>
+        /// <returns>前後 C_部分長 - 1 塩基ずつを含むパック値</returns>
+        private static ulong Get_周りのパック(byte[] p_塩基列, int p_位置)
+        {
+            var l_値 = 0UL;
+            for (var l_周り = p_位置 - C_部分長 + 1; l_周り < p_位置 + C_部分長; l_周り++)
+            {
+                l_値 = (l_値 << 2) | (l_周り >= 0 && l_周り < p_塩基列.Length ? (ulong)Get_コドン(p_塩基列[l_周り]) : 0UL);
+            }
+
+            return l_値;
+        }
+
+        /// <summary>
+        /// 置き換えたあとに、表に無い短い並びを含むと分かる窓の範囲を求める (その窓は引かなくても信頼できないと決まる)
+        /// </summary>
+        /// <param name="p_部分表">信頼できる k-mer の短い並びの表</param>
+        /// <param name="p_周り">置き換える前の、周りのパック値</param>
+        /// <param name="p_候補">置き換える塩基</param>
+        /// <param name="p_位置">置き換える位置</param>
+        /// <param name="p_塩基数">リードの塩基数</param>
+        /// <param name="p_k長">k 長</param>
+        /// <returns>範囲の最初と最後の窓、無ければ (int.MaxValue, -1)</returns>
+        private static (int A_始め, int A_終わり) Get_信頼できない窓(部分kmerの表 p_部分表, ulong p_周り, byte p_候補, int p_位置, int p_塩基数, int p_k長)
+        {
+            const int l_真ん中への移動 = 2 * (C_部分長 - 1);
+            var l_周り = (p_周り & ~(3UL << l_真ん中への移動)) | ((ulong)Get_コドン(p_候補) << l_真ん中への移動);
+            var l_最初 = Math.Max(0, p_位置 - C_部分長 + 1);
+            var l_最後 = Math.Min(p_位置, p_塩基数 - C_部分長);
+            for (var l_始まり = l_最初; l_始まり <= l_最後; l_始まり++)
+            {
+                if (p_部分表.Has並び((uint)(l_周り >> (2 * (p_位置 - l_始まり))) & 部分kmerの表.C_マスク))
+                {
+                    continue;
+                }
+
+                var l_最後の欠け = l_最後;
+                while (l_最後の欠け > l_始まり && p_部分表.Has並び((uint)(l_周り >> (2 * (p_位置 - l_最後の欠け))) & 部分kmerの表.C_マスク))
+                {
+                    l_最後の欠け--;
+                }
+
+                return (l_始まり + C_部分長 - p_k長, l_最後の欠け);
+            }
+
+            return (int.MaxValue, -1);
         }
 
         /// <summary>
@@ -695,8 +794,10 @@ namespace Tsumugi.Cores.Preprocessing
         /// <param name="p_候補"></param>
         /// <param name="p_窓開始"></param>
         /// <param name="p_窓終了"></param>
+        /// <param name="p_信頼できない窓">置き換えると信頼できないと、引かなくても分かる窓の範囲 (無ければ終わりが始めより前)</param>
         /// <param name="p_k長"></param>
         /// <param name="p_kmerインデックス"></param>
+        /// <param name="p_信頼表">信頼できる k-mer を写した表、使わなければ null</param>
         /// <param name="p_パック"></param>
         /// <param name="p_逆相補"></param>
         /// <param name="p_無効数"></param>
@@ -705,15 +806,31 @@ namespace Tsumugi.Cores.Preprocessing
         /// <param name="p_最良改善数"></param>
         /// <param name="p_Is打ち切り">p_最良改善数 を超えないと分かって途中で止めたか (止めたときの戻り値は確かな値ではない)</param>
         /// <returns></returns>
-        private static int Get_置換改善数_パック(int p_位置, byte p_候補, int p_窓開始, int p_窓終了, int p_k長, TrustedKmerIndex p_kmerインデックス, ReadOnlySpan<UInt128> p_パック, ReadOnlySpan<UInt128> p_逆相補, ReadOnlySpan<int> p_無効数, ReadOnlySpan<bool> p_信頼状況, ReadOnlySpan<int> p_未信頼累積, int p_最良改善数, out bool p_Is打ち切り)
+        private static int Get_置換改善数_パック(int p_位置, byte p_候補, int p_窓開始, int p_窓終了, (int A_始め, int A_終わり) p_信頼できない窓, int p_k長, TrustedKmerIndex p_kmerインデックス, 信頼kmer表? p_信頼表, ReadOnlySpan<UInt128> p_パック, ReadOnlySpan<UInt128> p_逆相補, ReadOnlySpan<int> p_無効数, ReadOnlySpan<bool> p_信頼状況, ReadOnlySpan<int> p_未信頼累積, int p_最良改善数, out bool p_Is打ち切り)
         {
             var l_コドン = Get_コドン(p_候補);
             var l_相補コドン = Get_相補コドン(p_候補);
             var l_改善数 = 0;
             p_Is打ち切り = false;
+            var l_飛ばす始め = Math.Max(p_窓開始, p_信頼できない窓.A_始め);
+            var l_飛ばす終わり = Math.Min(p_窓終了, p_信頼できない窓.A_終わり);
+            var l_飛ばす中の未信頼 = 0;
+            if (l_飛ばす始め <= l_飛ばす終わり)
+            {
+                l_飛ばす中の未信頼 = p_未信頼累積[l_飛ばす終わり + 1] - p_未信頼累積[l_飛ばす始め];
+                l_改善数 = l_飛ばす中の未信頼 - (l_飛ばす終わり - l_飛ばす始め + 1);
+            }
+
             for (var l_窓 = p_窓開始; l_窓 <= p_窓終了; l_窓++)
             {
-                var l_残りの上界 = p_未信頼累積[p_窓終了 + 1] - p_未信頼累積[l_窓];
+                if (l_窓 == l_飛ばす始め && l_飛ばす始め <= l_飛ばす終わり)
+                {
+                    l_窓 = l_飛ばす終わり;
+                    l_飛ばす中の未信頼 = 0;
+                    continue;
+                }
+
+                var l_残りの上界 = p_未信頼累積[p_窓終了 + 1] - p_未信頼累積[l_窓] - l_飛ばす中の未信頼;
                 if (l_改善数 + l_残りの上界 <= p_最良改善数)
                 {
                     p_Is打ち切り = true;
@@ -732,7 +849,7 @@ namespace Tsumugi.Cores.Preprocessing
                     var l_逆相補の移動 = 2 * l_窓内の位置;
                     var l_パック = (p_パック[l_窓] & ~((UInt128)3 << l_移動)) | (l_コドン << l_移動);
                     var l_逆相補 = (p_逆相補[l_窓] & ~((UInt128)3 << l_逆相補の移動)) | (l_相補コドン << l_逆相補の移動);
-                    l_Is信頼可能 = Haskmer(p_kmerインデックス, p_k長, l_パック, l_逆相補);
+                    l_Is信頼可能 = Haskmer(p_kmerインデックス, p_信頼表, p_k長, l_パック, l_逆相補);
                 }
 
                 if (l_Is信頼可能 && !p_信頼状況[l_窓])
@@ -752,14 +869,15 @@ namespace Tsumugi.Cores.Preprocessing
         /// パック済みの順鎖・逆鎖から、信頼できる k-mer 集合に含まれるかを引く
         /// </summary>
         /// <param name="p_kmerインデックス"></param>
+        /// <param name="p_信頼表">信頼できる k-mer を写した表、使わなければ null</param>
         /// <param name="p_k長"></param>
         /// <param name="p_パック"></param>
         /// <param name="p_逆相補"></param>
         /// <returns></returns>
-        private static bool Haskmer(TrustedKmerIndex p_kmerインデックス, int p_k長, UInt128 p_パック, UInt128 p_逆相補)
+        private static bool Haskmer(TrustedKmerIndex p_kmerインデックス, 信頼kmer表? p_信頼表, int p_k長, UInt128 p_パック, UInt128 p_逆相補)
         {
             var l_正規形 = p_パック < p_逆相補 ? p_パック : p_逆相補;
-            return p_k長 <= 32 ? p_kmerインデックス.Haskmer_小((ulong)l_正規形) : p_kmerインデックス.Haskmer_中(l_正規形);
+            return p_信頼表 is not null ? p_信頼表.Haskmer(l_正規形) : p_k長 <= 32 ? p_kmerインデックス.Haskmer_小((ulong)l_正規形) : p_kmerインデックス.Haskmer_中(l_正規形);
         }
 
         /// <summary>
