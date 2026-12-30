@@ -78,6 +78,11 @@ namespace Tsumugi.Utilities
         private readonly int _回収数 = GC.CollectionCount(2);
 
         /// <summary>
+        /// 開始までに GC がスレッドを止めた時間の合計
+        /// </summary>
+        private readonly TimeSpan _開始時のGC停止 = GC.GetTotalPauseDuration();
+
+        /// <summary>
         /// 開始時のプロセス全体の読み書き量
         /// </summary>
         private readonly (ulong A_読込, ulong A_書込)? _入出力 = Get_入出力量();
@@ -118,7 +123,7 @@ namespace Tsumugi.Utilities
             var l_GC情報 = GC.GetGCMemoryInfo();
             var l_GC = FormattableString.Invariant($", gc_heap_mb={GC.GetTotalMemory(false) / 1048576D:F1}, gc_last_heap_mb={l_GC情報.HeapSizeBytes / 1048576D:F1}, gc_last_fragmented_mb={l_GC情報.FragmentedBytes / 1048576D:F1}, gc_last_committed_mb={l_GC情報.TotalCommittedBytes / 1048576D:F1}");
             var l_匿名常駐量 = OperatingSystem.IsLinux() && Get_匿名常駐量KB_Linux() is { } l_KB ? FormattableString.Invariant($", rss_anon_mb={l_KB / 1024D:F1}") : string.Empty;
-            Logger.V_出力_そのまま(FormattableString.Invariant($"[Perf] {this._工程}: elapsed_s={l_経過秒:F3}, cpu_s={l_CPU秒:F3}, allocated_mb={l_確保MB:F1}, working_set_mb={l_ワーキングセットMB:F1}, peak_working_set_mb={l_ピークワーキングセットMB:F1}, gen2_gc={l_世代2回収回数}{l_入出力}{l_GC}{l_匿名常駐量}, since_start_s={l_起動からの秒:F1}"));
+            Logger.V_出力_そのまま(FormattableString.Invariant($"[Perf] {this._工程}: elapsed_s={l_経過秒:F3}, cpu_s={l_CPU秒:F3}, allocated_mb={l_確保MB:F1}, working_set_mb={l_ワーキングセットMB:F1}, peak_working_set_mb={l_ピークワーキングセットMB:F1}, gen2_gc={l_世代2回収回数}{l_入出力}{l_GC}{l_匿名常駐量}, gc_pause_s={(GC.GetTotalPauseDuration() - this._開始時のGC停止).TotalSeconds:F1}, since_start_s={l_起動からの秒:F1}"));
             PhaseTimingRecorder.V_記録(new フェーズ計測(this._工程, l_経過秒, l_CPU秒, l_確保MB, l_ワーキングセットMB, l_ピークワーキングセットMB, l_世代2回収回数));
             this._プロセス.Dispose();
         }
