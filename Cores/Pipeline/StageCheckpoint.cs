@@ -90,14 +90,7 @@ namespace Tsumugi.Cores.Pipeline
                 return Get_読んだハッシュ(p_パス);
             }
 
-            if (ファイルのハッシュ控え.Get_ハッシュ(p_パス) is { } l_控えた値)
-            {
-                return l_控えた値;
-            }
-
-            var l_読んだ値 = Get_読んだハッシュ(p_パス);
-            ファイルのハッシュ控え.V_控える(p_パス, l_読んだ値);
-            return l_読んだ値;
+            return ファイルのハッシュ控え.Get_ハッシュ(p_パス) ?? ファイルのハッシュ控え.Get_読んで控えたハッシュ(p_パス, () => Get_読んだハッシュ(p_パス));
         }
 
         /// <summary>

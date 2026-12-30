@@ -61,6 +61,33 @@ namespace Tsumugi.Tests.Utility
         }
 
         /// <summary>
+        /// 読んで求めた値は、更新されたばかりのファイルなら控えず、同じ長さと時刻で書き直されても今の中身から求める
+        /// </summary>
+        [Fact]
+        public void V_更新されたばかりなら読んだ値を控えない()
+        {
+            var l_パス = Path.Combine(this._作業ディレクトリ, "small.txt");
+            File.WriteAllText(l_パス, "AAAA");
+            var l_更新時刻 = File.GetLastWriteTimeUtc(l_パス);
+            var l_前 = StageCheckpoint.Get_ハッシュ(l_パス);
+            File.WriteAllText(l_パス, "AAAT");
+            File.SetLastWriteTimeUtc(l_パス, l_更新時刻);
+            Assert.NotEqual(l_前, StageCheckpoint.Get_ハッシュ(l_パス));
+        }
+
+        /// <summary>
+        /// 更新から時間の経ったファイルは、読んで求めた値を控える
+        /// </summary>
+        [Fact]
+        public void V_更新から時間が経っていれば読んだ値を控える()
+        {
+            var l_パス = Path.Combine(this._作業ディレクトリ, "old.txt");
+            File.WriteAllText(l_パス, "AAAA");
+            File.SetLastWriteTimeUtc(l_パス, DateTime.UtcNow.AddMinutes(-1D));
+            Assert.Equal(StageCheckpoint.Get_ハッシュ(l_パス), ファイルのハッシュ控え.Get_ハッシュ(l_パス));
+        }
+
+        /// <summary>
         /// 再開の照合は、長さと更新の時刻が同じで控えが使える形でも、中身の違いを見つける
         /// </summary>
         [Fact]

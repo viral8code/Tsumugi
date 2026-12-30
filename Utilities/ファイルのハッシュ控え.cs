@@ -9,6 +9,15 @@ namespace Tsumugi.Utilities
     /// </summary>
     internal static class ファイルのハッシュ控え
     {
+        #region 定数
+
+        /// <summary>
+        /// 更新からこの時間が経っていないファイルは、読んで求めた値を控えない (同じ長さで直後に書き直されると、時刻の刻みが同じで見分けられないため)
+        /// </summary>
+        private static readonly TimeSpan C_控えるまでの時間 = TimeSpan.FromSeconds(2D);
+
+        #endregion
+
         #region 内部変数
 
         /// <summary>
@@ -32,6 +41,25 @@ namespace Tsumugi.Utilities
             {
                 _控え[l_情報.FullName] = (p_ハッシュ, l_情報.Length, l_情報.LastWriteTimeUtc);
             }
+        }
+
+        /// <summary>
+        /// ファイルを読んでハッシュを求め、読む前に落ち着いていて、読む間に変わらなかったファイルなら控える
+        /// </summary>
+        /// <param name="p_パス">ファイル</param>
+        /// <param name="p_読む">中身を読んで SHA-256 値 (16 進) を返す処理</param>
+        /// <returns>求めた値</returns>
+        public static string Get_読んで控えたハッシュ(string p_パス, Func<string> p_読む)
+        {
+            var l_情報 = new FileInfo(p_パス);
+            var l_Is落ち着いている = l_情報.Exists && DateTime.UtcNow - l_情報.LastWriteTimeUtc > C_控えるまでの時間;
+            var l_ハッシュ = p_読む();
+            if (l_Is落ち着いている)
+            {
+                _控え[l_情報.FullName] = (l_ハッシュ, l_情報.Length, l_情報.LastWriteTimeUtc);
+            }
+
+            return l_ハッシュ;
         }
 
         /// <summary>
