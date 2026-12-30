@@ -258,9 +258,71 @@ namespace Tsumugi.Tests.Core.Preprocessing
         [Fact]
         public void V_組の数は予算を超えた分だけ増える()
         {
-            Assert.Equal(1, SuperKmerCounter.Get_組の数(1_000_000L, 2_000_000L));
-            Assert.Equal(3, SuperKmerCounter.Get_組の数(1_000_000L, 500_000L));
-            Assert.Equal(1, SuperKmerCounter.Get_組の数(1_000_000L, 0L));
+            Assert.Equal(1, SuperKmerCounter.Get_組の数(1_000_000L, 21, 2_000_000L));
+            Assert.Equal(3, SuperKmerCounter.Get_組の数(1_000_000L, 21, 500_000L));
+            Assert.Equal(2, SuperKmerCounter.Get_組の数(1_000_000L, 63, 500_000L));
+            Assert.Equal(1, SuperKmerCounter.Get_組の数(1_000_000L, 21, 0L));
+        }
+
+        /// <summary>
+        /// 束の大きさの見込みは、実際のリード (151 塩基、100 万本) で測った値を下回らない
+        /// </summary>
+        /// <param name="p_k長">k 長</param>
+        /// <param name="p_測った値">塩基 1 つあたりのバイト数</param>
+        [Theory]
+        [InlineData(19, 1.168D)]
+        [InlineData(21, 1.095D)]
+        [InlineData(25, 0.976D)]
+        [InlineData(29, 0.898D)]
+        [InlineData(33, 0.840D)]
+        [InlineData(43, 0.739D)]
+        [InlineData(63, 0.613D)]
+        [InlineData(93, 0.478D)]
+        [InlineData(127, 0.344D)]
+        [InlineData(141, 0.293D)]
+        public void V_束の大きさの見込みは測った値を下回らない(int p_k長, double p_測った値)
+        {
+            Assert.InRange(SuperKmerCounter.Get_塩基あたりのバイト数(p_k長, 151), p_測った値, p_測った値 * 1.05D);
+            Assert.InRange(SuperKmerCounter.Get_塩基あたりのバイト数(p_k長), SuperKmerCounter.Get_塩基あたりのバイト数(p_k長, 151), 1.4D);
+        }
+
+        /// <summary>
+        /// 塩基数の見込みは、改行が LF でも CRLF でも実際より少なくならず、最も長いリードの長さを返す
+        /// </summary>
+        /// <param name="p_改行">行の終わり</param>
+        [Theory]
+        [InlineData("\n")]
+        [InlineData("\r\n")]
+        public void V_塩基数の見込みは実際を下回らない(string p_改行)
+        {
+            var l_パス = Path.Combine(this._作業ディレクトリ, "見込み.fq");
+            var l_長さ群 = Enumerable.Range(0, 3_000).Select(static x => 100 + (x % 2 * 51)).ToArray();
+            File.WriteAllText(l_パス, string.Concat(l_長さ群.Select((x, i) => string.Join(p_改行, $"@r.{i}", new string('A', x), "+", new string('I', x), string.Empty))));
+            var (l_塩基数, l_リード長) = KmerCounting.Get_塩基数の見込み([(l_パス, 33)]);
+            Assert.InRange(l_塩基数, l_長さ群.Sum(), l_長さ群.Sum() * 1.05D);
+            Assert.Equal(151, l_リード長);
+        }
+
+        /// <summary>
+        /// 並びの長さは、1 バイトに収まる境目の前後でも書いたとおりに読める
+        /// </summary>
+        /// <param name="p_kmer数">1 つの並びに入る k-mer の数</param>
+        [Theory]
+        [InlineData(1)]
+        [InlineData(254)]
+        [InlineData(255)]
+        [InlineData(256)]
+        [InlineData(1_000)]
+        public void V_並びの長さは書いたとおりに読める(int p_kmer数)
+        {
+            const int l_k長 = 21;
+            var l_分け手 = new SuperKmerSplitter(l_k長, 1, 0);
+            l_分け手.V_分ける(new string('A', p_kmer数 + l_k長 - 1), null, 0);
+            var l_塊 = Assert.Single(Enumerable.Range(0, SuperKmerSplitter.C_束の数).SelectMany(l_分け手.Get_渡す塊群));
+            var (l_塩基数, l_頭のバイト数) = SuperKmerSplitter.Get_並びの長さ(l_塊.A_バイト列.AsSpan(l_塊.A_開始, l_塊.A_長さ), l_k長);
+            Assert.Equal(p_kmer数 + l_k長 - 1, l_塩基数);
+            Assert.Equal(p_kmer数 < 255 ? 1 : 3, l_頭のバイト数);
+            Assert.Equal(l_頭のバイト数 + ((l_塩基数 + 3) / 4), l_塊.A_長さ);
         }
 
         /// <summary>

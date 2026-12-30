@@ -1,5 +1,4 @@
-﻿using System.Buffers.Binary;
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using Tsumugi.Commons;
 using Tsumugi.Models.Foundation;
 using Tsumugi.Models.Preprocessing;
@@ -30,9 +29,19 @@ namespace Tsumugi.Cores.Preprocessing
         private const int C_中くらいの鍵のk上限 = 64;
 
         /// <summary>
-        /// 塩基 1 つあたり、溜める並びのバイト数の見込み (k = 21 で 1.3、k が長いほど減る)
+        /// 塩基 1 つあたり、溜める並びのバイト数の見込みの上限
         /// </summary>
-        private const double C_塩基あたりのバイト数 = 1.4D;
+        private const double C_塩基あたりのバイト数の上限 = 1.4D;
+
+        /// <summary>
+        /// 表で 1 度にまとめて数える k-mer の数
+        /// </summary>
+        private const int C_まとめて数える数 = 64;
+
+        /// <summary>
+        /// 1 つの並びごとに、塩基のほかに要るバイト数の見込み (長さの 1 バイトと、4 塩基に満たない端数)
+        /// </summary>
+        private const double C_並びごとのバイト数 = 1.4D;
 
         #endregion
 
@@ -42,11 +51,34 @@ namespace Tsumugi.Cores.Preprocessing
         /// 数えの予算に収まるように、束を何組に分けて読み直すか
         /// </summary>
         /// <param name="p_塩基数の見込み"></param>
+        /// <param name="p_k長">k 長</param>
         /// <param name="p_予算バイト数">0 以下なら分けない</param>
+        /// <param name="p_リード長">最も長いリードの塩基数、分からなければ 0</param>
         /// <returns></returns>
-        public static int Get_組の数(long p_塩基数の見込み, long p_予算バイト数)
+        public static int Get_組の数(long p_塩基数の見込み, int p_k長, long p_予算バイト数, int p_リード長 = 0)
         {
-            return p_予算バイト数 <= 0L ? 1 : (int)Math.Clamp(Math.Ceiling(p_塩基数の見込み * C_塩基あたりのバイト数 / p_予算バイト数), 1D, SuperKmerSplitter.C_束の数);
+            return p_予算バイト数 <= 0L ? 1 : (int)Math.Clamp(Math.Ceiling(p_塩基数の見込み * Get_塩基あたりのバイト数(p_k長, p_リード長) / p_予算バイト数), 1D, SuperKmerSplitter.C_束の数);
+        }
+
+        /// <summary>
+        /// 塩基 1 つあたり、溜める並びのバイト数の見込み (k が長いほど、1 つの並びに k-mer が多く入って減る)
+        /// </summary>
+        /// <param name="p_k長">k 長</param>
+        /// <param name="p_リード長">最も長いリードの塩基数 (リードの端で k-mer が取れない分を引くのに使う)、分からなければ 0 で、その分を引かない</param>
+        /// <returns>バイト数</returns>
+        internal static double Get_塩基あたりのバイト数(int p_k長, int p_リード長 = 0)
+        {
+            var l_並びのkmer数 = (Math.Max(0, p_k長 - SuperKmerSplitter.C_部分配列の長さの上限) + 2) / 2D;
+            var l_バイト数 = Math.Min(C_塩基あたりのバイト数の上限, (C_並びごとのバイト数 + ((p_k長 - 1 + l_並びのkmer数) / 4D)) / l_並びのkmer数);
+            if (p_リード長 < p_k長)
+            {
+                return l_バイト数;
+            }
+
+            // リードの両端では並びが途中で切れるので、1 本につき 1 つ多く見込む
+            var l_リードのkmer数 = p_リード長 - p_k長 + 1;
+            var l_並びの数 = (l_リードのkmer数 / l_並びのkmer数) + 1D;
+            return Math.Min(l_バイト数, ((l_並びの数 * (C_並びごとのバイト数 + ((p_k長 - 1) / 4D))) + (l_リードのkmer数 / 4D)) / p_リード長);
         }
 
         /// <summary>
@@ -94,7 +126,7 @@ namespace Tsumugi.Cores.Preprocessing
             where T : unmanaged, IEquatable<T>, IComparable<T>
             where TR : struct, I束のkmer転がし<T>
         {
-            var l_控え群 = Get_控え群<T, 束の表<T>>(p_レコード群, p_k長, p_組の数, p_スレッド数, p_置いたリード, static () => new 束の表<T>(), (l_塊群, l_表, l_控え) =>
+            var l_控え群 = Get_控え群<T, 束の表<T>>(p_レコード群, p_k長, p_組の数, p_スレッド数, p_置いたリード, static () => new 束の表<T>(TR.Get_ハッシュ), (l_塊群, l_表, l_控え) =>
             {
                 foreach (var (l_塊, l_Is重み付き) in l_塊群)
                 {
@@ -299,12 +331,16 @@ namespace Tsumugi.Cores.Preprocessing
             where T : unmanaged, IEquatable<T>
             where TR : struct, I束のkmer転がし<T>
         {
+            Span<T> l_鍵群 = stackalloc T[C_まとめて数える数];
+            Span<ulong> l_ハッシュ群 = stackalloc ulong[C_まとめて数える数];
+            Span<uint> l_回数群 = stackalloc uint[p_Is重み付き ? C_まとめて数える数 : 0];
+            var l_溜めた数 = 0;
             var l_残り = p_塊.A_バイト列.AsSpan(p_塊.A_開始, p_塊.A_長さ);
             while (l_残り.Length > 0)
             {
-                var l_塩基数 = BinaryPrimitives.ReadUInt16LittleEndian(l_残り);
-                var l_並び = l_残り.Slice(SuperKmerSplitter.C_塩基数のバイト数, (l_塩基数 + 3) >> 2);
-                var l_重み群 = p_Is重み付き ? MemoryMarshal.Cast<byte, uint>(l_残り.Slice(SuperKmerSplitter.C_塩基数のバイト数 + l_並び.Length, (l_塩基数 - p_k長 + 1) * SuperKmerSplitter.C_重みのバイト数)) : [];
+                var (l_塩基数, l_頭のバイト数) = SuperKmerSplitter.Get_並びの長さ(l_残り, p_k長);
+                var l_並び = l_残り.Slice(l_頭のバイト数, (l_塩基数 + 3) >> 2);
+                var l_重み群 = p_Is重み付き ? MemoryMarshal.Cast<byte, uint>(l_残り.Slice(l_頭のバイト数 + l_並び.Length, (l_塩基数 - p_k長 + 1) * SuperKmerSplitter.C_重みのバイト数)) : [];
                 var l_転がし = default(TR);
                 l_転がし.V_用意(p_k長);
                 for (var l_位置 = 0; l_位置 < l_塩基数; l_位置++)
@@ -312,13 +348,25 @@ namespace Tsumugi.Cores.Preprocessing
                     l_転がし.V_追加((ulong)(l_並び[l_位置 >> 2] >> ((l_位置 & 3) << 1)) & 3UL);
                     if (l_位置 >= p_k長 - 1)
                     {
-                        var l_鍵 = l_転がし.Get_正規形();
-                        p_表.V_数える(l_鍵, TR.Get_ハッシュ(l_鍵), p_Is重み付き ? l_重み群[l_位置 - p_k長 + 1] : 1U);
+                        l_鍵群[l_溜めた数] = l_転がし.Get_正規形();
+                        l_ハッシュ群[l_溜めた数] = TR.Get_ハッシュ(l_鍵群[l_溜めた数]);
+                        if (p_Is重み付き)
+                        {
+                            l_回数群[l_溜めた数] = l_重み群[l_位置 - p_k長 + 1];
+                        }
+
+                        if (++l_溜めた数 == C_まとめて数える数)
+                        {
+                            p_表.V_数える(l_鍵群, l_ハッシュ群, l_回数群);
+                            l_溜めた数 = 0;
+                        }
                     }
                 }
 
-                l_残り = l_残り[(SuperKmerSplitter.C_塩基数のバイト数 + l_並び.Length + (l_重み群.Length * SuperKmerSplitter.C_重みのバイト数))..];
+                l_残り = l_残り[(l_頭のバイト数 + l_並び.Length + (l_重み群.Length * SuperKmerSplitter.C_重みのバイト数))..];
             }
+
+            p_表.V_数える(l_鍵群[..l_溜めた数], l_ハッシュ群[..l_溜めた数], p_Is重み付き ? l_回数群[..l_溜めた数] : []);
         }
 
         /// <summary>
@@ -334,9 +382,9 @@ namespace Tsumugi.Cores.Preprocessing
             var l_残り = p_塊.A_バイト列.AsSpan(p_塊.A_開始, p_塊.A_長さ);
             while (l_残り.Length > 0)
             {
-                var l_塩基数 = BinaryPrimitives.ReadUInt16LittleEndian(l_残り);
-                var l_並び = l_残り.Slice(SuperKmerSplitter.C_塩基数のバイト数, (l_塩基数 + 3) >> 2);
-                var l_重み群 = p_Is重み付き ? MemoryMarshal.Cast<byte, uint>(l_残り.Slice(SuperKmerSplitter.C_塩基数のバイト数 + l_並び.Length, (l_塩基数 - p_k長 + 1) * SuperKmerSplitter.C_重みのバイト数)) : [];
+                var (l_塩基数, l_頭のバイト数) = SuperKmerSplitter.Get_並びの長さ(l_残り, p_k長);
+                var l_並び = l_残り.Slice(l_頭のバイト数, (l_塩基数 + 3) >> 2);
+                var l_重み群 = p_Is重み付き ? MemoryMarshal.Cast<byte, uint>(l_残り.Slice(l_頭のバイト数 + l_並び.Length, (l_塩基数 - p_k長 + 1) * SuperKmerSplitter.C_重みのバイト数)) : [];
                 l_窓.V_空にする();
                 for (var l_位置 = 0; l_位置 < l_塩基数; l_位置++)
                 {
@@ -346,7 +394,7 @@ namespace Tsumugi.Cores.Preprocessing
                     }
                 }
 
-                l_残り = l_残り[(SuperKmerSplitter.C_塩基数のバイト数 + l_並び.Length + (l_重み群.Length * SuperKmerSplitter.C_重みのバイト数))..];
+                l_残り = l_残り[(l_頭のバイト数 + l_並び.Length + (l_重み群.Length * SuperKmerSplitter.C_重みのバイト数))..];
             }
         }
 

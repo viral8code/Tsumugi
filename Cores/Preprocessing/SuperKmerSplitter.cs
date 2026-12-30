@@ -19,12 +19,12 @@ namespace Tsumugi.Cores.Preprocessing
         /// <summary>
         /// 束の数 (2 の冪)
         /// </summary>
-        public const int C_束の数 = 1_024;
+        public const int C_束の数 = 4_096;
 
         /// <summary>
-        /// 並びの塩基数を書くバイト数
+        /// 並びの k-mer の数を 1 バイトで書ける上限 (これ以上なら、この値のあとに 2 バイトで書く)
         /// </summary>
-        public const int C_塩基数のバイト数 = 2;
+        private const int C_長い並びの印 = byte.MaxValue;
 
         /// <summary>
         /// k-mer 1 つの重みを書くバイト数
@@ -34,7 +34,7 @@ namespace Tsumugi.Cores.Preprocessing
         /// <summary>
         /// 束を選ぶ部分配列の長さの上限
         /// </summary>
-        private const int C_部分配列の長さの上限 = 10;
+        internal const int C_部分配列の長さの上限 = 10;
 
         /// <summary>
         /// 1 つの束に一度に割り当てるバイト数
@@ -186,6 +186,19 @@ namespace Tsumugi.Cores.Preprocessing
         }
 
         /// <summary>
+        /// 並びの頭に書いた長さを読む
+        /// </summary>
+        /// <param name="p_並び">並びの頭から始まるバイト列</param>
+        /// <param name="p_k長">k 長</param>
+        /// <returns>並びの塩基数と、長さを書いたバイト数</returns>
+        public static (int A_塩基数, int A_頭のバイト数) Get_並びの長さ(ReadOnlySpan<byte> p_並び, int p_k長)
+        {
+            return p_並び[0] < C_長い並びの印
+                ? (p_並び[0] + p_k長 - 1, 1)
+                : (BinaryPrimitives.ReadUInt16LittleEndian(p_並び[1..]) + p_k長 - 1, 1 + sizeof(ushort));
+        }
+
+        /// <summary>
         /// 束に溜めた塊を渡し、こちらからは手放す
         /// </summary>
         /// <param name="p_束"></param>
@@ -244,12 +257,19 @@ namespace Tsumugi.Cores.Preprocessing
             }
 
             var l_塩基数 = p_終了 - p_開始;
-            var l_重みの位置 = C_塩基数のバイト数 + ((l_塩基数 + 3) >> 2);
-            var l_書く先 = this.Get_書く先(p_束, l_重みの位置 + (this._重み群 is null ? 0 : (l_塩基数 - p_k長 + 1) * C_重みのバイト数));
-            BinaryPrimitives.WriteUInt16LittleEndian(l_書く先, (ushort)l_塩基数);
+            var l_kmer数 = l_塩基数 - p_k長 + 1;
+            var l_頭のバイト数 = l_kmer数 < C_長い並びの印 ? 1 : 1 + sizeof(ushort);
+            var l_重みの位置 = l_頭のバイト数 + ((l_塩基数 + 3) >> 2);
+            var l_書く先 = this.Get_書く先(p_束, l_重みの位置 + (this._重み群 is null ? 0 : l_kmer数 * C_重みのバイト数));
+            l_書く先[0] = (byte)Math.Min(l_kmer数, C_長い並びの印);
+            if (l_頭のバイト数 > 1)
+            {
+                BinaryPrimitives.WriteUInt16LittleEndian(l_書く先[1..], (ushort)l_kmer数);
+            }
+
             var l_塩基群 = this._塩基の値.AsSpan(p_開始, l_塩基数);
             var l_位置 = 0;
-            for (var l_バイト = C_塩基数のバイト数; l_バイト < l_重みの位置; l_バイト++)
+            for (var l_バイト = l_頭のバイト数; l_バイト < l_重みの位置; l_バイト++)
             {
                 var l_詰めた値 = 0;
                 for (var l_桁 = 0; l_桁 < 8 && l_位置 < l_塩基数; l_桁 += 2)
@@ -262,7 +282,7 @@ namespace Tsumugi.Cores.Preprocessing
 
             if (this._重み群 is not null)
             {
-                MemoryMarshal.AsBytes(this._重み群.AsSpan(p_開始, l_塩基数 - p_k長 + 1)).CopyTo(l_書く先[l_重みの位置..]);
+                MemoryMarshal.AsBytes(this._重み群.AsSpan(p_開始, l_kmer数)).CopyTo(l_書く先[l_重みの位置..]);
             }
         }
 

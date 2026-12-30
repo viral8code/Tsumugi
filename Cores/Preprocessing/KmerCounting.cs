@@ -30,9 +30,14 @@ namespace Tsumugi.Cores.Preprocessing
         private const long C_圧縮の1バイトあたりの延べ数 = 2L;
 
         /// <summary>
-        /// 圧縮していないファイルの、k-mer 1 件あたりのバイト数の見込み
+        /// リードの長さを見積もるのに、ファイルごとに見る本数
         /// </summary>
-        private const long C_平文の延べ1件あたりのバイト数 = 2L;
+        private const int C_長さを見るリード数 = 1_000;
+
+        /// <summary>
+        /// FASTQ の 1 レコードの、名前・配列・クオリティのほかのバイト数 (+ と 4 つの改行)
+        /// </summary>
+        private const int C_レコードごとの記号のバイト数 = 5;
 
         #endregion
 
@@ -345,7 +350,8 @@ namespace Tsumugi.Cores.Preprocessing
             using var l_計測 = new StageTimer($"kmer-count k={p_k長}");
             var l_設定 = ConfigurationManager.A_実行時引数;
             var l_置いたリード = PlacedReadStore.Get_使える分(p_ファイル群);
-            var l_組の数 = SuperKmerCounter.Get_組の数((long)(Get_延べ数の見込み(p_ファイル群) * (l_置いたリード?.A_残りの割合 ?? 1D)), l_設定.A_メモリ予算バイト数);
+            var (l_塩基数, l_リード長) = Get_塩基数の見込み(p_ファイル群);
+            var l_組の数 = SuperKmerCounter.Get_組の数((long)(l_塩基数 * (l_置いたリード?.A_残りの割合 ?? 1D)), p_k長, l_設定.A_メモリ予算バイト数, l_リード長);
             var l_読んだ回数 = new int[p_ファイル群.Count];
             var l_レコード群 = p_ファイル群.Select((x, i) => ((Func<IEnumerable<(string A_配列, string A_クオリティ)>>)(() => Get_進捗を出すレコード列(x.A_パス, l_置いたリード is null ? Get_レコード列(x.A_パス, x.A_Phredオフセット) : 塩基列控え.Get_控えの塩基列(l_置いたリード.A_残りの控えパス群[i]).Select(static y => (y, Get_下限より高いクオリティ(y.Length))), l_読んだ回数[i]++ == 0)), x.A_Phredオフセット + l_設定.A_クオリティカットオフ)).ToList();
             var l_結果 = SuperKmerCounter.Get_数えた結果(l_レコード群, p_k長, l_組の数, Math.Max(1, l_設定.A_スレッド数), p_Is1回も残す, p_Is度数だけ, p_一時ディレクトリ, l_置いたリード);
@@ -379,13 +385,34 @@ namespace Tsumugi.Cores.Preprocessing
         }
 
         /// <summary>
-        /// ファイルの大きさから、数える k-mer の延べ数を見込む
+        /// 初めのほうのリードの長さと名前から、塩基数と最も長いリードの長さを見積もる (名前は後ろほど長くなることが多く、塩基数は多めに出る)
         /// </summary>
         /// <param name="p_ファイル群">リードのファイルのパスと Phred オフセット</param>
-        /// <returns>延べ数の見込み</returns>
-        private static long Get_延べ数の見込み(IReadOnlyList<(string A_パス, int A_Phredオフセット)> p_ファイル群)
+        /// <returns>全部のファイルの塩基数と、最も長いリードの塩基数</returns>
+        internal static (long A_塩基数, int A_リード長) Get_塩基数の見込み(IReadOnlyList<(string A_パス, int A_Phredオフセット)> p_ファイル群)
         {
-            return p_ファイル群.Sum(x => x.A_パス.EndsWith(C_圧縮ファイル拡張子, StringComparison.OrdinalIgnoreCase) ? 中間データ置き場.Get_長さ(x.A_パス) * C_圧縮の1バイトあたりの延べ数 : 中間データ置き場.Get_長さ(x.A_パス) / C_平文の延べ1件あたりのバイト数);
+            var (l_合計, l_リード長) = (0L, 0);
+            foreach (var (l_パス, _) in p_ファイル群)
+            {
+                var (l_見た塩基数, l_見たバイト数, l_見た本数) = (0L, 0L, 0);
+                using (var l_読み込み = new FastqReader(l_パス))
+                {
+                    for (; l_見た本数 < C_長さを見るリード数 && l_読み込み.Has続き(); l_見た本数++)
+                    {
+                        var (l_ID, l_配列, _) = l_読み込み.Get_次のレコード();
+                        l_見た塩基数 += l_配列.Length;
+                        l_見たバイト数 += l_ID.Length + (2 * l_配列.Length) + C_レコードごとの記号のバイト数;
+                        l_リード長 = Math.Max(l_リード長, l_配列.Length);
+                    }
+                }
+
+                var l_大きさ = 中間データ置き場.Get_長さ(l_パス);
+                l_合計 += l_パス.EndsWith(C_圧縮ファイル拡張子, StringComparison.OrdinalIgnoreCase)
+                    ? l_大きさ * C_圧縮の1バイトあたりの延べ数
+                    : l_見たバイト数 == 0L ? 0L : (long)((double)l_大きさ * l_見た塩基数 / l_見たバイト数);
+            }
+
+            return (l_合計, l_リード長);
         }
 
         #endregion
