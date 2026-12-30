@@ -338,6 +338,7 @@ namespace Tsumugi.Cores.Pipeline
         {
             if (p_署名 is not null)
             {
+                using var l_計測 = new StageTimer("checkpoint-hash");
                 StageCheckpoint.V_保存(p_署名, p_出力, p_対出力);
             }
         }

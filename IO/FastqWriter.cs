@@ -48,14 +48,16 @@ namespace Tsumugi.IO
         #region 内部メソッド
 
         /// <summary>
-        /// 書き込むストリームを開く (圧縮するときは gzip で包む)
+        /// 書き込むストリームを開く (圧縮するときは gzip で包む)<br/>
+        /// ファイルに書くときは、あとで読み直さずに済むよう、書いたバイトのハッシュを控える
         /// </summary>
         /// <param name="p_ファイル名">書き込み先</param>
         /// <param name="p_Is圧縮">真なら gzip で包む</param>
         /// <returns>書き込みストリーム</returns>
         private static Stream Get_書込ストリーム(string p_ファイル名, bool p_Is圧縮)
         {
-            var l_書き込み = 中間データ置き場.Get_書込ストリーム(p_ファイル名);
+            var l_置き場 = 中間データ置き場.Get_書込ストリーム(p_ファイル名);
+            var l_書き込み = 中間データ置き場.A_Is有効 ? l_置き場 : ファイルのハッシュ控え.Get_控えるストリーム(l_置き場, p_ファイル名);
             return p_Is圧縮 ? new GZipStream(l_書き込み, CompressionLevel.Fastest) : l_書き込み;
         }
 

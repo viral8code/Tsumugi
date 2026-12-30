@@ -121,9 +121,11 @@ namespace Tsumugi.Cores.Preprocessing
             if (!l_直接書く)
             {
                 File.Move(l_書込先1, p_出力1, overwrite: true);
+                ファイルのハッシュ控え.V_移す(l_書込先1, p_出力1);
                 if (l_書込先2 is not null)
                 {
                     File.Move(l_書込先2, p_出力2!, overwrite: true);
+                    ファイルのハッシュ控え.V_移す(l_書込先2, p_出力2!);
                 }
             }
 

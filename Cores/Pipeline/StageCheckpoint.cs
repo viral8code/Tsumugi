@@ -50,6 +50,8 @@ namespace Tsumugi.Cores.Pipeline
             l_設定.A_言語 = l_既定.A_言語;
             l_設定.A_ログ水準 = l_既定.A_ログ水準;
             l_設定.A_Is一時ディレクトリ削除 = l_既定.A_Is一時ディレクトリ削除;
+            // 読まないと分からないファイルは、先に並べて求めて控えておく
+            _ = Get_ハッシュ群(l_設定.A_ライブラリ群.Where(x => Get_保存済み記録(x.A_順リード) is null).SelectMany(static x => new[] { x.A_順リード, x.A_逆リード }).Where(x => !中間データ置き場.A_Is有効 && !string.IsNullOrWhiteSpace(x) && p_求めたハッシュ群?.ContainsKey(x) != true), p_引数.A_スレッド数);
             var l_入力の識別 = string.Join(C_項目区切り, l_設定.A_ライブラリ群.Select(x => Get_保存済み記録(x.A_順リード) ?? (Get_ハッシュ(x.A_順リード, p_求めたハッシュ群) + C_項目区切り + Get_ハッシュ(x.A_逆リード, p_求めたハッシュ群))));
             var l_本文 = typeof(StageCheckpoint).Assembly.ManifestModule.ModuleVersionId + C_項目区切り + l_設定 + C_項目区切り + l_入力の識別;
             return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(l_本文)));
@@ -66,7 +68,7 @@ namespace Tsumugi.Cores.Pipeline
         }
 
         /// <summary>
-        /// ファイルの内容を識別する
+        /// ファイルの内容を識別する (この実行の間に求めたか書いたファイルで、変わっていなければ読み直さない)
         /// </summary>
         /// <param name="p_パス">入力パス、空なら入力なし</param>
         /// <param name="p_求めたハッシュ群">先に求めたパスごとの値、無ければその場で求める</param>
@@ -83,8 +85,19 @@ namespace Tsumugi.Cores.Pipeline
                 return l_ハッシュ;
             }
 
-            using var l_入力 = 中間データ置き場.Get_読込ストリーム(p_パス);
-            return Convert.ToHexString(SHA256.HashData(l_入力));
+            if (中間データ置き場.A_Is有効)
+            {
+                return Get_読んだハッシュ(p_パス);
+            }
+
+            if (ファイルのハッシュ控え.Get_ハッシュ(p_パス) is { } l_控えた値)
+            {
+                return l_控えた値;
+            }
+
+            var l_読んだ値 = Get_読んだハッシュ(p_パス);
+            ファイルのハッシュ控え.V_控える(p_パス, l_読んだ値);
+            return l_読んだ値;
         }
 
         /// <summary>
@@ -101,7 +114,7 @@ namespace Tsumugi.Cores.Pipeline
         }
 
         /// <summary>
-        /// 完了記録が現在の入力と出力に一致するか調べる
+        /// 完了記録が現在の入力と出力に一致するか調べる (出力は、控えがあっても頭から読んで確かめる)
         /// </summary>
         /// <param name="p_署名">入力署名</param>
         /// <param name="p_出力">工程の主出力</param>
@@ -109,7 +122,7 @@ namespace Tsumugi.Cores.Pipeline
         /// <returns>完全に一致すれば true</returns>
         public static bool Is再利用可能(string p_署名, string p_出力, string? p_対出力)
         {
-            return File.Exists(p_出力 + C_記録の拡張子) && File.Exists(p_出力) && (p_対出力 is null || File.Exists(p_対出力)) && File.ReadAllText(p_出力 + C_記録の拡張子) == p_署名 + C_項目区切り + Get_ハッシュ(p_出力) + C_項目区切り + Get_ハッシュ(p_対出力);
+            return File.Exists(p_出力 + C_記録の拡張子) && File.Exists(p_出力) && (p_対出力 is null || File.Exists(p_対出力)) && File.ReadAllText(p_出力 + C_記録の拡張子) == p_署名 + C_項目区切り + Get_読んだハッシュ(p_出力) + C_項目区切り + Get_読んだハッシュ(p_対出力);
         }
 
         /// <summary>
@@ -123,6 +136,26 @@ namespace Tsumugi.Cores.Pipeline
             var l_一時パス = p_出力 + C_一時記録の拡張子;
             File.WriteAllText(l_一時パス, p_署名 + C_項目区切り + Get_ハッシュ(p_出力) + C_項目区切り + Get_ハッシュ(p_対出力));
             File.Move(l_一時パス, p_出力 + C_記録の拡張子, overwrite: true);
+        }
+
+        #endregion
+
+        #region 内部メソッド
+
+        /// <summary>
+        /// ファイルを頭から読んで、内容を識別する
+        /// </summary>
+        /// <param name="p_パス">入力パス、空なら入力なし</param>
+        /// <returns>SHA-256 値または空文字列</returns>
+        private static string Get_読んだハッシュ(string? p_パス)
+        {
+            if (string.IsNullOrWhiteSpace(p_パス))
+            {
+                return string.Empty;
+            }
+
+            using var l_入力 = 中間データ置き場.Get_読込ストリーム(p_パス);
+            return Convert.ToHexString(SHA256.HashData(l_入力));
         }
 
         #endregion
