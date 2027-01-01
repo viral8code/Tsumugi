@@ -14,7 +14,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="Tsumugi.Tests" />
+    <InternalsVisibleTo Include="Tsuzuri.Tests" />
   </ItemGroup>
 
   <ItemGroup>
@@ -23,9 +23,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Tsumugi.Tests がサブディレクトリにあるため、既定のglobに巻き込まれないよう除外する。 -->
-    <Compile Remove="Tsumugi.Tests\**\*.cs" />
-    <None Remove="Tsumugi.Tests\**\*" />
+    <!-- Tsuzuri.Tests がサブディレクトリにあるため、既定のglobに巻き込まれないよう除外する。 -->
+    <Compile Remove="Tsuzuri.Tests\**\*.cs" />
+    <None Remove="Tsuzuri.Tests\**\*" />
   </ItemGroup>
 
 </Project>

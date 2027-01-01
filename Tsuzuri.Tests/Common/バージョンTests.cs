@@ -13,7 +13,7 @@ namespace Tsumugi.Tests.Common
         /// <summary>
         /// 本体の csproj のファイル名
         /// </summary>
-        private const string C_csprojのファイル名 = "Tsumugi.csproj";
+        private const string C_csprojのファイル名 = "Tsuzuri.csproj";
 
         /// <summary>
         /// 版を書く要素の名前

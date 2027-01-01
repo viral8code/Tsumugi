@@ -45,7 +45,7 @@ namespace Tsumugi.Tests.IO
         /// <summary>
         /// リポジトリの根を見分けるファイル
         /// </summary>
-        private const string C_リポジトリの印 = "Tsumugi.csproj";
+        private const string C_リポジトリの印 = "Tsuzuri.csproj";
 
         /// <summary>
         /// リポジトリの中の雛形の置き場
@@ -234,7 +234,7 @@ namespace Tsumugi.Tests.IO
         #region 内部メソッド
 
         /// <summary>
-        /// テストの実行ファイルの場所からさかのぼって、リポジトリの根 (Tsumugi.csproj のあるディレクトリ) を探す
+        /// テストの実行ファイルの場所からさかのぼって、リポジトリの根 (Tsuzuri.csproj のあるディレクトリ) を探す
         /// </summary>
         /// <returns>リポジトリの根</returns>
         private static string Get_リポジトリの根()
