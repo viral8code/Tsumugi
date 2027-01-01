@@ -1,12 +1,12 @@
 ﻿using System.Numerics;
-using Tsumugi.Commons;
-using Tsumugi.Cores.Pipeline;
-using Tsumugi.IO;
-using Tsumugi.Models.Evaluation;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Cores.Pipeline;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Evaluation;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Evaluation
+namespace Tsuzuri.Cores.Evaluation
 {
     /// <summary>
     /// k ごとのアセンブリの環状の配列を突き合わせ、偽の環を外すか開き、残った環をほかの k の結果にも写す

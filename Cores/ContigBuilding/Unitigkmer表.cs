@@ -1,11 +1,11 @@
 ﻿using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
-using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Core
+namespace Tsuzuri.Core
 {
     /// <summary>
     /// unitig の k-mer から (符号付きの unitig 番号, 開始位置) を引く表 (キーを持たず、ハッシュと番号と位置だけを持ち、一致は unitig の配列で確かめる)。k-mer とその逆相補は 1 件にまとめる

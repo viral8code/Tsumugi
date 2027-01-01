@@ -1,6 +1,6 @@
-﻿using Tsumugi.Models.UnitigBuilding;
+﻿using Tsuzuri.Models.UnitigBuilding;
 
-namespace Tsumugi.Models.Evaluation
+namespace Tsuzuri.Models.Evaluation
 {
     /// <summary>
     /// ある k 長で 1 回アセンブリを走らせた結果

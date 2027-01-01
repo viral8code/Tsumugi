@@ -1,7 +1,7 @@
 ﻿using System.Buffers;
 using System.Runtime.CompilerServices;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 詰めた k-mer の鍵だけを持つ開番地の集合 (枠は使い回すので、使い終えたら Dispose で返す)

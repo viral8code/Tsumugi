@@ -1,7 +1,7 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 正準キーを 1 塩基ずつ更新する (長さによらず、窓ごとにキーを詰め直さない)

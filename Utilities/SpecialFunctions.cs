@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Utilities
+﻿namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 負の二項分布の当てはめに要る、.NET に無いガンマ関数まわりの特殊関数

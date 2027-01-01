@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Utilities
+﻿namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 同じ種を持つ場所 (ReadMinimizerIndex の束) を、種から先に続くリードの配列の順に並べたもの<br/>

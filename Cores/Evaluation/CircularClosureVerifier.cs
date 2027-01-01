@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.IO;
-using Tsumugi.Models.Evaluation;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Evaluation;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Evaluation
+namespace Tsuzuri.Cores.Evaluation
 {
     /// <summary>
     /// 環状に閉じたと判定された配列について、その閉じ目を元リードが実際に読んでいるかを確かめる

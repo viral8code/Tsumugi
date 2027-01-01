@@ -1,12 +1,12 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.IO;
-using Tsumugi.Models.Evaluation;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Evaluation;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Pipeline
+namespace Tsuzuri.Cores.Pipeline
 {
     /// <summary>
     /// 複数の k 長でアセンブリし、リファレンス無しの評価で最良のものを選ぶ

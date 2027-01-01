@@ -1,11 +1,11 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Mapping;
-using Tsumugi.IO;
-using Tsumugi.Models.Evaluation;
-using Tsumugi.Models.Mapping;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Mapping;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Evaluation;
+using Tsuzuri.Models.Mapping;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Evaluation
+namespace Tsuzuri.Cores.Evaluation
 {
     /// <summary>
     /// 最終配列へ元リードをペアのまま当て直し、継ぎ目の評価に使う証拠を集める

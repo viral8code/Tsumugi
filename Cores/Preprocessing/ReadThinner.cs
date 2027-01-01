@@ -1,10 +1,10 @@
 ﻿using System.Globalization;
-using Tsumugi.Commons;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Preprocessing
+namespace Tsuzuri.Cores.Preprocessing
 {
     /// <summary>
     /// 深すぎる入力のリードのペアを、目標の深度まで一様に間引く

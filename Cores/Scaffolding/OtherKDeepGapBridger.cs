@@ -1,10 +1,10 @@
 ﻿using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Scaffolding;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Scaffolding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Scaffolding
+namespace Tsuzuri.Cores.Scaffolding
 {
     /// <summary>
     /// 最終配列に残った N の列を、両脇の片の端から離れた深い錨と、ほかの k の contig の錨の間の配列で繋ぐ<br/>

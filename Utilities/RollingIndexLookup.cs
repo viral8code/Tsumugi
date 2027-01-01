@@ -1,6 +1,6 @@
-﻿using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 1 塩基ずつ転がした k-mer で、信頼できる k-mer 集合を引く

@@ -1,10 +1,10 @@
 ﻿using System.Runtime.InteropServices;
-using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Preprocessing;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Preprocessing;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Preprocessing
+namespace Tsuzuri.Cores.Preprocessing
 {
     /// <summary>
     /// リードの k-mer を小さい束に分け、束ごとの表で数える

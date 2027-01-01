@@ -1,8 +1,8 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.UnitigBuilding;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.UnitigBuilding;
 
-namespace Tsumugi.IO
+namespace Tsuzuri.IO
 {
     /// <summary>
     /// コマンドライン引数を読み取る

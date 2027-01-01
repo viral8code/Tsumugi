@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Foundation
+﻿namespace Tsuzuri.Models.Foundation
 {
     /// <summary>
     /// FASTA の 1 エントリ (ヘッダ行の ID と塩基配列)

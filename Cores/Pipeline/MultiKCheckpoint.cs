@@ -1,10 +1,10 @@
 ﻿using System.Text;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.Models.Evaluation;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.UnitigBuilding;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.Models.Evaluation;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.UnitigBuilding;
 
-namespace Tsumugi.Cores.Pipeline
+namespace Tsuzuri.Cores.Pipeline
 {
     /// <summary>
     /// multi-k の各 k の結果と次の k への引き継ぎを保存し、再開時に読み戻す

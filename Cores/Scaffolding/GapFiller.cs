@@ -1,13 +1,13 @@
 ﻿using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Reporting;
-using Tsumugi.Models.Scaffolding;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Reporting;
+using Tsuzuri.Models.Scaffolding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Scaffolding
+namespace Tsuzuri.Cores.Scaffolding
 {
     /// <summary>
     /// scaffold の N を、グラフ上で両側を繋ぐ経路を探して実配列に置き換える

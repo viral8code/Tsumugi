@@ -1,6 +1,6 @@
-﻿using Tsumugi.Cores.Preprocessing;
+﻿using Tsuzuri.Cores.Preprocessing;
 
-namespace Tsumugi.Models.Correction
+namespace Tsuzuri.Models.Correction
 {
     /// <summary>
     /// まとめて訂正するリードの束

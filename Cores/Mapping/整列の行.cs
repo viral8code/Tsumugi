@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
 
-namespace Tsumugi.Cores.Mapping
+namespace Tsuzuri.Cores.Mapping
 {
     /// <summary>
     /// 帯つきの整列の 1 行を、複数のマスずつまとめて埋める

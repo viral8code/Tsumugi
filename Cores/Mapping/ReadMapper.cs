@@ -1,11 +1,11 @@
 ﻿using System.Buffers;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using Tsumugi.Commons;
-using Tsumugi.Models.Mapping;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Models.Mapping;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Mapping
+namespace Tsuzuri.Cores.Mapping
 {
     /// <summary>
     /// 種ヒットのチェインと帯域制限整列でリードを配置する

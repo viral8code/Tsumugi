@@ -1,7 +1,7 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Scaffolding
+namespace Tsuzuri.Cores.Scaffolding
 {
     /// <summary>
     /// 同じ所の候補の形どうしを、リード長より少し短い窓で比べて、リードで説明できる形をただ 1 つ選ぶ<br/>

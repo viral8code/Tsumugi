@@ -1,13 +1,13 @@
 ﻿using System.Runtime.InteropServices;
-using Tsumugi.Commons;
-using Tsumugi.Cores.UnitigBuilding;
-using Tsumugi.IO;
-using Tsumugi.Models.ContigBuilding;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.UnitigBuilding;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Cores.UnitigBuilding;
+using Tsuzuri.IO;
+using Tsuzuri.Models.ContigBuilding;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.UnitigBuilding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Core
+namespace Tsuzuri.Core
 {
     /// <summary>
     /// ContigMaker のうち、unitig への k-mer 索引構築とリードマッピングを担う部分

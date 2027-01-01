@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// scaffold の局所アセンブリによるギャップ充填の集計

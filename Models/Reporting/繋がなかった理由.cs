@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Reporting
+﻿namespace Tsuzuri.Models.Reporting
 {
     /// <summary>
     /// 端の重なりを繋がなかった、または環を閉じなかった理由

@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.Models.Correction;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.Models.Correction;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Pipeline
+namespace Tsuzuri.Cores.Pipeline
 {
     /// <summary>
     /// 前処理とエラー訂正を管理する

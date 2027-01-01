@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Utilities
+﻿namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 展開後の読み書きの量を数え、長さと位置を答える

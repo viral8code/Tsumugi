@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Preprocessing
+﻿namespace Tsuzuri.Models.Preprocessing
 {
     /// <summary>
     /// 束に入れた並びを書いた、大きいバイト列の一部

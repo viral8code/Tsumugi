@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Mapping
+﻿namespace Tsuzuri.Models.Mapping
 {
     /// <summary>
     /// 1 本のリードの配置を、配列上の整列範囲と両端の切れ端にまとめたもの

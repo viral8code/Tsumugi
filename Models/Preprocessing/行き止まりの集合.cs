@@ -1,8 +1,8 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Models.Preprocessing
+namespace Tsuzuri.Models.Preprocessing
 {
     /// <summary>
     /// どちらかの向きで続きの無い k-mer の正規形の集合

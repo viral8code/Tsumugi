@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// 残った N の列を、連なりを畳んだ k-mer の道で埋めた結果の統計 (CompressedPathGapFiller)、数はどれも N の列の数

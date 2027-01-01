@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// 継ぎ目の埋め方 (左の片の末尾と右の片の先頭を削り、間に合意の配列を入れる)

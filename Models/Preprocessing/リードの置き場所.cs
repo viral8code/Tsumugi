@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Preprocessing
+﻿namespace Tsuzuri.Models.Preprocessing
 {
     /// <summary>
     /// 全長で完全に一致するリードを置いた、片の上の範囲 (向きは問わない)

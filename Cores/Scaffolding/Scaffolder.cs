@@ -1,16 +1,16 @@
 ﻿using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Core;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.Cores.Evidence;
-using Tsumugi.IO;
-using Tsumugi.Models.ContigBuilding;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Reporting;
-using Tsumugi.Models.Scaffolding;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Core;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Cores.Evidence;
+using Tsuzuri.IO;
+using Tsuzuri.Models.ContigBuilding;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Reporting;
+using Tsuzuri.Models.Scaffolding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Scaffolding
+namespace Tsuzuri.Cores.Scaffolding
 {
     /// <summary>
     /// 確定した contig を読み直し、ペアエンド由来の隣接で N 埋め連結する

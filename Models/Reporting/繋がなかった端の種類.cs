@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Reporting
+﻿namespace Tsuzuri.Models.Reporting
 {
     /// <summary>
     /// 繋がなかった端の組の区分

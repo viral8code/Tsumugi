@@ -1,7 +1,7 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// k-mer 出現回数ヒストグラムを「誤り成分 (幾何分布) ＋真の k-mer 成分 (単一コピー平均 λ の整数倍に山を持つ、コピー数上限までの負の二項混合) 」の 2 成分混合モデルとして EM で推定する

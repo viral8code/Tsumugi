@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.UnitigBuilding
+﻿namespace Tsuzuri.Models.UnitigBuilding
 {
     /// <summary>
     /// 128 bit 2 語で表した k-mer の順鎖・逆鎖パック値

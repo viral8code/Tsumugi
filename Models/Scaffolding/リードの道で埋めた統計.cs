@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// 最終配列の N の列を、リードに 2 本以上ある k-mer の 1 本の道で埋めた結果の統計 (ReadGraphGapFiller)<br/>

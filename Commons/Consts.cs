@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Commons
+﻿namespace Tsuzuri.Commons
 {
     /// <summary>
     /// 定数定義クラス
@@ -195,7 +195,7 @@
         /// <summary>
         /// 実行中に出した内容を全量残すファイル
         /// </summary>
-        public const string ログファイル名 = "Tsumugi.log";
+        public const string ログファイル名 = "Tsuzuri.log";
 
         /// <summary>
         /// 進捗ログ間隔

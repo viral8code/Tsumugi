@@ -1,7 +1,7 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Scaffolding
+namespace Tsuzuri.Cores.Scaffolding
 {
     /// <summary>
     /// 配列の端どうしが短く完全に一致して重なり、互いに相手がただ 1 つで、どちらの側にも重なりを越えて別の配列へ続くリードが無い組を、重なりを畳んで繋ぐ<br/>

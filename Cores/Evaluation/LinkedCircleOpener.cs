@@ -1,8 +1,8 @@
 ﻿using System.Collections.Concurrent;
-using Tsumugi.Commons;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Evaluation
+namespace Tsuzuri.Cores.Evaluation
 {
     /// <summary>
     /// 環の両側が線状の配列の端に続いていれば、染色体の一部とみなし、続いた所で開いて線状の配列にする

@@ -1,8 +1,8 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Models.Evaluation;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Models.Evaluation;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Cores.Evaluation
+namespace Tsuzuri.Cores.Evaluation
 {
     /// <summary>
     /// 複数のアセンブリ候補から 1 つを選ぶ

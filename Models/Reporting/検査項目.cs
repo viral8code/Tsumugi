@@ -1,6 +1,6 @@
-﻿using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Models.Reporting
+namespace Tsuzuri.Models.Reporting
 {
     /// <summary>
     /// 検査 1 項目

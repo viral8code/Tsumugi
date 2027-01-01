@@ -1,7 +1,7 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// k-mer の出現回数の分布から、エラー由来と真のゲノム由来を分ける「谷」と、1 コピーあたりのカバレッジに相当する「山」を推定する

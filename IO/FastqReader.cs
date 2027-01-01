@@ -1,7 +1,7 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.IO
+namespace Tsuzuri.IO
 {
     /// <summary>
     /// FASTQ を 1 リードずつ読み込む

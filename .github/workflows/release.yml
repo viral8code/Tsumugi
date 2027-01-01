@@ -30,7 +30,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     env:
       # タグから動いたときはタグ名 (v0.3.0 など)、手動のときは dev と実行番号
-      NAME: Tsumugi-${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('dev{0}', github.run_number) }}-${{ matrix.rid }}
+      NAME: Tsuzuri-${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('dev{0}', github.run_number) }}-${{ matrix.rid }}
     steps:
       - uses: actions/checkout@v4
 
@@ -46,19 +46,19 @@ jobs:
       # テストは各 OS で動くかの確認。落ちても実行ファイルは作る (結果は Actions の画面で見る)
       - name: テスト
         continue-on-error: true
-        run: dotnet test Tsumugi.Tests/Tsumugi.Tests.csproj -c Release
+        run: dotnet test Tsuzuri.Tests/Tsuzuri.Tests.csproj -c Release
 
       - name: 発行 (Native AOT)
-        run: dotnet publish Tsumugi.csproj -c Release -r ${{ matrix.rid }} -o publish/${{ matrix.rid }}
+        run: dotnet publish Tsuzuri.csproj -c Release -r ${{ matrix.rid }} -o publish/${{ matrix.rid }}
 
       - name: 圧縮 (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
-        run: Compress-Archive -Path publish/${{ matrix.rid }}/Tsumugi.exe -DestinationPath "$env:NAME.zip"
+        run: Compress-Archive -Path publish/${{ matrix.rid }}/Tsuzuri.exe -DestinationPath "$env:NAME.zip"
 
       - name: 圧縮 (Linux・macOS)
         if: runner.os != 'Windows'
-        run: tar -czf "$NAME.tar.gz" -C publish/${{ matrix.rid }} Tsumugi
+        run: tar -czf "$NAME.tar.gz" -C publish/${{ matrix.rid }} Tsuzuri
 
       - uses: actions/upload-artifact@v4
         with:
@@ -77,6 +77,6 @@ jobs:
 
       - uses: softprops/action-gh-release@v2
         with:
-          name: Tsumugi ${{ github.ref_name }}
+          name: Tsuzuri ${{ github.ref_name }}
           files: dist/*
           generate_release_notes: true

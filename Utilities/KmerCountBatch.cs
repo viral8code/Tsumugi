@@ -1,6 +1,6 @@
 ﻿using System.Buffers;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// ワーカーごとに k-mer のパック値をシャード単位で溜め、まとめてカウンタへ渡す

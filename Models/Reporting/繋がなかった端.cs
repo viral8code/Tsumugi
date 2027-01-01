@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Reporting
+﻿namespace Tsuzuri.Models.Reporting
 {
     /// <summary>
     /// 最終の配列で、端どうしが完全に重なるのに繋がなかった 1 組か、相手の分かれる 1 つの端の記録

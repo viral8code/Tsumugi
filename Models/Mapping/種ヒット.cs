@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Mapping
+﻿namespace Tsuzuri.Models.Mapping
 {
     /// <summary>
     /// 索引中の種の位置

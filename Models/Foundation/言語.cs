@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Foundation
+﻿namespace Tsuzuri.Models.Foundation
 {
     /// <summary>
     /// 画面に出す文言の言語

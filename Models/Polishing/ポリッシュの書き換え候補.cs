@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Polishing
+﻿namespace Tsuzuri.Models.Polishing
 {
     /// <summary>
     /// ポリッシュが多数決で書き換えようとする 1 塩基

@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Preprocessing
+﻿namespace Tsuzuri.Models.Preprocessing
 {
     /// <summary>
     /// ペアを合成リードへ統合する処理 1 回分の集計

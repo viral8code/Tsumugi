@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Foundation
+﻿namespace Tsuzuri.Models.Foundation
 {
     /// <summary>
     /// k-mer 出現回数ヒストグラムを「誤り成分 (裾の重い幾何分布) ＋ 真の k-mer 成分 (単一コピー平均 λ の整数倍に山を持つ、コピー数上限までの負の二項混合) 」の 2 成分混合モデルとして EM 推定した結果

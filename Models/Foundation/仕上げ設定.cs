@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Foundation
+﻿namespace Tsuzuri.Models.Foundation
 {
     /// <summary>
     /// v0.2 仕上げ経路の固定設定

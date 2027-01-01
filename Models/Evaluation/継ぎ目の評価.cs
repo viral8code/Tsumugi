@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Evaluation
+﻿namespace Tsuzuri.Models.Evaluation
 {
     /// <summary>
     /// 継ぎ目の候補に付けた、繋ぐ相手を誤っている確率

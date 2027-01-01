@@ -1,18 +1,18 @@
 ﻿using System.Runtime.CompilerServices;
-using Tsumugi.Commons;
-using Tsumugi.Core;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.Cores.Scaffolding;
-using Tsumugi.Cores.UnitigBuilding;
-using Tsumugi.IO;
-using Tsumugi.Models.Evaluation;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Preprocessing;
-using Tsumugi.Models.Scaffolding;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Core;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.Cores.Scaffolding;
+using Tsuzuri.Cores.UnitigBuilding;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Evaluation;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Preprocessing;
+using Tsuzuri.Models.Scaffolding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Pipeline
+namespace Tsuzuri.Cores.Pipeline
 {
     /// <summary>
     /// 指定した k 長で、k-mer カウントから scaffold までを一通り実行する

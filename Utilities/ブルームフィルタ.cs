@@ -1,7 +1,7 @@
 ﻿using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 集合に無いことを速く答えるブルームフィルタ (1 回の問い合わせで 64 バイトの 1 ブロックだけを読む)

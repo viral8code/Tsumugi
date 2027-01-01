@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// 1 つの N の列の、両脇のリードの道による埋め方 (FlankReadPathFiller)<br/>

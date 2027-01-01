@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Reporting
+﻿namespace Tsuzuri.Models.Reporting
 {
     /// <summary>
     /// 完全長に届かなかった理由

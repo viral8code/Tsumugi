@@ -1,8 +1,8 @@
 ﻿using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Scaffolding
+namespace Tsuzuri.Cores.Scaffolding
 {
     /// <summary>
     /// 配列の端を、端の手前の錨を含むリードの続きの多数決で伸ばす<br/>

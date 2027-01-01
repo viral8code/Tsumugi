@@ -1,6 +1,6 @@
-﻿using Tsumugi.Cores.Pipeline;
+﻿using Tsuzuri.Cores.Pipeline;
 
-namespace Tsumugi
+namespace Tsuzuri
 {
     /// <summary>
     /// プロセスの入口

@@ -1,7 +1,7 @@
-﻿using Tsumugi.Core;
-using Tsumugi.Models.ContigBuilding;
+﻿using Tsuzuri.Core;
+using Tsuzuri.Models.ContigBuilding;
 
-namespace Tsumugi.Cores.UnitigBuilding
+namespace Tsuzuri.Cores.UnitigBuilding
 {
     /// <summary>
     /// リードが通り抜けた向き付き unitig の並びを数え、どの入口からどの出口へ抜けたかを引けるようにする

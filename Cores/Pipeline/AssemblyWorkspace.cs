@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Cores.Pipeline
+﻿namespace Tsuzuri.Cores.Pipeline
 {
     /// <summary>
     /// 作業ディレクトリの中間成果物を管理する
@@ -40,7 +40,7 @@
         /// <summary>
         /// 統合した Scaffold のファイル名
         /// </summary>
-        private const string C_統合Scaffoldファイル名 = C_統合接頭辞 + Tsumugi.Commons.Consts.Scaffoldファイル名;
+        private const string C_統合Scaffoldファイル名 = C_統合接頭辞 + Tsuzuri.Commons.Consts.Scaffoldファイル名;
 
         /// <summary>
         /// 統合した Contig のファイル名
@@ -50,7 +50,7 @@
         /// <summary>
         /// 補った Scaffold のファイル名
         /// </summary>
-        private const string C_補完Scaffoldファイル名 = C_補完接頭辞 + Tsumugi.Commons.Consts.Scaffoldファイル名;
+        private const string C_補完Scaffoldファイル名 = C_補完接頭辞 + Tsuzuri.Commons.Consts.Scaffoldファイル名;
 
         /// <summary>
         /// 補った Contig のファイル名
@@ -60,7 +60,7 @@
         /// <summary>
         /// 重複した短い配列を除いた Scaffold のファイル名
         /// </summary>
-        private const string C_重複除去Scaffoldファイル名 = C_重複除去接頭辞 + Tsumugi.Commons.Consts.Scaffoldファイル名;
+        private const string C_重複除去Scaffoldファイル名 = C_重複除去接頭辞 + Tsuzuri.Commons.Consts.Scaffoldファイル名;
 
         /// <summary>
         /// 重複した短い配列を除いた Contig のファイル名

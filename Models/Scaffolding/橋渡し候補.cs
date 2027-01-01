@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// 骨格アセンブリの 2 本の配列が隣接しているという、別の k のアセンブリからの証拠

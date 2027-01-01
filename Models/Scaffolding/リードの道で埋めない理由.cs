@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// 最終配列の N の列をリードの道で埋めなかった理由 (ReadGraphGapFiller)

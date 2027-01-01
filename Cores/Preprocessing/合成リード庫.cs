@@ -1,8 +1,8 @@
 ﻿using System.Text;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Preprocessing
+namespace Tsuzuri.Cores.Preprocessing
 {
     /// <summary>
     /// 合成リードを中間データの置き場に 1 本ずつ書き、書いた順に読み戻す

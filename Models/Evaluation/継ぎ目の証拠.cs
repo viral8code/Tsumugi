@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Evaluation
+﻿namespace Tsuzuri.Models.Evaluation
 {
     /// <summary>
     /// 最終配列へペアを当て直して集めた、配列ごとの深さ・切れ端・読み・断片・外れ錨

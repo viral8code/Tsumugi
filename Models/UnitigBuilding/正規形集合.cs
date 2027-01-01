@@ -1,7 +1,7 @@
-﻿using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Models.UnitigBuilding
+namespace Tsuzuri.Models.UnitigBuilding
 {
     /// <summary>
     /// 逆相補を同一視して k-mer を覚える集合

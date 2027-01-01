@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.UnitigBuilding
+﻿namespace Tsuzuri.Models.UnitigBuilding
 {
     /// <summary>
     /// 単一コピー深度基準の由来

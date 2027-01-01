@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.UnitigBuilding
+﻿namespace Tsuzuri.Models.UnitigBuilding
 {
     /// <summary>
     /// 単一コピー集団のカバレッジが、ポアソン分布が想定する以上にばらついていないかの診断

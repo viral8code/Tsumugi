@@ -1,6 +1,6 @@
-﻿using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// k が 128 を超える k-mer の前後を、詰めた語の並びのまま辿るための作業域 (スレッドごとに 1 つ)

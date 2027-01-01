@@ -1,6 +1,6 @@
-﻿using Tsumugi.Commons;
+﻿using Tsuzuri.Commons;
 
-namespace Tsumugi.Models.Polishing
+namespace Tsuzuri.Models.Polishing
 {
     /// <summary>
     /// 書き換えの候補 1 つについて、書き換える塩基のリードと今の塩基のリードが、ほかの位置で配列と揃って食い違うかを数える

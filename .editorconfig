@@ -33,7 +33,7 @@ dotnet_style_qualification_for_property = true:warning
 # ローカル関数は使わない
 csharp_style_prefer_local_over_anonymous_function = false:warning
 
-# using static Tsumugi.Commons.Consts は使わない (Consts.～ で参照) は規則では検出できない
+# using static Tsuzuri.Commons.Consts は使わない (Consts.～ で参照) は規則では検出できない
 
 # 波括弧と改行
 csharp_prefer_braces = true:warning

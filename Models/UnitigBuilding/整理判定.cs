@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.UnitigBuilding
+﻿namespace Tsuzuri.Models.UnitigBuilding
 {
     /// <summary>
     /// グラフ整理の 1 回の反復で、1 本の unitig について下した判定

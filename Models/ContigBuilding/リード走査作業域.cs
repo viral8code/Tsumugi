@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.ContigBuilding
+﻿namespace Tsuzuri.Models.ContigBuilding
 {
     /// <summary>
     /// リード 1 本を unitig の k-mer 索引で走査した結果を、ワーカーごとに使い回して持つ

@@ -1,6 +1,6 @@
 ﻿using System.Globalization;
 
-namespace Tsumugi.Models.Correction
+namespace Tsuzuri.Models.Correction
 {
     /// <summary>
     /// エラー訂正の前後で、リードの中の誤りの無い区間 (信頼できる窓が続く範囲) の長さを数え、各 k のカバレッジを見積もる

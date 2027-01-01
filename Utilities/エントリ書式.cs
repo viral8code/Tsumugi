@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Utilities
+﻿namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// k-mer と出現回数の 1 件の書き方 (パック済みの k-mer のあとに、出現回数を 7 ビットずつの可変長で置く)

@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// 継ぎ目をリードの合意で埋める処理 (JunctionConsensusFiller) の結果の統計

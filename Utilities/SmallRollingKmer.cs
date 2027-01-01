@@ -1,7 +1,7 @@
 ﻿using System.Runtime.CompilerServices;
-using Tsumugi.Commons;
+using Tsuzuri.Commons;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 1 塩基ずつ足して、64 bit に詰めた k-mer の正規形を求める (k &lt;= 32)

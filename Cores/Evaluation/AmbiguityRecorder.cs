@@ -1,10 +1,10 @@
 ﻿using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
-using Tsumugi.Cores.Evidence;
-using Tsumugi.Models.Reporting;
+using Tsuzuri.Cores.Evidence;
+using Tsuzuri.Models.Reporting;
 
-namespace Tsumugi.Cores.Evaluation
+namespace Tsuzuri.Cores.Evaluation
 {
     /// <summary>
     /// 決めきれずに打ち切った箇所を、その場で書き留めておくための収集器

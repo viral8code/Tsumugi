@@ -1,9 +1,9 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.UnitigBuilding;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.UnitigBuilding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.UnitigBuilding
+namespace Tsuzuri.Cores.UnitigBuilding
 {
     /// <summary>
     /// de Bruijn グラフの簡略化

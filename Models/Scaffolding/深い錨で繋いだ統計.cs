@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// 最終配列の N の列を、深い錨とほかの k の contig の配列で繋いだ結果の統計 (OtherKDeepGapBridger)<br/>

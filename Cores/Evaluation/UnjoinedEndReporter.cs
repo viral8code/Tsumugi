@@ -1,9 +1,9 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Scaffolding;
-using Tsumugi.Models.Reporting;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Scaffolding;
+using Tsuzuri.Models.Reporting;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Evaluation
+namespace Tsuzuri.Cores.Evaluation
 {
     /// <summary>
     /// 最終の配列で、端どうしが完全に重なるのに繋がなかった組と、相手が 2 つ以上ある端と、両端が重なるのに閉じなかった配列を、理由とリードの本数と深さと一緒に拾う (配列は変えない)<br/>

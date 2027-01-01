@@ -1,7 +1,7 @@
 ﻿using System.Runtime.CompilerServices;
-using Tsumugi.Models.Foundation;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Commons
+namespace Tsuzuri.Commons
 {
     /// <summary>
     /// 進行状況と結果を、画面とファイルへ書き出す

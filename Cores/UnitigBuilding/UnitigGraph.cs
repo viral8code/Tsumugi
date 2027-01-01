@@ -1,11 +1,11 @@
 ﻿using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Core;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.UnitigBuilding;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Core;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.UnitigBuilding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.UnitigBuilding
+namespace Tsuzuri.Cores.UnitigBuilding
 {
     /// <summary>
     /// unitig 間の隣接を、リードマッピングからの推測ではなく de Bruijn グラフそのものから構築する

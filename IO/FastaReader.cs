@@ -1,8 +1,8 @@
 ﻿using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
+using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.IO
+namespace Tsuzuri.IO
 {
     /// <summary>
     /// FASTA を 1 配列ずつ読み込む

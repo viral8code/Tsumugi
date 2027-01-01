@@ -1,7 +1,7 @@
 ﻿using System.Globalization;
-using Tsumugi.Models.Foundation;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Commons
+namespace Tsuzuri.Commons
 {
     /// <summary>
     /// メッセージ ID から表示用の文言を作る

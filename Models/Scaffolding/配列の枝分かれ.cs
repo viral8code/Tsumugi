@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// 別の配列 (枝) の先頭が、ある配列の途中と共有してから分かれる所<br/>

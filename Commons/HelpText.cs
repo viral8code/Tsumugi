@@ -1,8 +1,8 @@
 ﻿using System.Text;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.Models.Foundation;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Commons
+namespace Tsuzuri.Commons
 {
     /// <summary>
     /// 概要表示 (引数なし・-v) とヘルプ (-h) の本文を組み立てる

@@ -1,9 +1,9 @@
 ﻿using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Cores.Pipeline;
-using Tsumugi.Models.Scaffolding;
+using Tsuzuri.Commons;
+using Tsuzuri.Cores.Pipeline;
+using Tsuzuri.Models.Scaffolding;
 
-namespace Tsumugi.Cores.Scaffolding
+namespace Tsuzuri.Cores.Scaffolding
 {
     /// <summary>
     /// 最後まで残った N の列を、両脇の片に触れるリードとその相方だけから作った k-mer の道で埋める<br/>

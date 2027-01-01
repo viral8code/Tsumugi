@@ -1,6 +1,6 @@
-﻿using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Commons
+namespace Tsuzuri.Commons
 {
     /// <summary>
     /// -maxmem を指定しない実行で GC のヒープに上限を掛け、使い終わったメモリを早めに回収させる<br/>

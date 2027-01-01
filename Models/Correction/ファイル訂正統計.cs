@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Correction
+﻿namespace Tsuzuri.Models.Correction
 {
     /// <summary>
     /// 1 ファイル分のエラー訂正の集計

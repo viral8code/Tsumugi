@@ -1,8 +1,8 @@
 ﻿using System.Numerics;
-using Tsumugi.Commons;
-using Tsumugi.Models.Mapping;
+using Tsuzuri.Commons;
+using Tsuzuri.Models.Mapping;
 
-namespace Tsumugi.Cores.Mapping
+namespace Tsuzuri.Cores.Mapping
 {
     /// <summary>
     /// 参照配列群の種から、参照上の位置を引く索引

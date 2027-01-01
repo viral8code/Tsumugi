@@ -1,7 +1,7 @@
 ﻿using System.IO.Compression;
-using Tsumugi.Utilities;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.IO
+namespace Tsuzuri.IO
 {
     /// <summary>
     /// FASTQ を 1 リードずつ書き出す

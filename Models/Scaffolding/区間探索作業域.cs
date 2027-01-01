@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// 分岐の無い区間ごとに進む経路探索の作業領域を、スレッドごとに使い回して持つ

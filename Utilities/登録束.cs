@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Utilities
+﻿namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 1 ワーカーが見つけた r-mer を分割ごとに溜め、溜まったらまとめて登録する

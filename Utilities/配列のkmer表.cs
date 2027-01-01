@@ -1,6 +1,6 @@
-﻿using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 配列に出る k-mer の正規形を、混ぜた値の上の桁で組に分けて並べた表 (k &lt;= 64)

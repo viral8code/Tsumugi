@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Preprocessing
+﻿namespace Tsuzuri.Models.Preprocessing
 {
     /// <summary>
     /// 1 つの束の k-mer を数える、開番地法の表 (束ごとに空にして使い回す)

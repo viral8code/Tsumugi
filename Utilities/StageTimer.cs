@@ -1,10 +1,10 @@
 ﻿using System.Diagnostics;
 using System.Runtime.InteropServices;
-using Tsumugi.Commons;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.Models.Reporting;
+using Tsuzuri.Commons;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Models.Reporting;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 工程の経過時間とプロセス全体の資源使用量を記録する

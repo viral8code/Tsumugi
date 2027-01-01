@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// 1 つの N の列を埋める候補 (CompressedPathGapFiller・RunMeetingGapFiller)<br/>

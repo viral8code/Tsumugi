@@ -1,11 +1,11 @@
 ﻿using System.Numerics;
 using System.Runtime.InteropServices;
-using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.UnitigBuilding;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.UnitigBuilding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.UnitigBuilding
+namespace Tsuzuri.Cores.UnitigBuilding
 {
     /// <summary>
     /// 隣の印を見て、1 歩に 1 回だけ k-mer を引きながら進む unitig の walk (呼ぶ前に、集合に隣の印を用意しておく)

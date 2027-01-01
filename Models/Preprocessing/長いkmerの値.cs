@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Preprocessing
+﻿namespace Tsuzuri.Models.Preprocessing
 {
     /// <summary>
     /// 128 bit 2 語に右詰めした k-mer (65 &lt;= k &lt;= 128)、塩基の並びの順に比べる

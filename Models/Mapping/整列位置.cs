@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Mapping
+﻿namespace Tsuzuri.Models.Mapping
 {
     /// <summary>
     /// リードと参照で対応した 1 塩基の位置

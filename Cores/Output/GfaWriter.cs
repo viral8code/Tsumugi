@@ -1,6 +1,6 @@
-﻿using Tsumugi.Cores.UnitigBuilding;
+﻿using Tsuzuri.Cores.UnitigBuilding;
 
-namespace Tsumugi.Cores.Output
+namespace Tsuzuri.Cores.Output
 {
     /// <summary>
     /// unitig グラフを GFA1 形式で書き出す (SPAdes/Unicycler と同様の診断出力)

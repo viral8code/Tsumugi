@@ -1,13 +1,13 @@
 ﻿using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.IO;
-using Tsumugi.Models.Evaluation;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Evaluation;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Pipeline
+namespace Tsuzuri.Cores.Pipeline
 {
     /// <summary>
     /// コマンドラインの実行とパイプラインを調停する
@@ -17,9 +17,9 @@ namespace Tsumugi.Cores.Pipeline
         #region 定数
 
         /// <summary>
-        /// 項目 Unhandled Tsumugi s method
+        /// 項目 Unhandled Tsuzuri s method
         /// </summary>
-        private const string C_項目_Unhandled_Tsumugi_s_method = "Unhandled Tsumugi's method";
+        private const string C_項目_Unhandled_Tsuzuri_s_method = "Unhandled Tsuzuri's method";
 
         /// <summary>
         /// 項目区切り
@@ -65,7 +65,7 @@ namespace Tsumugi.Cores.Pipeline
             }
             catch (Exception l_例外)
             {
-                Logger.V_出力_エラー(C_項目_Unhandled_Tsumugi_s_method, l_例外);
+                Logger.V_出力_エラー(C_項目_Unhandled_Tsuzuri_s_method, l_例外);
                 if (Isメモリ不足(l_例外) && ConfigurationManager.A_実行時引数.A_メモリ上限 is { } l_上限)
                 {
                     Logger.V_出力(メッセージID.メモリ上限で足りなかった, l_上限);

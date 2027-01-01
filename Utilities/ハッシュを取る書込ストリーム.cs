@@ -1,6 +1,6 @@
 ﻿using System.Security.Cryptography;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 頭から順に書いたバイトの SHA-256 を取りながら、中のストリームへ書く

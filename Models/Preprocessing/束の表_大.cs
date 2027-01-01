@@ -1,7 +1,7 @@
 ﻿using System.Runtime.InteropServices;
-using Tsumugi.Utilities;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Models.Preprocessing
+namespace Tsuzuri.Models.Preprocessing
 {
     /// <summary>
     /// 1 つの束の、語の並びの k-mer (k &gt; 128) を数える開番地法の表 (束ごとに空にして使い回す)

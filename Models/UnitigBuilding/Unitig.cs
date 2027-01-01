@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace Tsumugi.Models.UnitigBuilding
+namespace Tsuzuri.Models.UnitigBuilding
 {
     /// <summary>
     /// 分岐を持たない 1 本の配列

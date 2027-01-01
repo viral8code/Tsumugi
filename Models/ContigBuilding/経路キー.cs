@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.ContigBuilding
+﻿namespace Tsuzuri.Models.ContigBuilding
 {
     /// <summary>
     /// リードが通った unitig の並びを辞書のキーにするための値

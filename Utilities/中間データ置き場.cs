@@ -1,8 +1,8 @@
 ﻿using System.Collections.Concurrent;
 using System.IO.Compression;
-using Tsumugi.IO;
+using Tsuzuri.IO;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 中間データ (前処理・訂正済みリード、断片、k-mer 計数の一時ファイル) を読み書きする口

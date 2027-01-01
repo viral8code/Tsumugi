@@ -1,9 +1,9 @@
 ﻿using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Models.Scaffolding;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Models.Scaffolding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Scaffolding
+namespace Tsuzuri.Cores.Scaffolding
 {
     /// <summary>
     /// 2 コピーの反復が 1 本の短い配列 (型) として残り、型に端が載る 4 本のうち片方の組だけがギャップで繋がっているとき、残った入口と出口を型の配列で繋ぐ (消去法)<br/>

@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// 配列の端どうしを、リードの k-mer を 1 塩基ずつ辿った道で繋いだ結果の統計 (ReadWalkJoiner)<br/>

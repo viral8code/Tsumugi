@@ -1,10 +1,10 @@
 ﻿using System.Buffers.Binary;
 using System.Runtime.InteropServices;
-using Tsumugi.Commons;
-using Tsumugi.Models.Preprocessing;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Models.Preprocessing;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Preprocessing
+namespace Tsuzuri.Cores.Preprocessing
 {
     /// <summary>
     /// リードを、同じ束に入る k-mer が続く並びに切り、束ごとに 2 bit / 塩基で溜める (ワーカーごとに 1 つ使う)

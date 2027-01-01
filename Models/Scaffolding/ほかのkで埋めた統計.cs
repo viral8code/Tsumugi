@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// 最終配列の N の列を、ほかの k の contig の配列で埋めた結果の統計 (OtherKGapFiller)<br/>

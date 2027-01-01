@@ -2,7 +2,7 @@
 
 このリポジトリで開発を始めるときに、最初に読むメモです。
 
-**今の状態は、このメモではなく作業記録にあります。** https://github.com/viral8code/Obsidian の `Tsumugi/00_Tsumugi ホーム.md` と `Tsumugi/06_作業/Tsumugi 進行中.md` を読んでください。
+**今の状態は、このメモではなく作業記録にあります。** https://github.com/viral8code/Obsidian の `Tsuzuri/00_Tsuzuri ホーム.md` と `Tsuzuri/06_作業/Tsuzuri 進行中.md` を読んでください。
 以下は移植した日 (2026-12-22) の内容です。「未着手」の節には、その後に済んだものが含まれます。
 
 ## 目的と決定事項
@@ -30,8 +30,8 @@
 - コーディング規則は Tsumiki と同じ (日本語の識別子、`#region`、XML ドキュメントコメント、`.editorconfig`)
 
 ```bash
-dotnet build Tsumugi.csproj -c Release
-dotnet test Tsumugi.Tests/Tsumugi.Tests.csproj -c Release
+dotnet build Tsuzuri.csproj -c Release
+dotnet test Tsuzuri.Tests/Tsuzuri.Tests.csproj -c Release
 ```
 
 ## Tsumiki から移したもの
@@ -43,7 +43,7 @@ dotnet test Tsumugi.Tests/Tsumugi.Tests.csproj -c Release
 
 変えたのは次の点だけです。処理の中身は変えていません。
 
-- 名前: `Tsumiki` → `Tsumugi` (名前空間、プロジェクト名、ログ名、画面の文言、レポートの項目名)
+- 名前: `Tsumiki` → `Tsuzuri` (名前空間、プロジェクト名、ログ名、画面の文言、レポートの項目名)
 - 版: `0.1.0`
 - README を書き直した (`-mem` の既定値の説明は、コードに合わせて 1/4 に直した)
 
