@@ -1,6 +1,6 @@
 ﻿# オプション
 
-全オプションは `Tsumugi.exe -h` でも確認できます。よく使うものは [README](../README.md#よく使うオプション) にもまとめています。
+全オプションは `Tsuzuri.exe -h` でも確認できます。よく使うものは [README](../README.md#よく使うオプション) にもまとめています。
 
 ## 基本
 
@@ -68,7 +68,7 @@
 | `-ngfa` | GFA1 形式のグラフ出力 |
 
 ```bash
-Tsumugi.exe -npo -ngfa -1 reads_R1.fastq.gz -2 reads_R2.fastq.gz -t out
+Tsuzuri.exe -npo -ngfa -1 reads_R1.fastq.gz -2 reads_R2.fastq.gz -t out
 ```
 
 既定で無効な処理と、その他の設定は次のとおりです。

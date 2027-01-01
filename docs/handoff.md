@@ -5,6 +5,8 @@
 **今の状態は、このメモではなく作業記録にあります。** https://github.com/viral8code/Obsidian の `Tsumugi/00_Tsumugi ホーム.md` と `Tsumugi/06_作業/Tsumugi 進行中.md` を読んでください。
 以下は移植した日 (2026-12-22) の内容です。「未着手」の節には、その後に済んだものが含まれます。
 
+**2027-01-01 に、名前を Tsumugi から Tsuzuri に変えました。** 下の移植の経緯と、作業記録のパスは、当時の名前のままにしています。
+
 ## 目的と決定事項
 
 | 項目 | 決めたこと |
@@ -30,8 +32,8 @@
 - コーディング規則は Tsumiki と同じ (日本語の識別子、`#region`、XML ドキュメントコメント、`.editorconfig`)
 
 ```bash
-dotnet build Tsumugi.csproj -c Release
-dotnet test Tsumugi.Tests/Tsumugi.Tests.csproj -c Release
+dotnet build Tsuzuri.csproj -c Release
+dotnet test Tsuzuri.Tests/Tsuzuri.Tests.csproj -c Release
 ```
 
 ## Tsumiki から移したもの

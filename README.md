@@ -1,13 +1,13 @@
-﻿# Tsumugi
+﻿# Tsuzuri
 
-**Tsumugi** は酵母や糸状菌などの真核微生物向けの de novo ゲノムアセンブラです。単離株を読んだ Illumina のショートリードを渡すと、参照ゲノムなしでゲノムを組み立てます。
+**Tsuzuri** は酵母や糸状菌などの真核微生物向けの de novo ゲノムアセンブラです。単離株を読んだ Illumina のショートリードを渡すと、参照ゲノムなしでゲノムを組み立てます。
 
 - 離れた所どうしを誤って繋がないことを、配列の長さより優先します
 - k やカットオフなどの設定はリードから自動で決めます
 - 前処理から仕上げの塩基の修正まで、1 つのコマンドで済みます
 
 > [!CAUTION]
-> Tsumugi は開発中の実験的なソフトウェアです。確かめたのは一倍体の 3 株 (最大 30 Mb) のペアエンドだけで、二倍体以上の株やメタゲノムなどでの挙動は分かっていません。
+> Tsuzuri は開発中の実験的なソフトウェアです。確かめたのは一倍体の 3 株 (最大 30 Mb) のペアエンドだけで、二倍体以上の株やメタゲノムなどでの挙動は分かっていません。
 > 結果を解析に使う場合は、QUAST などによる参照ゲノムとの比較で正しさを確認してください。
 
 ## 動作環境
@@ -29,20 +29,20 @@
 
 ### 実行ファイルを使う
 
-1. [Releases](https://github.com/viral8code/Tsumugi/releases/latest) から、OS に合うファイルをダウンロードします (Windows は `win-x64.zip`、Linux は `linux-x64.tar.gz` で終わるもの)
+1. [Releases](https://github.com/viral8code/Tsuzuri/releases/latest) から、OS に合うファイルをダウンロードします (Windows は `win-x64.zip`、Linux は `linux-x64.tar.gz` で終わるもの)
 2. 展開します。中身は実行ファイル 1 つで、.NET のインストールは要りません
 3. 展開したフォルダで、次のコマンドを実行します。ヘルプが表示されれば準備完了です
 
 Windows (PowerShell):
 
 ```powershell
-.\Tsumugi.exe -h
+.\Tsuzuri.exe -h
 ```
 
 Linux / macOS:
 
 ```bash
-./Tsumugi -h
+./Tsuzuri -h
 ```
 
 ### ソースからビルドする
@@ -50,45 +50,45 @@ Linux / macOS:
 [.NET 11 SDK](https://dotnet.microsoft.com/download) が必要です。
 
 ```bash
-git clone https://github.com/viral8code/Tsumugi.git
+git clone https://github.com/viral8code/Tsuzuri.git
 ```
 
 ```bash
-cd Tsumugi
+cd Tsuzuri
 ```
 
 ```bash
-dotnet publish Tsumugi.csproj -c Release -p:PublishAot=false -o publish
+dotnet publish Tsuzuri.csproj -c Release -p:PublishAot=false -o publish
 ```
 
 `publish` フォルダに実行ファイルができます。次のコマンドでヘルプが表示されれば準備完了です。
 
 ```powershell
-.\publish\Tsumugi.exe -h
+.\publish\Tsuzuri.exe -h
 ```
 
 .NET なしで動く実行ファイルを作るには、`-p:PublishAot=false` の代わりに `-r win-x64` か `-r linux-x64` を付けます。この場合は C++ のツールチェーンも要ります (Windows は Visual Studio の「C++ によるデスクトップ開発」、Ubuntu / Debian は `clang` と `zlib1g-dev`)。
 
 ## 使い方
 
-このあとの例は Windows の書き方で、`Tsumugi.exe` のあるフォルダで実行します。Linux と macOS では `.\Tsumugi.exe` を `./Tsumugi` に読み替えてください。
+このあとの例は Windows の書き方で、`Tsuzuri.exe` のあるフォルダで実行します。Linux と macOS では `.\Tsuzuri.exe` を `./Tsuzuri` に読み替えてください。
 
 ペアエンド:
 
 ```powershell
-.\Tsumugi.exe -1 reads_R1.fastq.gz -2 reads_R2.fastq.gz -t out
+.\Tsuzuri.exe -1 reads_R1.fastq.gz -2 reads_R2.fastq.gz -t out
 ```
 
 シングルエンド:
 
 ```powershell
-.\Tsumugi.exe -1 reads.fastq.gz -t out
+.\Tsuzuri.exe -1 reads.fastq.gz -t out
 ```
 
 スレッド数とメモリの上限を決める:
 
 ```powershell
-.\Tsumugi.exe -1 reads_R1.fastq.gz -2 reads_R2.fastq.gz -th 8 -maxmem 16G -t out
+.\Tsuzuri.exe -1 reads_R1.fastq.gz -2 reads_R2.fastq.gz -th 8 -maxmem 16G -t out
 ```
 
 `-t` は出力先です。同じ名前のディレクトリがすでにあると、実行を中止します。途中で止まった実行は、`-rs` を付けると[続きから再開](docs/outputs.md#途中から再実行する)できます。
@@ -128,7 +128,7 @@ dotnet publish Tsumugi.csproj -c Release -p:PublishAot=false -o publish
 | *Aspergillus nidulans* FGSC A4 | 40 | 11 | 99.15% | 435,196 (299,737) | 170 | 29,982,054 |
 
 - *A. nidulans* の誤結合には参照と読んだ株の違いが多く含まれます。開発中のバージョンで 1 か所ずつ調べたときは、組み立ての誤りと言えたのは 1 か所でした
-- この 3 株は Tsumugi の開発にも使い、設定の多くは S288C で決めました。ほかのデータでは結果が悪くなることがあります
+- この 3 株は Tsuzuri の開発にも使い、設定の多くは S288C で決めました。ほかのデータでは結果が悪くなることがあります
 
 NGA50 は参照と食い違う場所で配列を切り、長い順に足していって参照の長さの半分に届いたときの長さです。局所誤結合は離れた所どうしを繋ぐ誤りより小さい、近い所での配列の抜けや重複です。
 
