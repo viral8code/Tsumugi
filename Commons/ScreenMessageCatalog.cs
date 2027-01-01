@@ -1,7 +1,7 @@
 ﻿using System.Globalization;
-using Tsumugi.Models.Foundation;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Commons
+namespace Tsuzuri.Commons
 {
     /// <summary>
     /// 標準の画面に出す文言を、全量の文言から絞る

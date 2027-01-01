@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// ペアで橋渡し (PairBridgeFiller) の結果の統計

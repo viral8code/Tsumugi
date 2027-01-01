@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Core;
-using Tsumugi.Cores.UnitigBuilding;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Core;
+using Tsuzuri.Cores.UnitigBuilding;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// リードの貼り付けで、通り抜けた unitig の並びが入口と出口の対応を保ったまま数えられることの検証
@@ -14,9 +14,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi readpath tests
+        /// 項目 tsuzuri readpath tests
         /// </summary>
-        private const string C_項目_tsumugi_readpath_tests = "tsumugi_readpath_tests_";
+        private const string C_項目_tsuzuri_readpath_tests = "tsuzuri_readpath_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -106,7 +106,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public ReadPathIndexMappingTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_readpath_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_readpath_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
             ConfigurationManager.A_実行時引数 = new Parameters
             {

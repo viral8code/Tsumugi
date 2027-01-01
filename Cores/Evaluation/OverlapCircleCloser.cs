@@ -1,8 +1,8 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Scaffolding;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Scaffolding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Evaluation
+namespace Tsuzuri.Cores.Evaluation
 {
     /// <summary>
     /// 両端が重なり、末尾の先が先頭に続く深い線状の配列を、環に閉じる

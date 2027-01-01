@@ -1,8 +1,8 @@
 ﻿using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Tsumugi.Commons;
+using Tsuzuri.Commons;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 外部ソートで k-mer の出現回数を数えるデータベース

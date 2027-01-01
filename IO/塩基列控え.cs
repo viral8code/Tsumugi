@@ -1,9 +1,9 @@
 ﻿using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using System.Text;
-using Tsumugi.Utilities;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.IO
+namespace Tsuzuri.IO
 {
     /// <summary>
     /// FASTQ の ID と塩基列を詰めた控えを作り、2 回目からは FASTQ を読まずに返す

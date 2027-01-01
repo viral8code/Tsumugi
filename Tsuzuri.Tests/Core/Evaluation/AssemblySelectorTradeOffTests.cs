@@ -1,8 +1,8 @@
-﻿using Tsumugi.Cores.Evaluation;
-using Tsumugi.Core;
-using Tsumugi.Models.Evaluation;
+﻿using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Core;
+using Tsuzuri.Models.Evaluation;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 完全性と正確性が k に対して逆向きに動く場面での選択を固定する

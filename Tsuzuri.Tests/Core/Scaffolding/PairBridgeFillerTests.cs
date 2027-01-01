@@ -1,11 +1,11 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Pipeline;
-using Tsumugi.Cores.Scaffolding;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Scaffolding;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Pipeline;
+using Tsuzuri.Cores.Scaffolding;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Scaffolding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 全リードのペアで端どうしを結び、局所組み立てで間を埋めて配列を繋ぐ処理 (PairBridgeFiller) の検証
@@ -15,9 +15,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi pairbridge tests
+        /// 項目 tsuzuri pairbridge tests
         /// </summary>
-        private const string C_項目_tsumugi_pairbridge_tests = "tsumugi_pairbridge_tests_";
+        private const string C_項目_tsuzuri_pairbridge_tests = "tsuzuri_pairbridge_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -282,7 +282,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public PairBridgeFillerTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_pairbridge_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_pairbridge_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
             ConfigurationManager.A_実行時引数 = new Parameters
             {

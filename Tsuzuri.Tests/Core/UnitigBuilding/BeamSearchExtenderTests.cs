@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.UnitigBuilding;
-using Tsumugi.Core;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.UnitigBuilding;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.UnitigBuilding;
+using Tsuzuri.Core;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.UnitigBuilding;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 先読み (ビームサーチ) による分岐解決の検証

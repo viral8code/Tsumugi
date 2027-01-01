@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Utilities
+﻿namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 件の番号の鍵を書き、出現回数を返す処理

@@ -1,9 +1,9 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.UnitigBuilding;
-using Tsumugi.Core;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.UnitigBuilding;
+using Tsuzuri.Core;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// unitig 間の隣接を de Bruijn グラフから厳密に構築する UnitigGraph の検証

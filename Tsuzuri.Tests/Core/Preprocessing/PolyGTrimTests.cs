@@ -1,6 +1,6 @@
-﻿using Tsumugi.Cores.Preprocessing;
+﻿using Tsuzuri.Cores.Preprocessing;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 3' 末端の poly-G を削る処理 (Preprocessor.Get_polyG末尾の長さ) の検証
@@ -22,7 +22,7 @@ namespace Tsumugi.Tests.Core
         /// <summary>
         /// 作業ディレクトリの名前の頭
         /// </summary>
-        private const string C_作業の頭 = "tsumugi_polyg_tests_";
+        private const string C_作業の頭 = "tsuzuri_polyg_tests_";
 
         /// <summary>
         /// GUID 書式

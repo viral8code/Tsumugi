@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Polishing
+﻿namespace Tsuzuri.Models.Polishing
 {
     /// <summary>
     /// ポリッシュの書き換えの候補 1 つについて、別の写しのリードとみて書き換えを止めるかの結果

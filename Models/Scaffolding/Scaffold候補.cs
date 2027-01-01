@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// scaffold 辺の候補

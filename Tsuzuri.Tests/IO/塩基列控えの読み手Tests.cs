@@ -1,15 +1,15 @@
 ﻿using System.Globalization;
 using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Core;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.Cores.Scaffolding;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Tests.Utility;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Core;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.Cores.Scaffolding;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Tests.Utility;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.IO
+namespace Tsuzuri.Tests.IO
 {
     /// <summary>
     /// 控えから読む読み手が、控えを使わずに FASTQ を読んだときと同じ結果を返すことの検証
@@ -22,7 +22,7 @@ namespace Tsumugi.Tests.IO
         /// <summary>
         /// 作業ディレクトリの接頭辞
         /// </summary>
-        private const string C_作業ディレクトリの接頭辞 = "tsumugi_bases_reader_tests_";
+        private const string C_作業ディレクトリの接頭辞 = "tsuzuri_bases_reader_tests_";
 
         /// <summary>
         /// GUID 書式

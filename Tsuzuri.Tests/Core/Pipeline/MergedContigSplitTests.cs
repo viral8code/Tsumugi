@@ -1,7 +1,7 @@
-﻿using Tsumugi.Cores.Pipeline;
-using Tsumugi.IO;
+﻿using Tsuzuri.Cores.Pipeline;
+using Tsuzuri.IO;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 統合結果から contig を書き出すときの N の扱い
@@ -11,9 +11,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi merged contig
+        /// 項目 tsuzuri merged contig
         /// </summary>
-        private const string C_項目_tsumugi_merged_contig = "tsumugi_merged_contig_";
+        private const string C_項目_tsuzuri_merged_contig = "tsuzuri_merged_contig_";
 
         /// <summary>
         /// GUID 書式
@@ -72,7 +72,7 @@ namespace Tsumugi.Tests.Core
         /// <summary>
         /// テスト専用の作業パス
         /// </summary>
-        private readonly string _作業パス = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_merged_contig + Guid.NewGuid().ToString(C_GUID書式));
+        private readonly string _作業パス = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_merged_contig + Guid.NewGuid().ToString(C_GUID書式));
 
         #endregion
 

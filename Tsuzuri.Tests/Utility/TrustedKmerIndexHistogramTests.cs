@@ -1,8 +1,8 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Utility
+namespace Tsuzuri.Tests.Utility
 {
     /// <summary>
     /// カットオフを掛ける前に出現回数ヒストグラムだけを取り出せること
@@ -12,9 +12,9 @@ namespace Tsumugi.Tests.Utility
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi indexhist tests
+        /// 項目 tsuzuri indexhist tests
         /// </summary>
-        private const string C_項目_tsumugi_indexhist_tests = "tsumugi_indexhist_tests_";
+        private const string C_項目_tsuzuri_indexhist_tests = "tsuzuri_indexhist_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -49,7 +49,7 @@ namespace Tsumugi.Tests.Utility
         /// </summary>
         public TrustedKmerIndexHistogramTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_indexhist_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_indexhist_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
         }
 

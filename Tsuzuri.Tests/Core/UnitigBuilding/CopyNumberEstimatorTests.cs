@@ -1,11 +1,11 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.UnitigBuilding;
-using Tsumugi.Core;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.UnitigBuilding;
+using Tsuzuri.Core;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// カバレッジから unitig のコピー数を推定する処理の検証
@@ -15,9 +15,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi copynumber tests
+        /// 項目 tsuzuri copynumber tests
         /// </summary>
-        private const string C_項目_tsumugi_copynumber_tests = "tsumugi_copynumber_tests_";
+        private const string C_項目_tsuzuri_copynumber_tests = "tsuzuri_copynumber_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -52,7 +52,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public CopyNumberEstimatorTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_copynumber_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_copynumber_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
             ConfigurationManager.A_スペクトルモデル = null;
         }

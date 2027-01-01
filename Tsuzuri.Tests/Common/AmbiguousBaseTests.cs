@@ -1,6 +1,6 @@
-﻿using Tsumugi.Commons;
+﻿using Tsuzuri.Commons;
 
-namespace Tsumugi.Tests.Common
+namespace Tsuzuri.Tests.Common
 {
     /// <summary>
     /// 曖昧塩基の判定

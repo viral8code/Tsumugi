@@ -2,7 +2,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Tsumugi.Models.Evaluation
+namespace Tsuzuri.Models.Evaluation
 {
     /// <summary>
     /// 継ぎ目の誤りの確率を出すモデルの係数と、その出所

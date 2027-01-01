@@ -1,6 +1,6 @@
-﻿using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Commons
+namespace Tsuzuri.Commons
 {
     /// <summary>
     /// 言語ごとの文言表
@@ -213,9 +213,9 @@ namespace Tsumugi.Commons
             [メッセージID.採用kmer数] = "[Debug] Retained k-mers: {0}",
             [メッセージID.束に分けて数えたkmer] = "[Debug] Super-k-mer bins: reads scanned {0} time(s), {1} k-mers seen only once were counted but not kept",
             [メッセージID.アセンブリ不能] = "\nGenome complexity too high to assemble with current settings\nPlease adjust parameters\n",
-            [メッセージID.概要_説明] = "Tsumugi is a genome assembler",
+            [メッセージID.概要_説明] = "Tsuzuri is a genome assembler",
             [メッセージID.概要_バージョン] = "Version: {0}",
-            [メッセージID.ヘルプ_使い方] = "Usage: tsumugi {0} <path> [{1} <path>] [options]",
+            [メッセージID.ヘルプ_使い方] = "Usage: tsuzuri {0} <path> [{1} <path>] [options]",
             [メッセージID.ヘルプ節_入力] = "# Input",
             [メッセージID.ヘルプ節_kmerと品質] = "# k-mer / Quality",
             [メッセージID.ヘルプ節_ペアエンド] = "# Paired-end / Scaffolding",
@@ -573,9 +573,9 @@ namespace Tsumugi.Commons
             [メッセージID.採用kmer数] = "[Debug] 採用 k-mer 数: {0}",
             [メッセージID.束に分けて数えたkmer] = "[Debug] k-mer の束分け: リードを {0} 回読み、1 回しか出ない k-mer {1} 件は数だけを残した",
             [メッセージID.アセンブリ不能] = "\n対象ゲノムが複雑すぎるため現在のアセンブリパラメータでは処理できません\nパラメータを再調整してください\n",
-            [メッセージID.概要_説明] = "Tsumugi -- Genome Assembler",
+            [メッセージID.概要_説明] = "Tsuzuri -- Genome Assembler",
             [メッセージID.概要_バージョン] = "バージョン: {0}",
-            [メッセージID.ヘルプ_使い方] = "使用方法: tsumugi {0} <path> [{1} <path>] [options]",
+            [メッセージID.ヘルプ_使い方] = "使用方法: tsuzuri {0} <path> [{1} <path>] [options]",
             [メッセージID.ヘルプ節_入力] = "# 入力設定",
             [メッセージID.ヘルプ節_kmerと品質] = "# k-mer / 品質設定",
             [メッセージID.ヘルプ節_ペアエンド] = "# ペアエンド / Scaffolding設定",
@@ -933,9 +933,9 @@ namespace Tsumugi.Commons
             [メッセージID.採用kmer数] = "[Debug] 保留 k-mer 数：{0}",
             [メッセージID.束に分けて数えたkmer] = "[Debug] k-mer 分桶：读取 reads {0} 次，仅出现一次的 k-mer {1} 个只计数、不保留",
             [メッセージID.アセンブリ不能] = "\n目标基因组过复杂，无法在当前参数下组装\n请调整参数\n",
-            [メッセージID.概要_説明] = "Tsumugi -- 基因组组装工具",
+            [メッセージID.概要_説明] = "Tsuzuri -- 基因组组装工具",
             [メッセージID.概要_バージョン] = "版本：{0}",
-            [メッセージID.ヘルプ_使い方] = "用法：tsumugi {0} <path> [{1} <path>] [options]",
+            [メッセージID.ヘルプ_使い方] = "用法：tsuzuri {0} <path> [{1} <path>] [options]",
             [メッセージID.ヘルプ節_入力] = "# 输入设置",
             [メッセージID.ヘルプ節_kmerと品質] = "# k-mer / 质量设置",
             [メッセージID.ヘルプ節_ペアエンド] = "# 双端 / Scaffolding 设置",

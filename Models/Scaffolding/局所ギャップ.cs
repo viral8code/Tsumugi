@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// 局所アセンブリで埋める 1 箇所のギャップ

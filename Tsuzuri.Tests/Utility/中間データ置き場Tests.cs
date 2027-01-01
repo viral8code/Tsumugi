@@ -1,9 +1,9 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Utility
+namespace Tsuzuri.Tests.Utility
 {
     /// <summary>
     /// 置き場の有効・無効を切り替えるテストを、他のテストと並べて走らせないための集まり
@@ -30,9 +30,9 @@ namespace Tsumugi.Tests.Utility
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi intermediate store tests
+        /// 項目 tsuzuri intermediate store tests
         /// </summary>
-        private const string C_項目_tsumugi_intermediate_store_tests = "tsumugi_intermediate_store_tests_";
+        private const string C_項目_tsuzuri_intermediate_store_tests = "tsuzuri_intermediate_store_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -142,7 +142,7 @@ namespace Tsumugi.Tests.Utility
         /// </summary>
         public 中間データ置き場Tests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_intermediate_store_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_intermediate_store_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
         }
 

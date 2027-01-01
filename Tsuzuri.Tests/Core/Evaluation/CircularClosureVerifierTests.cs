@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.Core;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Core;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 環状の閉じ目を元リードで裏付けられるかの判定を固定する
@@ -14,9 +14,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi closure
+        /// 項目 tsuzuri closure
         /// </summary>
-        private const string C_項目_tsumugi_closure = "tsumugi_closure_";
+        private const string C_項目_tsuzuri_closure = "tsuzuri_closure_";
 
         /// <summary>
         /// GUID 書式
@@ -76,7 +76,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public CircularClosureVerifierTests()
         {
-            this._一時ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_closure + Guid.NewGuid().ToString(C_GUID書式));
+            this._一時ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_closure + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._一時ディレクトリ);
             ConfigurationManager.A_実行時引数 = new Parameters
             {

@@ -1,6 +1,6 @@
-﻿using Tsumugi.Commons;
+﻿using Tsuzuri.Commons;
 
-namespace Tsumugi.Tests.Common
+namespace Tsuzuri.Tests.Common
 {
     /// <summary>
     /// 分布の要約統計の値を、手で計算した値と比べる

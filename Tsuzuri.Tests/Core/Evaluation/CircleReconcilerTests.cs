@@ -1,9 +1,9 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.IO;
-using Tsumugi.Models.Evaluation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Evaluation;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// k の間で環を突き合わせる処理の検証
@@ -15,7 +15,7 @@ namespace Tsumugi.Tests.Core
         /// <summary>
         /// 一時ディレクトリの接頭辞
         /// </summary>
-        private const string C_接頭辞 = "tsumugi_false_circle_tests_";
+        private const string C_接頭辞 = "tsuzuri_false_circle_tests_";
 
         /// <summary>
         /// GUID 書式

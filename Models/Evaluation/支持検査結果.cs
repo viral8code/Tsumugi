@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Evaluation
+﻿namespace Tsuzuri.Models.Evaluation
 {
     /// <summary>
     /// 出した配列がリードに裏付けられているかの検査結果

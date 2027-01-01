@@ -1,10 +1,10 @@
 ﻿using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Pipeline
+namespace Tsuzuri.Cores.Pipeline
 {
     /// <summary>
     /// 工程の入力と出力の一致をハッシュで確認する

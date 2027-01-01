@@ -1,7 +1,7 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.IO;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.IO;
 
-namespace Tsumugi.Tests.IO
+namespace Tsuzuri.Tests.IO
 {
     /// <summary>
     /// 壊れた FASTQ で範囲外アクセスや無限ループにせず、どこが不正かを言って止まることを固定する
@@ -11,9 +11,9 @@ namespace Tsumugi.Tests.IO
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi fastq reader tests
+        /// 項目 tsuzuri fastq reader tests
         /// </summary>
-        private const string C_項目_tsumugi_fastq_reader_tests = "tsumugi_fastq_reader_tests_";
+        private const string C_項目_tsuzuri_fastq_reader_tests = "tsuzuri_fastq_reader_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -103,7 +103,7 @@ namespace Tsumugi.Tests.IO
         /// </summary>
         public FastqReaderTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_fastq_reader_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_fastq_reader_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
         }
 

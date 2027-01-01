@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.UnitigBuilding
+﻿namespace Tsuzuri.Models.UnitigBuilding
 {
     /// <summary>
     /// 点推定ではなく、観測されたカバレッジの分散を踏まえた妥当なコピー数の範囲

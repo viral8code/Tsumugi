@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Utilities
+﻿namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// k-mer と出現回数の並んだファイル (<see cref="エントリ書式"/>) を、確保をせずに 1 件ずつ読む

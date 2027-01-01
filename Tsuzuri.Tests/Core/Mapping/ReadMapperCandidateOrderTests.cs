@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Mapping;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Mapping;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Mapping;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Mapping;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core.Mapping
+namespace Tsuzuri.Tests.Core.Mapping
 {
     /// <summary>
     /// 配置候補の選び方と並び (種の多い順、同数なら最初に現れた順、上位 16 件) が、OrderByDescending と Take による参照実装と一致することの検証

@@ -1,6 +1,6 @@
-﻿using Tsumugi.Utilities;
+﻿using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Utility
+namespace Tsuzuri.Tests.Utility
 {
     /// <summary>
     /// k-mer の値と配置候補の比較器が、既定の比較と同じ同値性と列挙順を保つことの検証

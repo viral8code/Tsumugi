@@ -1,7 +1,7 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Scaffolding;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Scaffolding;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// ほかの k の連結配列の錨の位置の表 (OtherKAnchorIndex) の検証<br/>

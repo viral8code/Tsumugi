@@ -1,11 +1,11 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Tests.Utility;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Tests.Utility;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core.Preprocessing
+namespace Tsuzuri.Tests.Core.Preprocessing
 {
     /// <summary>
     /// 1 回の門をつけて数えても、度数分布・固有 k-mer 数・採用した k-mer と数が、門なしで数えたときと同じになることの検証
@@ -18,7 +18,7 @@ namespace Tsumugi.Tests.Core.Preprocessing
         /// <summary>
         /// 作業ディレクトリの接頭辞
         /// </summary>
-        private const string C_作業ディレクトリの接頭辞 = "tsumugi_gate_count_tests_";
+        private const string C_作業ディレクトリの接頭辞 = "tsuzuri_gate_count_tests_";
 
         /// <summary>
         /// GUID 書式

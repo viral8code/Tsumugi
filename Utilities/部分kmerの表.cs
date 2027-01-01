@@ -1,7 +1,7 @@
 ﻿using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 信頼できる k-mer の順鎖と逆相補に現れる、決まった長さの短い並びを持つビットの表

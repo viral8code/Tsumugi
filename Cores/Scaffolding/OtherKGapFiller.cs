@@ -1,10 +1,10 @@
 ﻿using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Scaffolding;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Scaffolding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Scaffolding
+namespace Tsuzuri.Cores.Scaffolding
 {
     /// <summary>
     /// 最終配列に残った N の列を、ほかの k の contig のうち両脇の錨を同じ向きで順に含むものの、錨の間の配列で埋める<br/>

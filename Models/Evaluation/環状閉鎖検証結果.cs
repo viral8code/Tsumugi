@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Evaluation
+﻿namespace Tsuzuri.Models.Evaluation
 {
     /// <summary>
     /// 環状に閉じた 1 本について、閉じ目が元リードから裏付けられるかを調べた結果

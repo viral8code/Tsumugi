@@ -1,7 +1,7 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Core;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Core;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// グラフの分岐のある継ぎ目の辺を取り出す処理の検証

@@ -1,8 +1,8 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Scaffolding;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Scaffolding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 配列の端どうしを、リードの 31-mer を 1 塩基ずつ辿った道で繋ぐ処理 (ReadWalkJoiner) の検証<br/>

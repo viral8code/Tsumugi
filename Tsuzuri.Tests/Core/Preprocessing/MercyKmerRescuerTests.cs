@@ -1,11 +1,11 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.Core;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Preprocessing;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.Core;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Preprocessing;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// カットオフで落ちた k-mer の救済を固定する
@@ -15,9 +15,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi mercy
+        /// 項目 tsuzuri mercy
         /// </summary>
-        private const string C_項目_tsumugi_mercy = "tsumugi_mercy_";
+        private const string C_項目_tsuzuri_mercy = "tsuzuri_mercy_";
 
         /// <summary>
         /// GUID 書式
@@ -77,7 +77,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public MercyKmerRescuerTests()
         {
-            this._一時ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_mercy + Guid.NewGuid().ToString(C_GUID書式));
+            this._一時ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_mercy + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._一時ディレクトリ);
         }
 

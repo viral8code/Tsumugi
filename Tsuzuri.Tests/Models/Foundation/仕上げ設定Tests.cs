@@ -1,6 +1,6 @@
-﻿using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Tests.Models.Foundation
+namespace Tsuzuri.Tests.Models.Foundation
 {
     /// <summary>
     /// v0.2 仕上げ設定の契約を検証する

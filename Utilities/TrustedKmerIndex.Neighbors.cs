@@ -2,11 +2,11 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.UnitigBuilding;
+using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.UnitigBuilding;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 信頼できる k-mer の前後にどの塩基で続くかの印を、出現回数の値の上に置く部分

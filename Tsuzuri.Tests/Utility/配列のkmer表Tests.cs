@@ -1,7 +1,7 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Utility
+namespace Tsuzuri.Tests.Utility
 {
     /// <summary>
     /// 並べた k-mer の表の出現数が、辞書で 1 つずつ数えた数と同じになることの検証

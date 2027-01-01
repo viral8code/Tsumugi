@@ -1,11 +1,11 @@
 ﻿using System.Runtime.InteropServices;
-using Tsumugi.Commons;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Preprocessing;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Preprocessing;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Preprocessing
+namespace Tsuzuri.Cores.Preprocessing
 {
     /// <summary>
     /// FASTQ ファイルを読み進めて TrustedKmerIndex へ k-mer を登録する処理 (曖昧塩基を無視する既定経路)

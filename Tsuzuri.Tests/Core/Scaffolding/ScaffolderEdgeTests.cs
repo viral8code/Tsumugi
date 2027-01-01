@@ -1,9 +1,9 @@
-﻿using Tsumugi.Cores.Scaffolding;
-using Tsumugi.Core;
-using Tsumugi.Models.ContigBuilding;
-using Tsumugi.Models.Scaffolding;
+﻿using Tsuzuri.Cores.Scaffolding;
+using Tsuzuri.Core;
+using Tsuzuri.Models.ContigBuilding;
+using Tsuzuri.Models.Scaffolding;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// scaffold 辺の採用条件

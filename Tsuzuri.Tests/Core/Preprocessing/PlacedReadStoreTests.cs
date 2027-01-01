@@ -1,13 +1,13 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Core;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Preprocessing;
-using Tsumugi.Tests.Utility;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Core;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Preprocessing;
+using Tsuzuri.Tests.Utility;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core.Preprocessing
+namespace Tsuzuri.Tests.Core.Preprocessing
 {
     /// <summary>
     /// リードを配列に置いて場所の本数で数えても、数えた結果と救済の結果が、リードを全部読んだときと同じになることの検証

@@ -1,7 +1,7 @@
 ﻿using System.Xml.Linq;
-using Tsumugi.Commons;
+using Tsuzuri.Commons;
 
-namespace Tsumugi.Tests.Common
+namespace Tsuzuri.Tests.Common
 {
     /// <summary>
     /// 版を csproj の Version から読めることの検証

@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
+﻿using Tsuzuri.Commons;
 using System.Text;
-using Tsumugi.Cores.Pipeline;
-using Tsumugi.Cores.Scaffolding;
-using Tsumugi.Utilities;
+using Tsuzuri.Cores.Pipeline;
+using Tsuzuri.Cores.Scaffolding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 最終成果物で、未確認の繋ぎ目を長さ不明のギャップにし、AGP に書き分ける処理の検証

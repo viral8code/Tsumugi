@@ -1,7 +1,7 @@
 ﻿using System.Reflection;
-using Tsumugi.Utilities;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Utility
+namespace Tsuzuri.Tests.Utility
 {
     /// <summary>
     /// Bloom フィルタの判定を分岐なしにしても、ビットを 1 本ずつ見る判定と同じ答えを返すことの検証

@@ -1,10 +1,10 @@
 ﻿using System.Runtime.InteropServices;
-using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.UnitigBuilding;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.UnitigBuilding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.UnitigBuilding
+namespace Tsuzuri.Cores.UnitigBuilding
 {
     /// <summary>
     /// 信頼できる k-mer 集合の中を walk して、分岐を持たない 1 本の配列を作る

@@ -1,8 +1,8 @@
 ﻿using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Cores.Scaffolding;
+using Tsuzuri.Commons;
+using Tsuzuri.Cores.Scaffolding;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 残った N の列を、両側から伸ばして同じ塩基の連なりで合わせて閉じる処理 (RunMeetingGapFiller) の検証

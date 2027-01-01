@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// 残った N の列を、両脇のリードの道で埋めた結果の統計 (FlankReadPathFiller)、数はどれも N の列の数

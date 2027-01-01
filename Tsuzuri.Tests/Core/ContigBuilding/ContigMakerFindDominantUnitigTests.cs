@@ -1,9 +1,9 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Core;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.UnitigBuilding;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Core;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.UnitigBuilding;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// ContigMaker.FindDominantUnitig が返す LastMatchEndOffset が、「read 内での位置」ではなく「unitig 内での正しい位置」を指すことを直接検証する
@@ -13,9 +13,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi contigmaker tests
+        /// 項目 tsuzuri contigmaker tests
         /// </summary>
-        private const string C_項目_tsumugi_contigmaker_tests = "tsumugi_contigmaker_tests_";
+        private const string C_項目_tsuzuri_contigmaker_tests = "tsuzuri_contigmaker_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -50,7 +50,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public ContigMakerFindDominantUnitigTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_contigmaker_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_contigmaker_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
         }
 
@@ -138,7 +138,7 @@ namespace Tsumugi.Tests.Core
             l_contig構築.V_結合_Contig(l_contigパス, p_優勢閾値: 0.8M, p_最小証拠数: 1UL);
 
             var l_contig群 = File.ReadAllText(l_contigパス).ReplaceLineEndings(string.Empty);
-            Assert.True(l_contig群.Contains(C_unitig配列) || l_contig群.Contains(Tsumugi.Commons.Util.V_逆相補(C_unitig配列)));
+            Assert.True(l_contig群.Contains(C_unitig配列) || l_contig群.Contains(Tsuzuri.Commons.Util.V_逆相補(C_unitig配列)));
             Assert.Equal(代表Unitigヒット.C_ヒットなし, l_contig構築.Get_代表Unitig(l_read));
         }
 

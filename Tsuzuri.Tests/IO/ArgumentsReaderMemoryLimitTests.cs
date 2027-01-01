@@ -1,7 +1,7 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.IO;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.IO;
 
-namespace Tsumugi.Tests.IO
+namespace Tsuzuri.Tests.IO
 {
     /// <summary>
     /// メモリの上限 (-maxmem) の読み込みと、そこから決め直す k-mer カウント時のメモリ予算の検証

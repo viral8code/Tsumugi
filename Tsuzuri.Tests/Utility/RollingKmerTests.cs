@@ -1,12 +1,12 @@
 ﻿using System.Diagnostics;
-using Tsumugi.Commons;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.Cores.Scaffolding;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.Cores.Scaffolding;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 using Xunit.Abstractions;
 
-namespace Tsumugi.Tests.Utility
+namespace Tsuzuri.Tests.Utility
 {
     /// <summary>
     /// 差分更新の正確性と合成データでの処理費用を検証する

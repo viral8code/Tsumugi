@@ -1,6 +1,6 @@
-﻿using Tsumugi.Commons;
+﻿using Tsuzuri.Commons;
 
-namespace Tsumugi.Models.Foundation
+namespace Tsuzuri.Models.Foundation
 {
     /// <summary>
     /// k-mer をパックした固定長キー

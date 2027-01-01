@@ -1,9 +1,9 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.UnitigBuilding;
-using Tsumugi.Core;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.UnitigBuilding;
+using Tsuzuri.Core;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 短い反復配列の解きほぐし (repeat resolution) の検証

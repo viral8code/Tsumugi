@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Pipeline;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Scaffolding;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Pipeline;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Scaffolding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Scaffolding
+namespace Tsuzuri.Cores.Scaffolding
 {
     /// <summary>
     /// なお残った N の列を、両側の片から別々にリードで伸ばし、同じ塩基の連なりの中で合わせて閉じる<br/>

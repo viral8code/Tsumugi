@@ -1,11 +1,11 @@
 ﻿using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Cores.Pipeline;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Scaffolding;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Cores.Pipeline;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Scaffolding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Scaffolding
+namespace Tsuzuri.Cores.Scaffolding
 {
     /// <summary>
     /// 最終配列の継ぎ目 (未確認の繋ぎ目の印と N の連続) を、両側の片を跨ぐリードの品質を見た多数決で埋める<br/>

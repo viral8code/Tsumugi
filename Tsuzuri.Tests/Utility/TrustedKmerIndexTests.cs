@@ -1,9 +1,9 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Utility
+namespace Tsuzuri.Tests.Utility
 {
     /// <summary>
     /// 信頼できる k-mer 集合 (TrustedKmerIndex) の登録・カットオフ・問い合わせの検証
@@ -13,9 +13,9 @@ namespace Tsumugi.Tests.Utility
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi trusted kmer tests
+        /// 項目 tsuzuri trusted kmer tests
         /// </summary>
-        private const string C_項目_tsumugi_trusted_kmer_tests = "tsumugi_trusted_kmer_tests_";
+        private const string C_項目_tsuzuri_trusted_kmer_tests = "tsuzuri_trusted_kmer_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -115,7 +115,7 @@ namespace Tsumugi.Tests.Utility
         /// </summary>
         public TrustedKmerIndexTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_trusted_kmer_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_trusted_kmer_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
         }
 

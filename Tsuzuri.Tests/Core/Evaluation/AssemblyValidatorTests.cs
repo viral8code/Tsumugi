@@ -1,12 +1,12 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.Core;
-using Tsumugi.IO;
-using Tsumugi.Models.Evaluation;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Core;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Evaluation;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// アセンブリが観測された k-mer とその出現回数に対して辻褄が合っているかを確かめる自己検査の検証
@@ -16,9 +16,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi validator tests
+        /// 項目 tsuzuri validator tests
         /// </summary>
-        private const string C_項目_tsumugi_validator_tests = "tsumugi_validator_tests_";
+        private const string C_項目_tsuzuri_validator_tests = "tsuzuri_validator_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -83,7 +83,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public AssemblyValidatorTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_validator_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_validator_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
         }
 

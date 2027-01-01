@@ -1,9 +1,9 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Preprocessing
+namespace Tsuzuri.Cores.Preprocessing
 {
     /// <summary>
     /// 前段の k で組み上がった配列を、次の k の k-mer 集合へ引き継ぐ

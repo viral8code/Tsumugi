@@ -1,7 +1,7 @@
-﻿using Tsumugi.Cores.Evaluation;
-using Tsumugi.Models.Reporting;
+﻿using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Models.Reporting;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 決めきれなかった箇所の記録を固定する

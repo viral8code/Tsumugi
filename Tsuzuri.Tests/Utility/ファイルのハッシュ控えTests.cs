@@ -1,9 +1,9 @@
 ﻿using System.Security.Cryptography;
-using Tsumugi.Cores.Pipeline;
-using Tsumugi.IO;
-using Tsumugi.Utilities;
+using Tsuzuri.Cores.Pipeline;
+using Tsuzuri.IO;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Utility
+namespace Tsuzuri.Tests.Utility
 {
     /// <summary>
     /// 書きながら取ったハッシュの控えの検証
@@ -15,7 +15,7 @@ namespace Tsumugi.Tests.Utility
         /// <summary>
         /// 作業用ディレクトリ
         /// </summary>
-        private readonly string _作業ディレクトリ = Path.Combine(Path.GetTempPath(), "tsumugi_file_hash_tests_" + Guid.NewGuid().ToString("N"));
+        private readonly string _作業ディレクトリ = Path.Combine(Path.GetTempPath(), "tsuzuri_file_hash_tests_" + Guid.NewGuid().ToString("N"));
 
         #endregion
 

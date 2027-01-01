@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.UnitigBuilding;
-using Tsumugi.Core;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.UnitigBuilding;
+using Tsuzuri.Core;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 提案 F: 短い反復解決に対する r-mer 拒否権 (ABySS RResolver 型) の検証
@@ -14,9 +14,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi rmer veto tests
+        /// 項目 tsuzuri rmer veto tests
         /// </summary>
-        private const string C_項目_tsumugi_rmer_veto_tests = "tsumugi_rmer_veto_tests_";
+        private const string C_項目_tsuzuri_rmer_veto_tests = "tsuzuri_rmer_veto_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -29,9 +29,9 @@ namespace Tsumugi.Tests.Core
         private const string C_ファイル名_empty_fq = "empty.fq";
 
         /// <summary>
-        /// 項目 tsumugi rmer veto real tests
+        /// 項目 tsuzuri rmer veto real tests
         /// </summary>
-        private const string C_項目_tsumugi_rmer_veto_real_tests = "tsumugi_rmer_veto_real_tests_";
+        private const string C_項目_tsuzuri_rmer_veto_real_tests = "tsuzuri_rmer_veto_real_tests_";
 
         /// <summary>
         /// ファイル名 reads fq
@@ -115,7 +115,7 @@ namespace Tsumugi.Tests.Core
         [Fact]
         public void V_WithVerifier_VetoesTheWinningPairing_WhenNoRawReadDataConfirmsEitherJunctionAtAll()
         {
-            var l_作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_rmer_veto_tests + Guid.NewGuid().ToString(C_GUID書式));
+            var l_作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_rmer_veto_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(l_作業ディレクトリ);
             try
             {
@@ -154,7 +154,7 @@ namespace Tsumugi.Tests.Core
         [Fact]
         public void V_WithVerifier_StillResolves_WhenTheCrossedPairingIsActuallyReal()
         {
-            var l_作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_rmer_veto_real_tests + Guid.NewGuid().ToString(C_GUID書式));
+            var l_作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_rmer_veto_real_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(l_作業ディレクトリ);
             try
             {

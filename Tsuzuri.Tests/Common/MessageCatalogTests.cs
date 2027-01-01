@@ -2,11 +2,11 @@
 using System.Linq;
 using System.Text.RegularExpressions;
 using System;
-using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
+using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
 using Xunit;
 
-namespace Tsumugi.Tests.Common
+namespace Tsuzuri.Tests.Common
 {
     /// <summary>
     /// 文言カタログの検査

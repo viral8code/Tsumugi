@@ -1,10 +1,10 @@
 ﻿using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Cores.Scaffolding;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Cores.Scaffolding;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// scaffold の連結で k-1 の重なりを畳む条件

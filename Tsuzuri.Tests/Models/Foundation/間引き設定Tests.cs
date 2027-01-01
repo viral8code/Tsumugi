@@ -1,6 +1,6 @@
-﻿using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Tests.Models.Foundation
+namespace Tsuzuri.Tests.Models.Foundation
 {
     /// <summary>
     /// 間引きの記録 (間引く前のライブラリ群、採用割合) の複製と表示の検証

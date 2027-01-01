@@ -1,8 +1,8 @@
 ﻿using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Tsumugi.Models.Foundation;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 信頼できる k-mer が配列に出る数を、出現回数の値の上位に置いて数える部分

@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// 道が 2 本以上の N の列で、短い順に並べた道をリードの窓で比べた結果 (ReadGraphGapFiller)

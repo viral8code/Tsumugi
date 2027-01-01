@@ -1,9 +1,9 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Scaffolding;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Scaffolding;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 最終配列に残った N の列を、ほかの k の contig の配列でリードに確かめて埋める処理 (OtherKGapFiller) の検証<br/>

@@ -1,8 +1,8 @@
-﻿using Tsumugi.Core;
-using Tsumugi.Cores.UnitigBuilding;
-using Tsumugi.Models.UnitigBuilding;
+﻿using Tsuzuri.Core;
+using Tsuzuri.Cores.UnitigBuilding;
+using Tsuzuri.Models.UnitigBuilding;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 入口と出口が 2 本に限らない反復を、通り抜けたリードの並びで解く検証

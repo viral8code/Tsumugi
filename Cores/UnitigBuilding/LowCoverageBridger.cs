@@ -1,8 +1,8 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.UnitigBuilding
+namespace Tsuzuri.Cores.UnitigBuilding
 {
     /// <summary>
     /// カットオフ未満で控えた k-mer を辿って、信頼できる k-mer 集合の行き止まりを繋ぎ直す

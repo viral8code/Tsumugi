@@ -1,8 +1,8 @@
-﻿using Tsumugi.Cores.Evaluation;
-using Tsumugi.Core;
-using Tsumugi.Models.Evaluation;
+﻿using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Core;
+using Tsuzuri.Models.Evaluation;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 複数のアセンブリ候補から 1 つを選ぶ規則の検証

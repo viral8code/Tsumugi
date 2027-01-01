@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.Cores.Output;
-using Tsumugi.Models.Reporting;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Cores.Output;
+using Tsuzuri.Models.Reporting;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 端どうしが重なるのに繋がなかった組と、閉じなかった環の候補を拾う処理 (UnjoinedEndReporter) の検証

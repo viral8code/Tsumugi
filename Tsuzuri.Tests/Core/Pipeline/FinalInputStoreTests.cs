@@ -1,12 +1,12 @@
 ﻿using System.Text.Json;
-using Tsumugi.Commons;
-using Tsumugi.Cores.Pipeline;
-using Tsumugi.Models.Evaluation;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.UnitigBuilding;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Cores.Pipeline;
+using Tsuzuri.Models.Evaluation;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.UnitigBuilding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 最終段の入力の書き出しと読み戻し (FinalInputStore) と、そこから最終段だけを流した結果の検証
@@ -42,7 +42,7 @@ namespace Tsumugi.Tests.Core
         /// <summary>
         /// テストごとの作業場所
         /// </summary>
-        private readonly string _作業パス = Path.Combine(Path.GetTempPath(), "tsumugi_final_input_" + Guid.NewGuid().ToString("N"));
+        private readonly string _作業パス = Path.Combine(Path.GetTempPath(), "tsuzuri_final_input_" + Guid.NewGuid().ToString("N"));
 
         #endregion
 

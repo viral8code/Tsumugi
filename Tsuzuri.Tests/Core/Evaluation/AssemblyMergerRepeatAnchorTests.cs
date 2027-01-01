@@ -1,8 +1,8 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.Models.Scaffolding;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Models.Scaffolding;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 橋渡しの両側の錨の塊に、推定コピー数が 1 以下の位置があるかの判定の検証

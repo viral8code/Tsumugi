@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.UnitigBuilding;
-using Tsumugi.Core;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.UnitigBuilding;
+using Tsuzuri.Core;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// パック値を転がす walk と参照実装の一致を検証する
@@ -14,9 +14,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi walk tests
+        /// 項目 tsuzuri walk tests
         /// </summary>
-        private const string C_項目_tsumugi_walk_tests = "tsumugi_walk_tests_";
+        private const string C_項目_tsuzuri_walk_tests = "tsuzuri_walk_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -41,7 +41,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public UnitigWalkTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_walk_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_walk_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
         }
 

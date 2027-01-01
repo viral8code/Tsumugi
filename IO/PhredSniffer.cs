@@ -1,7 +1,7 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.IO
+namespace Tsuzuri.IO
 {
     /// <summary>
     /// FASTQ のクオリティ文字列から Phred オフセット (33 or 64) を推定する

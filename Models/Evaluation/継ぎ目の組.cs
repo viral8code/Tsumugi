@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Evaluation
+﻿namespace Tsuzuri.Models.Evaluation
 {
     /// <summary>
     /// 継ぎ目の候補を、ペアの証拠がどれだけ効くかで分けた組

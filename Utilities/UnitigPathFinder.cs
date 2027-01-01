@@ -1,8 +1,8 @@
 ﻿using System.Numerics;
-using Tsumugi.Commons;
-using Tsumugi.Models.Scaffolding;
+using Tsuzuri.Commons;
+using Tsuzuri.Models.Scaffolding;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 信頼できる k-mer 集合を分岐の無い区間にまとめ、2 つの k-mer を繋ぐただ 1 つの経路を区間ごとに探す<br/>

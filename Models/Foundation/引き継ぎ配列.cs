@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Foundation
+﻿namespace Tsuzuri.Models.Foundation
 {
     /// <summary>
     /// 次の k へ引き継ぐ、前段のアセンブリの 1 配列

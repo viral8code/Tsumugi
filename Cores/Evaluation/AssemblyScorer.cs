@@ -1,9 +1,9 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.IO;
-using Tsumugi.Models.Evaluation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Evaluation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Evaluation
+namespace Tsuzuri.Cores.Evaluation
 {
     /// <summary>
     /// リファレンス無しでアセンブリの良さを測る

@@ -1,11 +1,11 @@
 ﻿using System.Reflection;
-using Tsumugi.Commons;
-using Tsumugi.Cores.Scaffolding;
-using Tsumugi.Models.Evidence;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Scaffolding;
+using Tsuzuri.Commons;
+using Tsuzuri.Cores.Scaffolding;
+using Tsuzuri.Models.Evidence;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Scaffolding;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 局所組み立ての長さの余裕幅の引数を省いたときの既定値と、既定値が従来どおり 30 として働くことの検証

@@ -1,7 +1,7 @@
 ﻿using System.Numerics;
-using Tsumugi.Commons;
+using Tsuzuri.Commons;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 塩基列を 2 bit / 塩基 で 64 bit 語に詰めたもの

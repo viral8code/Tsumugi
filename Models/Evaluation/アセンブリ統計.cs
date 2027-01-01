@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Evaluation
+﻿namespace Tsuzuri.Models.Evaluation
 {
     /// <summary>
     /// アセンブリ結果 (unitigs/contigs/scaffolds) の品質を大まかに把握するための基本統計量

@@ -1,7 +1,7 @@
-﻿using Tsumugi.Cores.Evaluation;
-using Tsumugi.IO;
+﻿using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.IO;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 最終成果物の統計を Markdown の表に書き出す処理の検証
@@ -11,9 +11,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi stats table tests
+        /// 項目 tsuzuri stats table tests
         /// </summary>
-        private const string C_項目_tsumugi_stats_table_tests = "tsumugi_stats_table_tests_";
+        private const string C_項目_tsuzuri_stats_table_tests = "tsuzuri_stats_table_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -83,7 +83,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public AssemblyStatsTableTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_stats_table_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_stats_table_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
         }
 

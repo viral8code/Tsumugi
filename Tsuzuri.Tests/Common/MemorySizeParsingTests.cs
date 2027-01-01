@@ -1,7 +1,7 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Tests.Common
+namespace Tsuzuri.Tests.Common
 {
     /// <summary>
     /// -mem のサイズ指定 ("2G" など) の解釈を固定する

@@ -1,7 +1,7 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Utility
+namespace Tsuzuri.Tests.Utility
 {
     /// <summary>
     /// minimizer 索引の「出てくるか」が、リードとその逆相補を愚直に探した結果と一致することの検証
@@ -50,7 +50,7 @@ namespace Tsumugi.Tests.Utility
             var (l_リード群, l_調べる, _) = Get_照合データ(5, 0.02D, ReadMinimizerIndex.C_最短の問い合わせ長);
             var l_索引 = ReadMinimizerIndex.V_構築(() => l_リード群, p_32bitの上限: p_32bitの上限);
             var l_期待 = Get_答え(l_索引, l_調べる);
-            var l_パス = Path.Combine(Path.GetTempPath(), $"tsumugi_park_{Guid.NewGuid():N}.bin");
+            var l_パス = Path.Combine(Path.GetTempPath(), $"tsuzuri_park_{Guid.NewGuid():N}.bin");
             try
             {
                 for (var l_回 = 0; l_回 < 2; l_回++)
@@ -80,7 +80,7 @@ namespace Tsumugi.Tests.Utility
             var l_索引 = ReadMinimizerIndex.V_構築(() => l_リード群);
             var l_期待 = Get_答え(l_索引, l_調べる);
 
-            Assert.False(l_索引.Is成功_預ける(Path.Combine(Path.GetTempPath(), $"tsumugi_none_{Guid.NewGuid():N}", "x.bin")));
+            Assert.False(l_索引.Is成功_預ける(Path.Combine(Path.GetTempPath(), $"tsuzuri_none_{Guid.NewGuid():N}", "x.bin")));
 
             Assert.Equal(l_期待, Get_答え(l_索引, l_調べる));
         }

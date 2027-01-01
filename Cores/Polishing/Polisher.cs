@@ -1,12 +1,12 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Mapping;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Mapping;
-using Tsumugi.Models.Polishing;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Mapping;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Mapping;
+using Tsuzuri.Models.Polishing;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Polishing
+namespace Tsuzuri.Cores.Polishing
 {
     /// <summary>
     /// 最終配列に元リードを貼り直し、各位置の塩基の多数決で置換を直す

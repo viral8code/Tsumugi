@@ -1,7 +1,7 @@
-﻿using Tsumugi.Models.Preprocessing;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Models.Preprocessing;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 束の k-mer を数える表の検証

@@ -1,7 +1,7 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Utility
+namespace Tsuzuri.Tests.Utility
 {
     /// <summary>
     /// 詰めた k-mer の集合の検証

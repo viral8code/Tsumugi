@@ -1,12 +1,12 @@
-﻿using Tsumugi.Cores.Pipeline;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Evaluation;
-using Tsumugi.Commons;
+﻿using Tsuzuri.Cores.Pipeline;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Evaluation;
+using Tsuzuri.Commons;
 using System.Text.Json;
-using Tsumugi.Models.UnitigBuilding;
+using Tsuzuri.Models.UnitigBuilding;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 再開時の内容照合と実行境界を検証する
@@ -16,9 +16,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi checkpoint
+        /// 項目 tsuzuri checkpoint
         /// </summary>
-        private const string C_項目_tsumugi_checkpoint = "tsumugi_checkpoint_";
+        private const string C_項目_tsuzuri_checkpoint = "tsuzuri_checkpoint_";
 
         /// <summary>
         /// GUID 書式
@@ -262,7 +262,7 @@ namespace Tsumugi.Tests.Core
         /// <summary>
         /// テスト専用の作業パス
         /// </summary>
-        private readonly string _作業パス = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_checkpoint + Guid.NewGuid().ToString(C_GUID書式));
+        private readonly string _作業パス = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_checkpoint + Guid.NewGuid().ToString(C_GUID書式));
 
         #endregion
 

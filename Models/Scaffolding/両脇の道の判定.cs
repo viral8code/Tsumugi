@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// 1 つの N の列を両脇のリードの道で見た結果 (FlankReadPathFiller)

@@ -1,14 +1,14 @@
 ﻿using System.Globalization;
 using System.Runtime.CompilerServices;
-using Tsumugi.Commons;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.Core;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Preprocessing;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.Core;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Preprocessing;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// ペアエンドの 2 本を、間の未読区間ごと 1 本の合成リード (SuperRead) へ統合する処理の検証
@@ -18,9 +18,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi superread tests
+        /// 項目 tsuzuri superread tests
         /// </summary>
-        private const string C_項目_tsumugi_superread_tests = "tsumugi_superread_tests_";
+        private const string C_項目_tsuzuri_superread_tests = "tsuzuri_superread_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -80,7 +80,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public SuperReadJoinerTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_superread_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_superread_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
         }
 

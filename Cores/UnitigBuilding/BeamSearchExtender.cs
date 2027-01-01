@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.Cores.Evidence;
-using Tsumugi.Models.Reporting;
-using Tsumugi.Models.UnitigBuilding;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Cores.Evidence;
+using Tsuzuri.Models.Reporting;
+using Tsuzuri.Models.UnitigBuilding;
 
-namespace Tsumugi.Cores.UnitigBuilding
+namespace Tsuzuri.Cores.UnitigBuilding
 {
     /// <summary>
     /// 相互一意性の判定で決めきれなかった分岐を、先読み (ビームサーチ) で解く

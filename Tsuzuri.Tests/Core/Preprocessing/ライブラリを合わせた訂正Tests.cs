@@ -1,9 +1,9 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Core;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Core;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 全部のライブラリで作った 1 つのスペクトルで、浅いライブラリも訂正できることの確認
@@ -15,7 +15,7 @@ namespace Tsumugi.Tests.Core
         /// <summary>
         /// 一時ディレクトリの名前の頭
         /// </summary>
-        private const string C_一時ディレクトリの頭 = "tsumugi_ec_pooled_";
+        private const string C_一時ディレクトリの頭 = "tsuzuri_ec_pooled_";
 
         /// <summary>
         /// GUID 書式

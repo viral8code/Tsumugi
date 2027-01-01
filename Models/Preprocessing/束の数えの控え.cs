@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Preprocessing
+﻿namespace Tsuzuri.Models.Preprocessing
 {
     /// <summary>
     /// 1 つのワーカーが数えた k-mer の、シャードごとの控えと度数

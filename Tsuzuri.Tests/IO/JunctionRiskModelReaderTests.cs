@@ -1,9 +1,9 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.IO;
-using Tsumugi.Models.Evaluation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Evaluation;
 
-namespace Tsumugi.Tests.IO
+namespace Tsuzuri.Tests.IO
 {
     /// <summary>
     /// 継ぎ目の誤り確率モデルの既定の値、ファイルの読み込み、-jm と実行ファイルの隣のファイルでの差し替えの検証
@@ -13,9 +13,9 @@ namespace Tsumugi.Tests.IO
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi junction model tests
+        /// 項目 tsuzuri junction model tests
         /// </summary>
-        private const string C_項目_tsumugi_junction_model_tests = "tsumugi_junction_model_tests_";
+        private const string C_項目_tsuzuri_junction_model_tests = "tsuzuri_junction_model_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -84,7 +84,7 @@ namespace Tsumugi.Tests.IO
         /// <summary>
         /// 作業ディレクトリ
         /// </summary>
-        private readonly string _作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_junction_model_tests + Guid.NewGuid().ToString(C_GUID書式));
+        private readonly string _作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_junction_model_tests + Guid.NewGuid().ToString(C_GUID書式));
 
         #endregion
 

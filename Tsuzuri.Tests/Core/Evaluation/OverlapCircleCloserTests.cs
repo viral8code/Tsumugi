@@ -1,7 +1,7 @@
-﻿using Tsumugi.Cores.Evaluation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 両端が重なる深い線状の配列を環に閉じる処理の検証

@@ -1,9 +1,9 @@
 ﻿using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Cores.Scaffolding;
-using Tsumugi.Models.Scaffolding;
+using Tsuzuri.Commons;
+using Tsuzuri.Cores.Scaffolding;
+using Tsuzuri.Models.Scaffolding;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 残った N の列を、同じ塩基の連なりを畳んだリードの道で埋める処理 (CompressedPathGapFiller・畳んだkmerグラフ) の検証

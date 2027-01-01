@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// ロングリードが 1 つの錨に当たった区間 (minimizer の共線的な鎖)

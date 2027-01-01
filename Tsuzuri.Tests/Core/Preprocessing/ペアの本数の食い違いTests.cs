@@ -1,8 +1,8 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Tests.Core.Preprocessing
+namespace Tsuzuri.Tests.Core.Preprocessing
 {
     /// <summary>
     /// ペアのリードの本数が違う入力を、前処理が黙って切り捨てずに止めることの検証
@@ -14,7 +14,7 @@ namespace Tsumugi.Tests.Core.Preprocessing
         /// <summary>
         /// 作業ディレクトリの名前の頭
         /// </summary>
-        private const string C_作業ディレクトリの頭 = "tsumugi_pair_mismatch_";
+        private const string C_作業ディレクトリの頭 = "tsuzuri_pair_mismatch_";
 
         /// <summary>
         /// GUID 書式

@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// 最終配列の縦の反復に写しを足した結果の統計 (TandemCopyAdder)<br/>

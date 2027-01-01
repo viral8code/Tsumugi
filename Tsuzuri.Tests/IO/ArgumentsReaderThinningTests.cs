@@ -1,8 +1,8 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Tests.IO
+namespace Tsuzuri.Tests.IO
 {
     /// <summary>
     /// -cov (目標の深度) の読み取り、既定値、0 の意味、負の値の拒否、設定表示への反映の検証

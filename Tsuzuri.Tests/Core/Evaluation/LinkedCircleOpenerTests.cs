@@ -1,7 +1,7 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Evaluation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Evaluation;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 両側が線状の配列の端に続く環を開く処理の検証

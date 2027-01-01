@@ -2,14 +2,14 @@
 using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Cores.Pipeline;
-using Tsumugi.IO;
-using Tsumugi.Models.Correction;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Cores.Pipeline;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Correction;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Preprocessing
+namespace Tsuzuri.Cores.Preprocessing
 {
     /// <summary>
     /// k-mer スペクトラムに基づく、Quake/BayesHammer 類似の簡易リードエラー訂正

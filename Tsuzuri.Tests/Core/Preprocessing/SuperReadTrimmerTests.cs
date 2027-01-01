@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 合成リードを新しい部分だけに切り詰めても、引き継ぎの結果が変わらないことを確かめる
@@ -16,7 +16,7 @@ namespace Tsumugi.Tests.Core
         /// <summary>
         /// 一時ディレクトリの名前の頭
         /// </summary>
-        private const string C_一時ディレクトリの頭 = "tsumugi_trimmer_tests_";
+        private const string C_一時ディレクトリの頭 = "tsuzuri_trimmer_tests_";
 
         /// <summary>
         /// GUID 書式

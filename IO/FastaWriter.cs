@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.IO
+﻿namespace Tsuzuri.IO
 {
     /// <summary>
     /// FASTA を 1 配列ずつ書き出す

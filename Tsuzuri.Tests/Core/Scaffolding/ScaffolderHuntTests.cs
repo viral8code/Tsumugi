@@ -1,8 +1,8 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Scaffolding;
-using Tsumugi.Models.Scaffolding;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Scaffolding;
+using Tsuzuri.Models.Scaffolding;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// Hunt ら (2014) の scaffold の試験の組の形を、端ごとの候補の選びと相互の確かめで確かめる

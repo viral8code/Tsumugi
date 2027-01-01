@@ -1,7 +1,7 @@
 ﻿using System.Text;
-using Tsumugi.Cores.UnitigBuilding;
+using Tsuzuri.Cores.UnitigBuilding;
 
-namespace Tsumugi.Core
+namespace Tsuzuri.Core
 {
     /// <summary>
     /// ContigMaker のうち、確定した結合を辿って contig 配列を組み立てる部分

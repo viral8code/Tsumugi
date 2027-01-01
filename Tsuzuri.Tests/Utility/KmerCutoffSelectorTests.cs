@@ -1,8 +1,8 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Utility
+namespace Tsuzuri.Tests.Utility
 {
     /// <summary>
     /// k-mer スペクトルの谷からの -kc 自動選択を、実際に数えた k-mer から一気通貫で検証する
@@ -12,9 +12,9 @@ namespace Tsumugi.Tests.Utility
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi cutoffsel tests
+        /// 項目 tsuzuri cutoffsel tests
         /// </summary>
-        private const string C_項目_tsumugi_cutoffsel_tests = "tsumugi_cutoffsel_tests_";
+        private const string C_項目_tsuzuri_cutoffsel_tests = "tsuzuri_cutoffsel_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -80,7 +80,7 @@ namespace Tsumugi.Tests.Utility
         /// </summary>
         public KmerCutoffSelectorTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_cutoffsel_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_cutoffsel_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
         }
 

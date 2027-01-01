@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// 配列の端か端の近くに、複数の所にある反復の出口があるとき、どこを読めば写しを見分けられるか<br/>

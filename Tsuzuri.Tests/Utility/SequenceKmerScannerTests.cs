@@ -1,9 +1,9 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Core;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Core;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Utility
+namespace Tsuzuri.Tests.Utility
 {
     /// <summary>
     /// 配列の上の k-mer を転がして引いた結果が、1 つずつ引いた結果と同じになることの検証
@@ -15,7 +15,7 @@ namespace Tsumugi.Tests.Utility
         /// <summary>
         /// 一時ディレクトリの名前の頭
         /// </summary>
-        private const string C_一時ディレクトリの頭 = "tsumugi_sequence_scanner_tests_";
+        private const string C_一時ディレクトリの頭 = "tsuzuri_sequence_scanner_tests_";
 
         /// <summary>
         /// GUID 書式

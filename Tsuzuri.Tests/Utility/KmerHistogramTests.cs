@@ -1,6 +1,6 @@
-﻿using Tsumugi.Utilities;
+﻿using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Utility
+namespace Tsuzuri.Tests.Utility
 {
     /// <summary>
     /// k-mer スペクトルから谷と山を求める処理の検証

@@ -1,7 +1,7 @@
-﻿using Tsumugi.Cores.Evaluation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// リードの裏付けが無い環を開く処理の検証

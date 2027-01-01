@@ -1,14 +1,14 @@
 ﻿using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.IO;
-using Tsumugi.Models.Evidence;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Reporting;
-using Tsumugi.Models.Scaffolding;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Evidence;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Reporting;
+using Tsuzuri.Models.Scaffolding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Scaffolding
+namespace Tsuzuri.Cores.Scaffolding
 {
     /// <summary>
     /// GapFiller が埋められなかった scaffold のギャップを、局所アセンブリ (MEGAHIT/IDBA の localasm 型) で埋める

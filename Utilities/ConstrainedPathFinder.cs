@@ -1,7 +1,7 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Models.Scaffolding;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Models.Scaffolding;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 信頼できる k-mer 集合の中で、2 つの k-mer を繋ぐ経路を幅優先探索で探す

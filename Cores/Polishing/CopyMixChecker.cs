@@ -1,12 +1,12 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Mapping;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Mapping;
-using Tsumugi.Models.Polishing;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Mapping;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Mapping;
+using Tsuzuri.Models.Polishing;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Polishing
+namespace Tsuzuri.Cores.Polishing
 {
     /// <summary>
     /// ポリッシュの書き換えの候補ごとに、候補の位置に載るリードを置き直し、書き換える塩基と今の塩基のリードが配列とどこで揃って食い違うかを数える

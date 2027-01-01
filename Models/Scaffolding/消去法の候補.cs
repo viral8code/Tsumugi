@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// 2 コピーの反復のうち、残った入口と出口を消去法で繋ぐ候補 (EliminationJoiner)<br/>

@@ -1,7 +1,7 @@
-﻿using Tsumugi.Cores.Evaluation;
-using Tsumugi.Core;
+﻿using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Core;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// アセンブリの長さの統計を求める処理の検証

@@ -1,6 +1,6 @@
 ﻿using System.Globalization;
 
-namespace Tsumugi.Commons
+namespace Tsuzuri.Commons
 {
     /// <summary>
     /// 塩基の変換など、どこからでも使う小さな処理
@@ -39,7 +39,7 @@ namespace Tsumugi.Commons
         #region 公開メソッド
 
         /// <summary>
-        /// Tsumugi の版 (csproj の Version の先頭 3 つ)
+        /// Tsuzuri の版 (csproj の Version の先頭 3 つ)
         /// </summary>
         /// <returns>版</returns>
         public static string Get_バージョン()

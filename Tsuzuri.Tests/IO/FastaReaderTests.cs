@@ -1,7 +1,7 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.IO;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.IO;
 
-namespace Tsumugi.Tests.IO
+namespace Tsuzuri.Tests.IO
 {
     /// <summary>
     /// FASTA の読み込み (折り返した配列・空の配列・途中で終わるファイル) の確認

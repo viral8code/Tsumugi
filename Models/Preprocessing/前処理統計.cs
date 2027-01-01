@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Preprocessing
+﻿namespace Tsuzuri.Models.Preprocessing
 {
     /// <summary>
     /// ペア前処理 (オーバーラップ解析による アダプタ除去・相互訂正) 1 ファイル分の集計

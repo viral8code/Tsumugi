@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Reporting
+﻿namespace Tsuzuri.Models.Reporting
 {
     /// <summary>
     /// 端に完全に重なる、ほかの配列の端

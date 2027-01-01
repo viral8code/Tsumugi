@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Tests.Utility;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Tests.Utility;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core.Preprocessing
+namespace Tsuzuri.Tests.Core.Preprocessing
 {
     /// <summary>
     /// k &gt; 128 の数え上げを束でまとめても、窓ごとに 1 件ずつ登録したときと同じ数になることを検証する
@@ -15,9 +15,9 @@ namespace Tsumugi.Tests.Core.Preprocessing
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi wide count tests
+        /// 項目 tsuzuri wide count tests
         /// </summary>
-        private const string C_項目_tsumugi_wide_count_tests = "tsumugi_wide_count_tests_";
+        private const string C_項目_tsuzuri_wide_count_tests = "tsuzuri_wide_count_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -56,7 +56,7 @@ namespace Tsumugi.Tests.Core.Preprocessing
         /// <summary>
         /// 作業ディレクトリ
         /// </summary>
-        private readonly string _作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_wide_count_tests + Guid.NewGuid().ToString(C_GUID書式));
+        private readonly string _作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_wide_count_tests + Guid.NewGuid().ToString(C_GUID書式));
 
         /// <summary>
         /// 元の実行時引数

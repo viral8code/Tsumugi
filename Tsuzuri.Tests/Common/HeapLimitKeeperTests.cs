@@ -1,6 +1,6 @@
-﻿using Tsumugi.Commons;
+﻿using Tsuzuri.Commons;
 
-namespace Tsumugi.Tests.Common
+namespace Tsuzuri.Tests.Common
 {
     /// <summary>
     /// GC のヒープの上限を自動で決める計算の検証

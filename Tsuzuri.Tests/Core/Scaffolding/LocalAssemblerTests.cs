@@ -1,12 +1,12 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Scaffolding;
-using Tsumugi.Core;
-using Tsumugi.IO;
-using Tsumugi.Models.Evidence;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Scaffolding;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Scaffolding;
+using Tsuzuri.Core;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Evidence;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Scaffolding;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// GapFiller が埋められなかった scaffold のギャップを、その両端に実際にマップされた局所リードだけで再アセンブリして埋める処理の検証
@@ -16,9 +16,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi localasm tests
+        /// 項目 tsuzuri localasm tests
         /// </summary>
-        private const string C_項目_tsumugi_localasm_tests = "tsumugi_localasm_tests_";
+        private const string C_項目_tsuzuri_localasm_tests = "tsuzuri_localasm_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -173,7 +173,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public LocalAssemblerTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_localasm_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_localasm_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
             ConfigurationManager.A_実行時引数 = new Parameters
             {

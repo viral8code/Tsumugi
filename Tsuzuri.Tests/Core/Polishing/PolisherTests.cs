@@ -1,13 +1,13 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Polishing;
-using Tsumugi.Cores.Mapping;
-using Tsumugi.Core;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Mapping;
-using Tsumugi.Models.Polishing;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Polishing;
+using Tsuzuri.Cores.Mapping;
+using Tsuzuri.Core;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Mapping;
+using Tsuzuri.Models.Polishing;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 最終配列へのリード再マッピングと多数決による置換訂正を固定する
@@ -17,9 +17,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi polish
+        /// 項目 tsuzuri polish
         /// </summary>
-        private const string C_項目_tsumugi_polish = "tsumugi_polish_";
+        private const string C_項目_tsuzuri_polish = "tsuzuri_polish_";
 
         /// <summary>
         /// GUID 書式
@@ -79,7 +79,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public PolisherTests()
         {
-            this._一時ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_polish + Guid.NewGuid().ToString(C_GUID書式));
+            this._一時ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_polish + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._一時ディレクトリ);
             ConfigurationManager.A_実行時引数 = new Parameters
             {

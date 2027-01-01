@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.UnitigBuilding;
-using Tsumugi.Core;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.UnitigBuilding;
+using Tsuzuri.Core;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 分岐を 1 つも持たない閉路の回収を固定する
@@ -14,9 +14,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi cycle
+        /// 項目 tsuzuri cycle
         /// </summary>
-        private const string C_項目_tsumugi_cycle = "tsumugi_cycle_";
+        private const string C_項目_tsuzuri_cycle = "tsuzuri_cycle_";
 
         /// <summary>
         /// GUID 書式
@@ -66,7 +66,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public CyclicUnitigFinderTests()
         {
-            this._一時ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_cycle + Guid.NewGuid().ToString(C_GUID書式));
+            this._一時ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_cycle + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._一時ディレクトリ);
         }
 

@@ -1,8 +1,8 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Utility
+namespace Tsuzuri.Tests.Utility
 {
     /// <summary>
     /// k &gt;= 65 の開始点探しを詰めた値で辿る形にしても、もとの求め方と順・向きまで同じで、引くだけの鍵で引いた所属と深さも同じことの検証
@@ -14,7 +14,7 @@ namespace Tsumugi.Tests.Utility
         /// <summary>
         /// 作業ディレクトリの名前の頭
         /// </summary>
-        private const string C_作業ディレクトリの頭 = "tsumugi_start_kmer_tests_";
+        private const string C_作業ディレクトリの頭 = "tsuzuri_start_kmer_tests_";
 
         /// <summary>
         /// GUID 書式

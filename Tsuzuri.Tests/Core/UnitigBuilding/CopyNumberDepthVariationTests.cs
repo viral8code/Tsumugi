@@ -1,7 +1,7 @@
-﻿using Tsumugi.Cores.UnitigBuilding;
-using Tsumugi.Models.UnitigBuilding;
+﻿using Tsuzuri.Cores.UnitigBuilding;
+using Tsuzuri.Models.UnitigBuilding;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 被覆のばらつきだけでコピー数を増やさないことの検証

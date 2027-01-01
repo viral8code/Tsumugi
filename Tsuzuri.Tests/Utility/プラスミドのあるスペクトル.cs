@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Tests.Utility
+﻿namespace Tsuzuri.Tests.Utility
 {
     /// <summary>
     /// 誤りの裾、単一コピーのゲノム、平均 100 の多コピーのプラスミドを足した k-mer スペクトルを作る

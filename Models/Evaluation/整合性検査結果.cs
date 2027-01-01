@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Evaluation
+﻿namespace Tsuzuri.Models.Evaluation
 {
     /// <summary>
     /// アセンブリが観測された k-mer とその出現回数に対して辻褄が合っているかの検査結果

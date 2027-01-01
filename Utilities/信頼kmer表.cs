@@ -1,6 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 信頼できる k-mer の鍵だけを持つ開番地の表 (k は 64 以下。まとめて引くと、メモリの読み待ちを重ねられる)

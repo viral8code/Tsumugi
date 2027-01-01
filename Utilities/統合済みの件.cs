@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Utilities
+﻿namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// k-mer と出現回数を並べた件 (<see cref="エントリ書式"/>) の置き場所 (ファイルか、メモリのバイト列)

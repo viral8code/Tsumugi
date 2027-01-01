@@ -1,9 +1,9 @@
 ﻿using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Models.Scaffolding;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Models.Scaffolding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Scaffolding
+namespace Tsuzuri.Cores.Scaffolding
 {
     /// <summary>
     /// ロングリードを最終配列 (錨) に当て、反復を跨ぐ互いに一意な端の組 (橋) を決める

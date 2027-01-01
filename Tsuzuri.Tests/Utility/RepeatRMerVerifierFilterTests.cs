@@ -1,8 +1,8 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Utility
+namespace Tsuzuri.Tests.Utility
 {
     /// <summary>
     /// r-mer 検証器の、信頼できる k-mer による登録の絞り込みの検証
@@ -12,9 +12,9 @@ namespace Tsumugi.Tests.Utility
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi rmer filter tests
+        /// 項目 tsuzuri rmer filter tests
         /// </summary>
-        private const string C_項目_tsumugi_rmer_filter_tests = "tsumugi_rmer_filter_tests_";
+        private const string C_項目_tsuzuri_rmer_filter_tests = "tsuzuri_rmer_filter_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -84,7 +84,7 @@ namespace Tsumugi.Tests.Utility
         /// </summary>
         public RepeatRMerVerifierFilterTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_rmer_filter_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_rmer_filter_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
             ConfigurationManager.A_実行時引数 = new Parameters
             {

@@ -1,6 +1,6 @@
-﻿using Tsumugi.Utilities;
+﻿using Tsuzuri.Utilities;
 
-namespace Tsumugi.Models.Preprocessing
+namespace Tsuzuri.Models.Preprocessing
 {
     /// <summary>
     /// 64 bit に詰めた k-mer を転がす (k &lt;= 32)

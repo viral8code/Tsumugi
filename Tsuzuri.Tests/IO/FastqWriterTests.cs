@@ -1,6 +1,6 @@
-﻿using Tsumugi.IO;
+﻿using Tsuzuri.IO;
 
-namespace Tsumugi.Tests.IO
+namespace Tsuzuri.Tests.IO
 {
     /// <summary>
     /// FASTQ の書き出し (非圧縮と gzip 圧縮) の検証
@@ -10,9 +10,9 @@ namespace Tsumugi.Tests.IO
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi fastq writer tests
+        /// 項目 tsuzuri fastq writer tests
         /// </summary>
-        private const string C_項目_tsumugi_fastq_writer_tests = "tsumugi_fastq_writer_tests_";
+        private const string C_項目_tsuzuri_fastq_writer_tests = "tsuzuri_fastq_writer_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -52,7 +52,7 @@ namespace Tsumugi.Tests.IO
         /// </summary>
         public FastqWriterTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_fastq_writer_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_fastq_writer_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
         }
 

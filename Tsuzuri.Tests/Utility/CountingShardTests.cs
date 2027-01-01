@@ -1,8 +1,8 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Utility
+namespace Tsuzuri.Tests.Utility
 {
     /// <summary>
     /// k-mer のカウントが、シャード数 (スレッド数) に依らず正確であることを確認する
@@ -12,9 +12,9 @@ namespace Tsumugi.Tests.Utility
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi shard tests
+        /// 項目 tsuzuri shard tests
         /// </summary>
-        private const string C_項目_tsumugi_shard_tests = "tsumugi_shard_tests_";
+        private const string C_項目_tsuzuri_shard_tests = "tsuzuri_shard_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -49,7 +49,7 @@ namespace Tsumugi.Tests.Utility
         /// </summary>
         public CountingShardTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_shard_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_shard_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
         }
 

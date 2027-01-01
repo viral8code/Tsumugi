@@ -1,6 +1,6 @@
-﻿using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Tests.Models.Foundation
+namespace Tsuzuri.Tests.Models.Foundation
 {
     /// <summary>
     /// -1・-2 の組と -s のシングルエンドが、どちらもライブラリとして数えられることの検証
@@ -12,7 +12,7 @@ namespace Tsumugi.Tests.Models.Foundation
         /// <summary>
         /// 作業ディレクトリの名前の頭
         /// </summary>
-        private const string C_作業ディレクトリの頭 = "tsumugi_library_count_";
+        private const string C_作業ディレクトリの頭 = "tsuzuri_library_count_";
 
         /// <summary>
         /// GUID 書式

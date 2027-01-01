@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Evidence
+﻿namespace Tsuzuri.Models.Evidence
 {
     /// <summary>
     /// 局所アセンブリへ回収した 1 本のリードと、その由来

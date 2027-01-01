@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.UnitigBuilding
+﻿namespace Tsuzuri.Models.UnitigBuilding
 {
     /// <summary>
     /// ContigMaker でリード 1 本を unitig の索引で走査し、代表として選んだ unitig

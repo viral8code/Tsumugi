@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.Core;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.Core;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// ErrorCorrector によるリードの誤り訂正の検証
@@ -14,9 +14,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi error corrector tests
+        /// 項目 tsuzuri error corrector tests
         /// </summary>
-        private const string C_項目_tsumugi_error_corrector_tests = "tsumugi_error_corrector_tests_";
+        private const string C_項目_tsuzuri_error_corrector_tests = "tsuzuri_error_corrector_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -66,7 +66,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public ErrorCorrectorTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_error_corrector_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_error_corrector_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
         }
 

@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Utilities
+﻿namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 128 塩基までの k-mer の値 (上位と下位の組) を比べる比較器<br/>

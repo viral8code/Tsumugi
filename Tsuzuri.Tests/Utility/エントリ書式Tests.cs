@@ -1,6 +1,6 @@
-﻿using Tsumugi.Utilities;
+﻿using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Utility
+namespace Tsuzuri.Tests.Utility
 {
     /// <summary>
     /// k-mer と出現回数の 1 件の書き方と、それを読む部品の検証

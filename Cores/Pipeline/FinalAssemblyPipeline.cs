@@ -1,19 +1,19 @@
 ﻿using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.Cores.Output;
-using Tsumugi.Cores.Polishing;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.Cores.Scaffolding;
-using Tsumugi.IO;
-using Tsumugi.Models.Evaluation;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Polishing;
-using Tsumugi.Models.Reporting;
-using Tsumugi.Models.Scaffolding;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Cores.Output;
+using Tsuzuri.Cores.Polishing;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.Cores.Scaffolding;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Evaluation;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Polishing;
+using Tsuzuri.Models.Reporting;
+using Tsuzuri.Models.Scaffolding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Pipeline
+namespace Tsuzuri.Cores.Pipeline
 {
     /// <summary>
     /// 最終成果物の仕上げと検査を管理する

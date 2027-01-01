@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.Core;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.Core;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// パック経路 (k &lt;= 64) と逐次経路が、同じリードに対して同じ訂正を返すことの確認
@@ -14,9 +14,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi ec packed
+        /// 項目 tsuzuri ec packed
         /// </summary>
-        private const string C_項目_tsumugi_ec_packed = "tsumugi_ec_packed_";
+        private const string C_項目_tsuzuri_ec_packed = "tsuzuri_ec_packed_";
 
         /// <summary>
         /// GUID 書式
@@ -46,7 +46,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public ErrorCorrectorPackedPathTests()
         {
-            this._一時ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_ec_packed + Guid.NewGuid().ToString(C_GUID書式));
+            this._一時ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_ec_packed + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._一時ディレクトリ);
         }
 

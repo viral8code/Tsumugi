@@ -1,7 +1,7 @@
 ﻿using System.Collections.Concurrent;
 using System.Runtime.ExceptionServices;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// リードを 1 本のスレッドで順に読み進めつつ、ワーカー群へ配って並列に処理する

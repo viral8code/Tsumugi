@@ -1,6 +1,6 @@
-﻿using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// ワーカーごとに k &gt; 128 の k-mer のパック済みバイト列をシャード単位で溜め、まとめてカウンタへ渡す

@@ -1,8 +1,8 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Core;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Core;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// リード長が k より短いリードが混ざっていても処理が破綻しないことを固定する
@@ -12,9 +12,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi varlen tests
+        /// 項目 tsuzuri varlen tests
         /// </summary>
-        private const string C_項目_tsumugi_varlen_tests = "tsumugi_varlen_tests_";
+        private const string C_項目_tsuzuri_varlen_tests = "tsuzuri_varlen_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -114,7 +114,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public VariableLengthReadTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_varlen_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_varlen_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
         }
 

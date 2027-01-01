@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.Models.Correction;
-using Tsumugi.Models.Evaluation;
-using Tsumugi.Models.UnitigBuilding;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Models.Correction;
+using Tsuzuri.Models.Evaluation;
+using Tsuzuri.Models.UnitigBuilding;
 
-namespace Tsumugi.Models.Foundation
+namespace Tsuzuri.Models.Foundation
 {
     /// <summary>
     /// 実行時引数

@@ -1,9 +1,9 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Core;
-using Tsumugi.Cores.UnitigBuilding;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Core;
+using Tsuzuri.Cores.UnitigBuilding;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 反復解決の検証で使う unitig グラフを配列から組み立てる

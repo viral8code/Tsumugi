@@ -1,11 +1,11 @@
 ﻿using System.Globalization;
-using Tsumugi.Commons;
-using Tsumugi.Cores.Scaffolding;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Scaffolding;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Cores.Scaffolding;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Scaffolding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 最終配列のうち、ほかの k の contig と錨の間の長さが食い違う所を、リードに続けて出てくる形に差し替える処理 (OtherKRepeatReplacer) の検証<br/>

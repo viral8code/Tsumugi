@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Correction
+﻿namespace Tsuzuri.Models.Correction
 {
     /// <summary>
     /// 1 本の訂正で使う配列を、リードをまたいで使い回す置き場

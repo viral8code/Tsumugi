@@ -1,11 +1,11 @@
 ﻿using System.IO.Compression;
-using Tsumugi.Commons;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 深すぎる入力の間引き (採用割合、採否の決め方、ファイルの書き出し、総塩基数) の検証
@@ -15,9 +15,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi read thinner tests
+        /// 項目 tsuzuri read thinner tests
         /// </summary>
-        private const string C_項目_tsumugi_read_thinner_tests = "tsumugi_read_thinner_tests_";
+        private const string C_項目_tsuzuri_read_thinner_tests = "tsuzuri_read_thinner_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -57,7 +57,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public ReadThinnerTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_read_thinner_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_read_thinner_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
         }
 
@@ -276,7 +276,7 @@ namespace Tsumugi.Tests.Core
         [Fact]
         public void V_採用割合を書いて読むと同じ値になり_無いファイルはnull()
         {
-            var l_パス = Path.Combine(Path.GetTempPath(), $"{C_項目_tsumugi_read_thinner_tests}info_{Guid.NewGuid():N}.info");
+            var l_パス = Path.Combine(Path.GetTempPath(), $"{C_項目_tsuzuri_read_thinner_tests}info_{Guid.NewGuid():N}.info");
             try
             {
                 Assert.Null(ReadThinner.Get_読込_採用割合(l_パス));

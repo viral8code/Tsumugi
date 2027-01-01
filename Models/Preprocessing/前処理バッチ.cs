@@ -1,6 +1,6 @@
-﻿using Tsumugi.Cores.Preprocessing;
+﻿using Tsuzuri.Cores.Preprocessing;
 
-namespace Tsumugi.Models.Preprocessing
+namespace Tsuzuri.Models.Preprocessing
 {
     /// <summary>
     /// まとめて前処理するペアの束

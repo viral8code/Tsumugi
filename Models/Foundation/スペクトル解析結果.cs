@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Foundation
+﻿namespace Tsuzuri.Models.Foundation
 {
     /// <summary>
     /// k-mer 出現回数ヒストグラム (k-mer スペクトル) の解析結果

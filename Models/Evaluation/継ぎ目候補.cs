@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Evaluation
+﻿namespace Tsuzuri.Models.Evaluation
 {
     /// <summary>
     /// 反復の区間を挟んで両側の固有配列を繋いだ箇所 (または N のギャップ) と、それを裏付けるリードの証拠

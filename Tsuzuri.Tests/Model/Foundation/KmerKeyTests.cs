@@ -1,7 +1,7 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Tests.Model
+namespace Tsuzuri.Tests.Model
 {
     /// <summary>
     /// k-mer をパックして正規形へ寄せる処理の検証

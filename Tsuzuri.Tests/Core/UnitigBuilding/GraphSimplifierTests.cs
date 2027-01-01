@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.UnitigBuilding;
-using Tsumugi.Core;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.UnitigBuilding;
+using Tsuzuri.Core;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// unitig グラフから tip (行き止まりの短い枝) を除去する処理の検証
@@ -14,9 +14,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi graph simplifier tests
+        /// 項目 tsuzuri graph simplifier tests
         /// </summary>
-        private const string C_項目_tsumugi_graph_simplifier_tests = "tsumugi_graph_simplifier_tests_";
+        private const string C_項目_tsuzuri_graph_simplifier_tests = "tsuzuri_graph_simplifier_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -186,7 +186,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public GraphSimplifierTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_graph_simplifier_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_graph_simplifier_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
             ConfigurationManager.A_スペクトルモデル = null;
         }

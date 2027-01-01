@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Polishing
+﻿namespace Tsuzuri.Models.Polishing
 {
     /// <summary>
     /// 最終配列へのリード再マッピングと、その多数決による置換訂正の集計

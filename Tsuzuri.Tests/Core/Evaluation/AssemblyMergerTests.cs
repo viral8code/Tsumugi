@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.Core;
-using Tsumugi.IO;
-using Tsumugi.Models.Evaluation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Core;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Evaluation;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 複数の k のアセンブリを統合する処理の検証
@@ -14,9 +14,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi merger tests
+        /// 項目 tsuzuri merger tests
         /// </summary>
-        private const string C_項目_tsumugi_merger_tests = "tsumugi_merger_tests_";
+        private const string C_項目_tsuzuri_merger_tests = "tsuzuri_merger_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -381,7 +381,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public AssemblyMergerTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_merger_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_merger_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
         }
 
@@ -398,7 +398,7 @@ namespace Tsumugi.Tests.Core
             var l_骨格 = new List<string> { C_輪の配列A, C_輪の配列B };
             var l_橋AB = C_輪の橋AB + C_輪の配列B[..C_輪の重なり長];
             var l_橋BA = C_輪の橋BA + C_輪の配列A[..C_輪の重なり長];
-            var l_確定 = new Dictionary<int, Tsumugi.Models.Scaffolding.橋渡し候補>
+            var l_確定 = new Dictionary<int, Tsuzuri.Models.Scaffolding.橋渡し候補>
             {
                 [0] = new(0, 2, l_橋AB, 21, C_輪の重なり長),
                 [2] = new(2, 0, l_橋BA, 21, C_輪の重なり長),
@@ -418,7 +418,7 @@ namespace Tsumugi.Tests.Core
         {
             var l_骨格 = new List<string> { C_輪の配列A, C_輪の配列B };
             var l_橋AB = C_輪の橋AB + C_輪の配列B[..C_輪の重なり長];
-            var l_確定 = new Dictionary<int, Tsumugi.Models.Scaffolding.橋渡し候補>
+            var l_確定 = new Dictionary<int, Tsuzuri.Models.Scaffolding.橋渡し候補>
             {
                 [0] = new(0, 2, l_橋AB, 21, C_輪の重なり長),
             };

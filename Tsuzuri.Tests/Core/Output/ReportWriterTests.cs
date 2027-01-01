@@ -1,13 +1,13 @@
-﻿using Tsumugi.Commons;
+﻿using Tsuzuri.Commons;
 using System.Text.Json;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.Cores.Output;
-using Tsumugi.Core;
-using Tsumugi.Models.Evaluation;
-using Tsumugi.Models.Polishing;
-using Tsumugi.Models.Reporting;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Cores.Output;
+using Tsuzuri.Core;
+using Tsuzuri.Models.Evaluation;
+using Tsuzuri.Models.Polishing;
+using Tsuzuri.Models.Reporting;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// レポートの書き出しを固定する
@@ -17,9 +17,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi report
+        /// 項目 tsuzuri report
         /// </summary>
-        private const string C_項目_tsumugi_report = "tsumugi_report_";
+        private const string C_項目_tsuzuri_report = "tsuzuri_report_";
 
         /// <summary>
         /// GUID 書式
@@ -174,7 +174,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public ReportWriterTests()
         {
-            this._一時ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_report + Guid.NewGuid().ToString(C_GUID書式));
+            this._一時ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_report + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._一時ディレクトリ);
         }
 

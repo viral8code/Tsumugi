@@ -1,8 +1,8 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Pipeline;
-using Tsumugi.Models.Evaluation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Pipeline;
+using Tsuzuri.Models.Evaluation;
 
-namespace Tsumugi.Tests.Core.Pipeline
+namespace Tsuzuri.Tests.Core.Pipeline
 {
     /// <summary>
     /// 採用した結果を出力ディレクトリへ写すとき、今回に無い成果物を前の実行の残りで済ませないことの検証
@@ -14,7 +14,7 @@ namespace Tsumugi.Tests.Core.Pipeline
         /// <summary>
         /// 作業ディレクトリの名前の頭
         /// </summary>
-        private const string C_作業ディレクトリの頭 = "tsumugi_final_copy_";
+        private const string C_作業ディレクトリの頭 = "tsuzuri_final_copy_";
 
         /// <summary>
         /// GUID 書式

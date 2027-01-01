@@ -1,14 +1,14 @@
 ﻿using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.Cores.Pipeline;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.Models.Evaluation;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Reporting;
-using Tsumugi.Models.UnitigBuilding;
+using Tsuzuri.Commons;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Cores.Pipeline;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.Models.Evaluation;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Reporting;
+using Tsuzuri.Models.UnitigBuilding;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// multi-k の k ごとの保存と読み戻しを検証する
@@ -18,9 +18,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi multik checkpoint
+        /// 項目 tsuzuri multik checkpoint
         /// </summary>
-        private const string C_項目_tsumugi_multik_checkpoint = "tsumugi_multik_checkpoint_";
+        private const string C_項目_tsuzuri_multik_checkpoint = "tsuzuri_multik_checkpoint_";
 
         /// <summary>
         /// GUID 書式
@@ -109,7 +109,7 @@ namespace Tsumugi.Tests.Core
         /// <summary>
         /// テスト専用の作業パス
         /// </summary>
-        private readonly string _作業パス = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_multik_checkpoint + Guid.NewGuid().ToString(C_GUID書式));
+        private readonly string _作業パス = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_multik_checkpoint + Guid.NewGuid().ToString(C_GUID書式));
 
         #endregion
 

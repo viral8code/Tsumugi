@@ -1,7 +1,7 @@
 ﻿using System.Text;
-using Tsumugi.Commons;
+using Tsuzuri.Commons;
 
-namespace Tsumugi.Models.Foundation
+namespace Tsuzuri.Models.Foundation
 {
     /// <summary>
     /// 持ち越し検証で見つかった、未観測の r-mer が続く長さの度数

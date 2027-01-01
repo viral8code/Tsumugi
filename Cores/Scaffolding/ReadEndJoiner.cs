@@ -1,8 +1,8 @@
 ﻿using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Scaffolding
+namespace Tsuzuri.Cores.Scaffolding
 {
     /// <summary>
     /// 配列の端どうしを、跨ぐリード 2 本以上で繋ぐ<br/>

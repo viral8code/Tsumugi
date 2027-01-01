@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.IO;
-using Tsumugi.Models.Evaluation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Evaluation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 選んだアセンブリに無い配列を他の k から補う処理の検証
@@ -14,9 +14,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi complementer tests
+        /// 項目 tsuzuri complementer tests
         /// </summary>
-        private const string C_項目_tsumugi_complementer_tests = "tsumugi_complementer_tests_";
+        private const string C_項目_tsuzuri_complementer_tests = "tsuzuri_complementer_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -81,7 +81,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public AssemblyComplementerTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_complementer_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_complementer_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
         }
 

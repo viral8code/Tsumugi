@@ -1,15 +1,15 @@
 ﻿using System.Globalization;
 using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Cores.Evidence;
-using Tsumugi.Cores.Pipeline;
-using Tsumugi.IO;
-using Tsumugi.Models.Evidence;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Scaffolding;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Cores.Evidence;
+using Tsuzuri.Cores.Pipeline;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Evidence;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Scaffolding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Scaffolding
+namespace Tsuzuri.Cores.Scaffolding
 {
     /// <summary>
     /// 全リードのペアで端どうしの相手を決め、その間を局所組み立てで一意に埋められたときだけ繋ぐ<br/>

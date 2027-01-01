@@ -1,7 +1,7 @@
-﻿using Tsumugi.Cores.Evidence;
-using Tsumugi.Core;
+﻿using Tsuzuri.Cores.Evidence;
+using Tsuzuri.Core;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// ペアの隣接証拠を期待本数との比で測るためのモデル

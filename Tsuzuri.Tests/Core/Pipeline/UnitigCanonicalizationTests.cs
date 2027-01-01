@@ -1,7 +1,7 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Pipeline;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Pipeline;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// unitig の向きと閉路の回転を、起点に左右されない形にそろえる処理の検証

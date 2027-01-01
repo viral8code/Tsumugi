@@ -1,10 +1,10 @@
-﻿using Tsumugi.Cores.Evaluation;
-using Tsumugi.Core;
-using Tsumugi.Models.Evaluation;
-using Tsumugi.Models.Polishing;
-using Tsumugi.Models.Reporting;
+﻿using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Core;
+using Tsuzuri.Models.Evaluation;
+using Tsuzuri.Models.Polishing;
+using Tsuzuri.Models.Reporting;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 完全長の判定を固定する

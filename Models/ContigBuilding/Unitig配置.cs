@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.ContigBuilding
+﻿namespace Tsuzuri.Models.ContigBuilding
 {
     /// <summary>
     /// V_結合_contig が unitig を結合して contig を作る際、各 unitig が最終的にどの contig の中に、どの向きで、どこに位置したかを表す

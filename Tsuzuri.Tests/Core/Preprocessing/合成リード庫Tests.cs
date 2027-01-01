@@ -1,9 +1,9 @@
-﻿using Tsumugi.Cores.Preprocessing;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Tests.Utility;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Tests.Utility;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 合成リードの庫に書いた合成リードを、ディスクでもメモリでも元のとおりに読み戻せることの検証
@@ -14,9 +14,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi superread store tests
+        /// 項目 tsuzuri superread store tests
         /// </summary>
-        private const string C_項目_tsumugi_superread_store_tests = "tsumugi_superread_store_tests_";
+        private const string C_項目_tsuzuri_superread_store_tests = "tsuzuri_superread_store_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -50,7 +50,7 @@ namespace Tsumugi.Tests.Core
         /// <summary>
         /// テスト専用の作業パス
         /// </summary>
-        private readonly string _作業パス = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_superread_store_tests + Guid.NewGuid().ToString(C_GUID書式));
+        private readonly string _作業パス = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_superread_store_tests + Guid.NewGuid().ToString(C_GUID書式));
 
         /// <summary>
         /// テストの前の置き場の有効・無効

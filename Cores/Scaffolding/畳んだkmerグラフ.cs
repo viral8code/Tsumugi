@@ -1,9 +1,9 @@
 ﻿using System.Runtime.InteropServices;
 using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Models.Scaffolding;
+using Tsuzuri.Commons;
+using Tsuzuri.Models.Scaffolding;
 
-namespace Tsumugi.Cores.Scaffolding
+namespace Tsuzuri.Cores.Scaffolding
 {
     /// <summary>
     /// 同じ塩基の連なりを 1 文字に畳んだリードの (k+1)-mer を両方の向きで数えた、局所の de Bruijn グラフ<br/>

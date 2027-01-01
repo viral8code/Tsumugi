@@ -1,7 +1,7 @@
-﻿using Tsumugi.Cores.Evidence;
-using Tsumugi.Core;
+﻿using Tsuzuri.Cores.Evidence;
+using Tsuzuri.Core;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// ペア証拠を生カウントではなく期待本数との比で測るための較正器の検証

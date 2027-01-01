@@ -1,6 +1,6 @@
-﻿using Tsumugi.Models.Evaluation;
+﻿using Tsuzuri.Models.Evaluation;
 
-namespace Tsumugi.Cores.Evaluation
+namespace Tsuzuri.Cores.Evaluation
 {
     /// <summary>
     /// 継ぎ目の証拠から、繋ぐ相手を誤っている確率を出す

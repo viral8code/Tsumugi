@@ -1,9 +1,9 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.IO;
-using Tsumugi.Tests.Utility;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.IO;
+using Tsuzuri.Tests.Utility;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.IO
+namespace Tsuzuri.Tests.IO
 {
     /// <summary>
     /// 塩基列の控えから返す塩基列が、FASTQ をそのまま読んだときと同じであることの検証
@@ -14,9 +14,9 @@ namespace Tsumugi.Tests.IO
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi bases cache tests
+        /// 項目 tsuzuri bases cache tests
         /// </summary>
-        private const string C_項目_tsumugi_bases_cache_tests = "tsumugi_bases_cache_tests_";
+        private const string C_項目_tsuzuri_bases_cache_tests = "tsuzuri_bases_cache_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -101,7 +101,7 @@ namespace Tsumugi.Tests.IO
         /// </summary>
         public 塩基列控えTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_bases_cache_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_bases_cache_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
         }
 

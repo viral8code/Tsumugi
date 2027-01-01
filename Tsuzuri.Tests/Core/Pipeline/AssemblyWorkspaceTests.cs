@@ -1,6 +1,6 @@
-﻿using Tsumugi.Cores.Pipeline;
+﻿using Tsuzuri.Cores.Pipeline;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 作業ディレクトリの中間ファイルの削除 (gzip で置いた間引きリードを含む) の検証
@@ -10,9 +10,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi assembly workspace tests
+        /// 項目 tsuzuri assembly workspace tests
         /// </summary>
-        private const string C_項目_tsumugi_assembly_workspace_tests = "tsumugi_assembly_workspace_tests_";
+        private const string C_項目_tsuzuri_assembly_workspace_tests = "tsuzuri_assembly_workspace_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -57,7 +57,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public AssemblyWorkspaceTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_assembly_workspace_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_assembly_workspace_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
         }
 

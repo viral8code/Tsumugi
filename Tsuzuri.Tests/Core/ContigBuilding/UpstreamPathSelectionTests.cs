@@ -1,9 +1,9 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Core;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Core;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 多コピーと推定された分岐元の行き先を、手前の単一コピー unitig から通り抜けたリードで決める検証
@@ -13,9 +13,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi upstream path tests
+        /// 項目 tsuzuri upstream path tests
         /// </summary>
-        private const string C_項目_tsumugi_upstream_path_tests = "tsumugi_upstream_path_tests_";
+        private const string C_項目_tsuzuri_upstream_path_tests = "tsuzuri_upstream_path_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -90,7 +90,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public UpstreamPathSelectionTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_upstream_path_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_upstream_path_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
             ConfigurationManager.A_実行時引数 = new Parameters
             {

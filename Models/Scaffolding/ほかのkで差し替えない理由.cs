@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// 最終配列とほかの k の contig で錨の間の長さが食い違う区間を、ほかの k の形に差し替えなかった理由 (OtherKRepeatReplacer)

@@ -1,11 +1,11 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.Cores.Scaffolding;
-using Tsumugi.Core;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Cores.Scaffolding;
+using Tsuzuri.Core;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 環状であることの目印が scaffold まで残ることを固定する
@@ -15,9 +15,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi scaffold circ
+        /// 項目 tsuzuri scaffold circ
         /// </summary>
-        private const string C_項目_tsumugi_scaffold_circ = "tsumugi_scaffold_circ_";
+        private const string C_項目_tsuzuri_scaffold_circ = "tsuzuri_scaffold_circ_";
 
         /// <summary>
         /// GUID 書式
@@ -92,7 +92,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public ScaffolderCircularTests()
         {
-            this._一時ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_scaffold_circ + Guid.NewGuid().ToString(C_GUID書式));
+            this._一時ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_scaffold_circ + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._一時ディレクトリ);
         }
 

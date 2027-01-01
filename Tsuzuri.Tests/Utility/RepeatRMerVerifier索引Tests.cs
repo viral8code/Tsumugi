@@ -1,8 +1,8 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Utility
+namespace Tsuzuri.Tests.Utility
 {
     /// <summary>
     /// リードの索引を使う検証器が、リードを全部流して作る検証器と同じ答えを返すことの検証
@@ -13,9 +13,9 @@ namespace Tsumugi.Tests.Utility
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi rmer index tests
+        /// 項目 tsuzuri rmer index tests
         /// </summary>
-        private const string C_項目_tsumugi_rmer_index_tests = "tsumugi_rmer_index_tests_";
+        private const string C_項目_tsuzuri_rmer_index_tests = "tsuzuri_rmer_index_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -39,7 +39,7 @@ namespace Tsumugi.Tests.Utility
         /// <summary>
         /// 作業ディレクトリ
         /// </summary>
-        private readonly string _作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_rmer_index_tests + Guid.NewGuid().ToString(C_GUID書式));
+        private readonly string _作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_rmer_index_tests + Guid.NewGuid().ToString(C_GUID書式));
 
         /// <summary>
         /// 元の設定

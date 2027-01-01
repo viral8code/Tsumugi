@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Cores.Evidence
+﻿namespace Tsuzuri.Cores.Evidence
 {
     /// <summary>
     /// ペアエンドの隣接証拠を、生の観測本数ではなく期待本数との比で測るための較正器

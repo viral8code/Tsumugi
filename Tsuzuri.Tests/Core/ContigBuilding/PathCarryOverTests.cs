@@ -1,9 +1,9 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Core;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Core;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 前段 k で確定した経路を、この k の分岐選択へ投影する仕組み (P2) の検証
@@ -13,9 +13,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi pathcarryover tests
+        /// 項目 tsuzuri pathcarryover tests
         /// </summary>
-        private const string C_項目_tsumugi_pathcarryover_tests = "tsumugi_pathcarryover_tests_";
+        private const string C_項目_tsuzuri_pathcarryover_tests = "tsuzuri_pathcarryover_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -90,7 +90,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public PathCarryOverTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_pathcarryover_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_pathcarryover_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
             ConfigurationManager.A_実行時引数 = new Parameters
             {

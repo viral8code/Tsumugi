@@ -1,6 +1,6 @@
-﻿using Tsumugi.Models.Correction;
+﻿using Tsuzuri.Models.Correction;
 
-namespace Tsumugi.Tests.Models.Correction
+namespace Tsuzuri.Tests.Models.Correction
 {
     /// <summary>
     /// 誤りの無い区間の数え方と、そこからのカバレッジの見積もりを検証する

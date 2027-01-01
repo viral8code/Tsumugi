@@ -1,7 +1,7 @@
 ﻿using System.Globalization;
-using Tsumugi.Models.Evaluation;
+using Tsuzuri.Models.Evaluation;
 
-namespace Tsumugi.IO
+namespace Tsuzuri.IO
 {
     /// <summary>
     /// 継ぎ目の誤り確率モデルのファイル (1 行 1 項目、空白区切り) を読む

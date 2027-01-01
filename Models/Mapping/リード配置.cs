@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Mapping
+﻿namespace Tsuzuri.Models.Mapping
 {
     /// <summary>
     /// リードを参照配列へ配置した結果

@@ -1,6 +1,6 @@
-﻿using Tsumugi.IO;
+﻿using Tsuzuri.IO;
 
-namespace Tsumugi.Tests.IO
+namespace Tsuzuri.Tests.IO
 {
     /// <summary>
     /// クオリティ文字から Phred オフセットを推定する処理の検証

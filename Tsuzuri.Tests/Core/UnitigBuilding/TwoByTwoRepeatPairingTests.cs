@@ -1,6 +1,6 @@
-﻿using Tsumugi.Cores.UnitigBuilding;
+﻿using Tsuzuri.Cores.UnitigBuilding;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 入口 2 つ・出口 2 つの反復を、経路とペアの合算で対応づける判定の検証

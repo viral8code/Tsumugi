@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Core;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Core;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 短い並びの表の中身と、表を使っても誤り訂正が変わらないことの確認
@@ -16,7 +16,7 @@ namespace Tsumugi.Tests.Core
         /// <summary>
         /// 一時ディレクトリの名前の頭
         /// </summary>
-        private const string C_一時ディレクトリの頭 = "tsumugi_ec_subtable_";
+        private const string C_一時ディレクトリの頭 = "tsuzuri_ec_subtable_";
 
         /// <summary>
         /// GUID 書式

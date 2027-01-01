@@ -1,7 +1,7 @@
-﻿using Tsumugi.Cores.Preprocessing;
-using Tsumugi.Core;
+﻿using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.Core;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// R1 と RC (R2) の重なり解析による、アダプタリードスルーのトリムとペア相互訂正 (fastp 型の前処理) を固定する
@@ -111,13 +111,13 @@ namespace Tsumugi.Tests.Core
         public void Get_前処理結果_アダプタリードスルーを検出してフラグメント長までトリムする()
         {
             var l_基準配列 = C_読み抜けの真の断片 + C_アダプタ1;
-            var l_比較配列 = Tsumugi.Commons.Util.V_逆相補(C_読み抜けの真の断片) + C_アダプタ2;
+            var l_比較配列 = Tsuzuri.Commons.Util.V_逆相補(C_読み抜けの真の断片) + C_アダプタ2;
             var l_クオリティ1 = V_高品質クオリティ(l_基準配列.Length);
             var l_クオリティ2 = V_高品質クオリティ(l_比較配列.Length);
             var l_結果 = Preprocessor.Get_前処理結果(l_基準配列, l_クオリティ1, l_比較配列, l_クオリティ2, C_Phredオフセット);
             Assert.True(l_結果.A_Hasアダプタ検出);
             Assert.Equal(C_読み抜けの真の断片, l_結果.A_順リード配列);
-            Assert.Equal(Tsumugi.Commons.Util.V_逆相補(C_読み抜けの真の断片), l_結果.A_逆リード配列);
+            Assert.Equal(Tsuzuri.Commons.Util.V_逆相補(C_読み抜けの真の断片), l_結果.A_逆リード配列);
             Assert.Equal(C_読み抜けの真の断片.Length, l_結果.A_順リード品質.Length);
             Assert.Equal(C_読み抜けの真の断片.Length, l_結果.A_逆リード品質.Length);
         }

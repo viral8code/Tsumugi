@@ -1,16 +1,16 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.Cores.Evidence;
-using Tsumugi.Cores.Output;
-using Tsumugi.Cores.UnitigBuilding;
-using Tsumugi.IO;
-using Tsumugi.Models.ContigBuilding;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Reporting;
-using Tsumugi.Models.UnitigBuilding;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Cores.Evidence;
+using Tsuzuri.Cores.Output;
+using Tsuzuri.Cores.UnitigBuilding;
+using Tsuzuri.IO;
+using Tsuzuri.Models.ContigBuilding;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Reporting;
+using Tsuzuri.Models.UnitigBuilding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Core
+namespace Tsuzuri.Core
 {
     /// <summary>
     /// unitig を辺で結合して contig を組み立てる

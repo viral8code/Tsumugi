@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// 配列の端から、リードの k-mer を辿って、ほかの端に着かなかったか繋がなかった理由 (ReadWalkJoiner)

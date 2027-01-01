@@ -1,7 +1,7 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.IO;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.IO;
 
-namespace Tsumugi.Tests.IO
+namespace Tsuzuri.Tests.IO
 {
     /// <summary>
     /// 同時に指定すると意味が通らない組を、始める前に止めることの検証

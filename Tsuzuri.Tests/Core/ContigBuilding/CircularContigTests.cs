@@ -1,9 +1,9 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Core;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Core;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 環状に閉じた複製単位 (細菌の染色体・プラスミドはいずれも環状) を組み上げられた場合に、それを検出して名前で示し、かつ円周の長さが正しくなることを検証する
@@ -13,9 +13,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi circular tests
+        /// 項目 tsuzuri circular tests
         /// </summary>
-        private const string C_項目_tsumugi_circular_tests = "tsumugi_circular_tests_";
+        private const string C_項目_tsuzuri_circular_tests = "tsuzuri_circular_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -100,7 +100,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public CircularContigTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_circular_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_circular_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
             this._元のカレントディレクトリ = Environment.CurrentDirectory;
         }

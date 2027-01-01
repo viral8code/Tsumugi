@@ -1,11 +1,11 @@
 ﻿using System.Runtime.InteropServices;
 using System.Text;
-using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Scaffolding;
-using Tsumugi.Utilities;
+using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Scaffolding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Cores.Scaffolding
+namespace Tsuzuri.Cores.Scaffolding
 {
     /// <summary>
     /// 最終配列のうち、ほかの k の contig と錨の間の長さが食い違う所を、リードに続けて出てくるほうの形に差し替える。<br/>

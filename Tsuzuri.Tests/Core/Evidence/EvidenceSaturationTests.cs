@@ -1,7 +1,7 @@
-﻿using Tsumugi.Cores.Evidence;
-using Tsumugi.Core;
+﻿using Tsuzuri.Cores.Evidence;
+using Tsuzuri.Core;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 証拠の飽和と独立性の数え方を固定する

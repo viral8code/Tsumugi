@@ -1,7 +1,7 @@
 ﻿using System.IO.Compression;
-using Tsumugi.Utilities;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.IO
+namespace Tsuzuri.IO
 {
     /// <summary>
     /// FASTA/FASTQ 共通の下回り

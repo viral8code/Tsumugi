@@ -1,6 +1,6 @@
-﻿using Tsumugi.Models.Reporting;
+﻿using Tsuzuri.Models.Reporting;
 
-namespace Tsumugi.Cores.Evaluation
+namespace Tsuzuri.Cores.Evaluation
 {
     /// <summary>
     /// StageTimer が計測した工程ごとの資源使用量を集めておく収集器

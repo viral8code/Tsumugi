@@ -2,9 +2,9 @@
 using System.Collections.Concurrent;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using Tsumugi.Commons;
+using Tsuzuri.Commons;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// リードを minimizer で引けるようにした索引 (長い配列がリードかその逆相補に出てくるかを答える)

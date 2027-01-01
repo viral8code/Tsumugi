@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.UnitigBuilding;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Scaffolding;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.UnitigBuilding;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Scaffolding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Utility
+namespace Tsuzuri.Tests.Utility
 {
     /// <summary>
     /// パック値で k-mer を扱う高速経路が、塩基列で扱う参照経路と同じ結果を返すことの検証
@@ -14,9 +14,9 @@ namespace Tsumugi.Tests.Utility
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi packed path tests
+        /// 項目 tsuzuri packed path tests
         /// </summary>
-        private const string C_項目_tsumugi_packed_path_tests = "tsumugi_packed_path_tests_";
+        private const string C_項目_tsuzuri_packed_path_tests = "tsuzuri_packed_path_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -41,7 +41,7 @@ namespace Tsumugi.Tests.Utility
         /// </summary>
         public PackedKmerPathTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_packed_path_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_packed_path_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
         }
 

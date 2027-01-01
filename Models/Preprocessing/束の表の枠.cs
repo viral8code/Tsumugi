@@ -1,6 +1,6 @@
 ﻿using System.Runtime.InteropServices;
 
-namespace Tsumugi.Models.Preprocessing
+namespace Tsuzuri.Models.Preprocessing
 {
     /// <summary>
     /// 束の表の 1 枠 (詰めて並べ、1 枠が 2 つのキャッシュの行にまたがることを減らす)

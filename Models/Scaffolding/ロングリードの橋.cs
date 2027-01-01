@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Scaffolding
+﻿namespace Tsuzuri.Models.Scaffolding
 {
     /// <summary>
     /// ロングリードで決めた、互いに一意な端の組 (頂点 u の右端から頂点 x の左端へ)

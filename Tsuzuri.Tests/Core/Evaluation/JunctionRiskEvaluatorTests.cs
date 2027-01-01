@@ -1,9 +1,9 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Evaluation;
-using Tsumugi.Models.Evaluation;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Evaluation;
+using Tsuzuri.Models.Evaluation;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Tests.Core.Evaluation
+namespace Tsuzuri.Tests.Core.Evaluation
 {
     /// <summary>
     /// 継ぎ目の候補の拾い方と、リードの証拠の数え方を固定する

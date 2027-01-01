@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.Preprocessing;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.Preprocessing;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 3' 末端の品質トリムの検証
@@ -14,9 +14,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi quality trim tests
+        /// 項目 tsuzuri quality trim tests
         /// </summary>
-        private const string C_項目_tsumugi_quality_trim_tests = "tsumugi_quality_trim_tests_";
+        private const string C_項目_tsuzuri_quality_trim_tests = "tsuzuri_quality_trim_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -76,7 +76,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public QualityTrimTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_quality_trim_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_quality_trim_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
         }
 

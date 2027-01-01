@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Utilities
+﻿namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// k-mer が信頼できる集合に含まれるかどうかを判定できる型が実装するインターフェース

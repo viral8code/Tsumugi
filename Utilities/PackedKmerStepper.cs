@@ -1,6 +1,6 @@
-﻿using Tsumugi.Models.UnitigBuilding;
+﻿using Tsuzuri.Models.UnitigBuilding;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// 詰めた値の k-mer の前後に 1 塩基ずつ足す (k &lt;= 128)

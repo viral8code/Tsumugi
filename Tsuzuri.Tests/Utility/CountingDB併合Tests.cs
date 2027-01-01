@@ -1,8 +1,8 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Utility
+namespace Tsuzuri.Tests.Utility
 {
     /// <summary>
     /// 予算を小さくして何度も吐き出させても、併合した結果が素朴に数えた結果と一致することの検証
@@ -13,9 +13,9 @@ namespace Tsumugi.Tests.Utility
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi countingdb merge
+        /// 項目 tsuzuri countingdb merge
         /// </summary>
-        private const string C_項目_tsumugi_countingdb_merge = "tsumugi_countingdb_merge_";
+        private const string C_項目_tsuzuri_countingdb_merge = "tsuzuri_countingdb_merge_";
 
         /// <summary>
         /// GUID 書式
@@ -34,7 +34,7 @@ namespace Tsumugi.Tests.Utility
         /// <summary>
         /// 作業ディレクトリ
         /// </summary>
-        private readonly string _作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_countingdb_merge + Guid.NewGuid().ToString(C_GUID書式));
+        private readonly string _作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_countingdb_merge + Guid.NewGuid().ToString(C_GUID書式));
 
         /// <summary>
         /// 元の設定

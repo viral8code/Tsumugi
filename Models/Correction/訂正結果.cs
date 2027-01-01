@@ -1,4 +1,4 @@
-﻿namespace Tsumugi.Models.Correction
+﻿namespace Tsuzuri.Models.Correction
 {
     /// <summary>
     /// 1 リードのエラー訂正結果 (訂正後の塩基列と、訂正した塩基数)

@@ -1,8 +1,8 @@
 ﻿using System.Globalization;
-using Tsumugi.Commons;
-using Tsumugi.Models.Foundation;
+using Tsuzuri.Commons;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Utilities
+namespace Tsuzuri.Utilities
 {
     /// <summary>
     /// リード長から k 長を自動選択する

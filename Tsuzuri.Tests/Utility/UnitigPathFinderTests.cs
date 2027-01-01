@@ -1,7 +1,7 @@
-﻿using Tsumugi.Models.Scaffolding;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Models.Scaffolding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Utility
+namespace Tsuzuri.Tests.Utility
 {
     /// <summary>
     /// 区間ごとの経路探索が、k-mer を 1 つずつ辿る探索と同じ答えを返すことを確かめる

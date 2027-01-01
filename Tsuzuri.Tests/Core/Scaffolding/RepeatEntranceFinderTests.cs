@@ -1,7 +1,7 @@
-﻿using Tsumugi.Cores.Scaffolding;
-using Tsumugi.Utilities;
+﻿using Tsuzuri.Cores.Scaffolding;
+using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 反復の出口から入口までの距離を求める処理 (RepeatEntranceFinder) の検証

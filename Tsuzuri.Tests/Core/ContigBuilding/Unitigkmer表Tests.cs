@@ -1,8 +1,8 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Core;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Core;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// キーを持たない unitig の k-mer の表が、今の登録の決まりで作った辞書と同じ答えを返すことの検証

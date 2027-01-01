@@ -1,8 +1,8 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Scaffolding;
-using Tsumugi.Models.Scaffolding;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Scaffolding;
+using Tsuzuri.Models.Scaffolding;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 途中から別の配列が分かれる所で配列を切る処理 (ForkPairCutter) の検証
@@ -14,7 +14,7 @@ namespace Tsumugi.Tests.Core
         /// <summary>
         /// 作業ディレクトリ名の接頭辞
         /// </summary>
-        private const string C_接頭辞 = "tsumugi_forkpaircutter_tests_";
+        private const string C_接頭辞 = "tsuzuri_forkpaircutter_tests_";
 
         /// <summary>
         /// GUID 書式

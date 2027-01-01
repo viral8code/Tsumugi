@@ -1,7 +1,7 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.IO;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.IO;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 最終成果物から、リード長より短い配列を落とす処理の検証
@@ -11,9 +11,9 @@ namespace Tsumugi.Tests.Core
         #region 定数
 
         /// <summary>
-        /// 項目 tsumugi shortfilter tests
+        /// 項目 tsuzuri shortfilter tests
         /// </summary>
-        private const string C_項目_tsumugi_shortfilter_tests = "tsumugi_shortfilter_tests_";
+        private const string C_項目_tsuzuri_shortfilter_tests = "tsuzuri_shortfilter_tests_";
 
         /// <summary>
         /// GUID 書式
@@ -98,7 +98,7 @@ namespace Tsumugi.Tests.Core
         /// </summary>
         public ShortSequenceFilterTests()
         {
-            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_shortfilter_tests + Guid.NewGuid().ToString(C_GUID書式));
+            this._作業ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_shortfilter_tests + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(this._作業ディレクトリ);
         }
 
@@ -126,7 +126,7 @@ namespace Tsumugi.Tests.Core
         public void V_除外_短い配列_リードより短い配列だけを落とす()
         {
             var l_パス = this.Get_書き出し((C_項目_SCAFFOLD1, new string('A', 300)), (C_項目_SCAFFOLD2, new string('C', 150)), (C_項目_SCAFFOLD3, new string('G', 149)), (C_項目_SCAFFOLD4, new string('T', 1)));
-            Tsumugi.Cores.Pipeline.FinalAssemblyPipeline.V_除外_短い配列(l_パス, 150);
+            Tsuzuri.Cores.Pipeline.FinalAssemblyPipeline.V_除外_短い配列(l_パス, 150);
             var l_残り = FastaReader.Get_全エントリ(l_パス);
             Assert.Equal([C_項目_SCAFFOLD1, C_項目_SCAFFOLD2], l_残り.Select(x => x.A_ID));
             Assert.Equal(300, l_残り[0].A_配列.Length);
@@ -141,7 +141,7 @@ namespace Tsumugi.Tests.Core
         {
             var l_パス = this.Get_書き出し((C_項目_SCAFFOLD1, new string('A', 300)), (C_項目_SCAFFOLD2, new string('C', 200)));
             var l_元 = File.ReadAllBytes(l_パス);
-            Tsumugi.Cores.Pipeline.FinalAssemblyPipeline.V_除外_短い配列(l_パス, 150);
+            Tsuzuri.Cores.Pipeline.FinalAssemblyPipeline.V_除外_短い配列(l_パス, 150);
             Assert.Equal(l_元, File.ReadAllBytes(l_パス));
         }
 
@@ -153,7 +153,7 @@ namespace Tsumugi.Tests.Core
         {
             var l_パス = this.Get_書き出し((C_項目_SCAFFOLD1, new string('A', 10)));
             var l_元 = File.ReadAllBytes(l_パス);
-            Tsumugi.Cores.Pipeline.FinalAssemblyPipeline.V_除外_短い配列(l_パス, null);
+            Tsuzuri.Cores.Pipeline.FinalAssemblyPipeline.V_除外_短い配列(l_パス, null);
             Assert.Equal(l_元, File.ReadAllBytes(l_パス));
         }
 
@@ -185,7 +185,7 @@ namespace Tsumugi.Tests.Core
 
             _ = Directory.CreateDirectory(Path.Combine(this._作業ディレクトリ, C_項目_k93));
             File.WriteAllText(Path.Combine(this._作業ディレクトリ, C_項目_k93, C_ファイル名_unitigs_fasta), C_項目_x);
-            Tsumugi.Cores.Pipeline.AssemblyWorkspace.V_削除_中間ファイル(this._作業ディレクトリ);
+            Tsuzuri.Cores.Pipeline.AssemblyWorkspace.V_削除_中間ファイル(this._作業ディレクトリ);
             var l_残り = Directory.EnumerateFiles(this._作業ディレクトリ).Select(Path.GetFileName).Order(StringComparer.Ordinal).ToList();
             Assert.Equal([
                 Consts.ログファイル名,

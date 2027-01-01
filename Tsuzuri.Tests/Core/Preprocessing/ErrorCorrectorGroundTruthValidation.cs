@@ -1,10 +1,10 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Cores.Preprocessing;
-using Tsumugi.Core;
-using Tsumugi.IO;
-using Tsumugi.Models.Foundation;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Cores.Preprocessing;
+using Tsuzuri.Core;
+using Tsuzuri.IO;
+using Tsuzuri.Models.Foundation;
 
-namespace Tsumugi.Tests.Core
+namespace Tsuzuri.Tests.Core
 {
     /// <summary>
     /// 合成データに対してエラー訂正を実際に走らせ、その効き目を測る
@@ -34,9 +34,9 @@ namespace Tsumugi.Tests.Core
         private const string C_ファイル名_errors_tsv = "errors.tsv";
 
         /// <summary>
-        /// 項目 tsumugi ec validation
+        /// 項目 tsuzuri ec validation
         /// </summary>
-        private const string C_項目_tsumugi_ec_validation = "tsumugi_ec_validation_";
+        private const string C_項目_tsuzuri_ec_validation = "tsuzuri_ec_validation_";
 
         /// <summary>
         /// GUID 書式
@@ -93,7 +93,7 @@ namespace Tsumugi.Tests.Core
         [Fact]
         public void V_正解データに対して訂正精度を測定する()
         {
-            var l_出力ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsumugi_ec_validation + Guid.NewGuid().ToString(C_GUID書式));
+            var l_出力ディレクトリ = Path.Combine(Path.GetTempPath(), C_項目_tsuzuri_ec_validation + Guid.NewGuid().ToString(C_GUID書式));
             _ = Directory.CreateDirectory(l_出力ディレクトリ);
             var l_参照パス = Path.Combine(l_出力ディレクトリ, C_ファイル名_reference_fasta);
             var l_順リードパス = Path.Combine(l_出力ディレクトリ, C_ファイル名_reads_1_fq);

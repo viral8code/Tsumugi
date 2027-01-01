@@ -1,9 +1,9 @@
-﻿using Tsumugi.Commons;
-using Tsumugi.Models.ContigBuilding;
-using Tsumugi.Models.Foundation;
-using Tsumugi.Models.UnitigBuilding;
+﻿using Tsuzuri.Commons;
+using Tsuzuri.Models.ContigBuilding;
+using Tsuzuri.Models.Foundation;
+using Tsuzuri.Models.UnitigBuilding;
 
-namespace Tsumugi.Core
+namespace Tsuzuri.Core
 {
     /// <summary>
     /// ContigMaker のうち、フラグメント長・インサートサイズの標本収集を担う部分

@@ -1,6 +1,6 @@
-﻿using Tsumugi.Utilities;
+﻿using Tsuzuri.Utilities;
 
-namespace Tsumugi.Tests.Utility
+namespace Tsuzuri.Tests.Utility
 {
     /// <summary>
     /// minimizer 集めを単調キューにしても、窓ごとに最小を探し直す素朴な集め方と同じ値と位置を渡すことの検証
